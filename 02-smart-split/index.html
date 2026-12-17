@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="description" content="술 안 마신 사람, 늦참, 1·2차 다른 결제자까지 적은 송금 횟수로 정리하는 N빵 정산기">
+  <title>똑똑N빵 — 술·늦참·다차수 깔끔 정산기</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand-row">
+        <div class="brand-left">
+          <img src="./icon.svg" alt="" class="brand-icon" width="40" height="40">
+          <div class="brand-text">
+            <h1 id="app-title">똑똑N빵</h1>
+            <p id="app-subtitle">술·늦참·다차수 깔끔 정산기</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button type="button" id="btn-lang" class="btn-chip" aria-label="언어 전환">EN</button>
+          <button type="button" id="btn-currency" class="btn-chip" aria-label="통화 전환">₩</button>
+        </div>
+      </div>
+
+      <div class="quick-bar">
+        <button type="button" id="btn-demo" class="btn-soft">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6 7 18.2l1.9-5.8L4 8.8h6.1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          <span id="txt-demo">금요일 회식 예시</span>
+        </button>
+        <button type="button" id="btn-reset" class="btn-ghost-danger">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span id="txt-reset">초기화</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <!-- Step 1: Participants -->
+      <section class="card" aria-labelledby="sec-people-title">
+        <div class="card-head">
+          <div class="step-title">
+            <span class="step-badge">1</span>
+            <h2 id="sec-people-title">참여자</h2>
+          </div>
+          <span id="people-count" class="meta-pill">0명</span>
+        </div>
+
+        <form id="form-person" class="inline-form" novalidate>
+          <label for="input-person" class="sr-only" id="lbl-person">참여자 이름</label>
+          <input
+            type="text"
+            id="input-person"
+            class="field-input"
+            placeholder="이름 입력 (예: 민수)"
+            maxlength="20"
+            autocomplete="off"
+          >
+          <button type="submit" id="btn-add-person" class="btn-primary-sm">추가</button>
+        </form>
+        <p id="err-person" class="field-error" role="alert" hidden></p>
+
+        <div id="people-list" class="chip-grid" aria-live="polite"></div>
+      </section>
+
+      <!-- Step 2: Add / Edit Expense -->
+      <section class="card" aria-labelledby="sec-expense-title">
+        <div class="card-head">
+          <div class="step-title">
+            <span class="step-badge">2</span>
+            <h2 id="sec-expense-title">지출 추가</h2>
+          </div>
+          <span id="edit-badge" class="edit-pill" hidden>수정 중</span>
+        </div>
+
+        <!-- Quick Category Tags -->
+        <div class="preset-row" id="preset-tags" role="group" aria-label="빠른 항목 태그"></div>
+
+        <form id="form-expense" class="stack-form" novalidate>
+          <div class="form-row-2">
+            <div class="field-group">
+              <label for="input-exp-title" id="lbl-exp-title">항목명</label>
+              <input
+                type="text"
+                id="input-exp-title"
+                class="field-input"
+                placeholder="예: 1차 고깃집, 술값"
+                maxlength="40"
+                autocomplete="off"
+              >
+            </div>
+            <div class="field-group">
+              <label for="input-exp-amount" id="lbl-exp-amount">금액</label>
+              <div class="amount-wrap">
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  id="input-exp-amount"
+                  class="field-input amount-input"
+                  placeholder="0"
+                  maxlength="14"
+                  autocomplete="off"
+                >
+                <span id="amount-unit" class="amount-unit">원</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="select-payer" id="lbl-payer">결제한 사람</label>
+            <select id="select-payer" class="field-select"></select>
+          </div>
+
+          <div class="field-group">
+            <div class="label-row">
+              <label id="lbl-split-among">함께 나눌 사람 (술 안 마신 사람·늦참은 탭해서 빼기)</label>
+              <button type="button" id="btn-toggle-all" class="btn-link">전체 선택</button>
+            </div>
+            <div id="split-selector" class="toggle-chip-grid" role="group" aria-labelledby="lbl-split-among"></div>
+          </div>
+
+          <p id="err-expense" class="field-error" role="alert" hidden></p>
+
+          <div class="form-actions">
+            <button type="submit" id="btn-save-expense" class="btn-primary">지출 추가하기</button>
+            <button type="button" id="btn-cancel-edit" class="btn-secondary" hidden>취소</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Step 3: Expense List -->
+      <section class="card" aria-labelledby="sec-list-title">
+        <div class="card-head">
+          <div class="step-title">
+            <span class="step-badge">3</span>
+            <h2 id="sec-list-title">지출 내역</h2>
+          </div>
+          <span id="expense-count" class="meta-pill">0건</span>
+        </div>
+
+        <div id="expense-list" class="expense-list" aria-live="polite"></div>
+      </section>
+
+      <!-- Step 4: Settlement Result -->
+      <section class="card result-card" aria-labelledby="sec-result-title">
+        <div class="card-head">
+          <div class="step-title">
+            <span class="step-badge step-badge-result">4</span>
+            <h2 id="sec-result-title">송금 정리</h2>
+          </div>
+          <span id="transfer-count" class="meta-pill meta-pill-teal">0건</span>
+        </div>
+
+        <!-- Summary Strip -->
+        <div class="summary-grid">
+          <div class="summary-box">
+            <span class="summary-label" id="lbl-total-spent">총 지출</span>
+            <strong class="summary-value" id="val-total-spent">0원</strong>
+          </div>
+          <div class="summary-box">
+            <span class="summary-label" id="lbl-avg-spent">1인 평균</span>
+            <strong class="summary-value" id="val-avg-spent">0원</strong>
+          </div>
+        </div>
+
+        <!-- Rounding Option -->
+        <div class="rounding-bar">
+          <span class="rounding-label" id="lbl-rounding">끝자리 정리</span>
+          <div class="segment-group" id="rounding-group" role="radiogroup" aria-labelledby="lbl-rounding"></div>
+        </div>
+
+        <!-- Transfers List -->
+        <div id="transfers-container" class="transfers-list" aria-live="polite"></div>
+        <p id="rounding-note" class="helper-note" hidden></p>
+
+        <!-- Per-Person Breakdown -->
+        <details class="breakdown-details" id="breakdown-details" open>
+          <summary id="txt-breakdown-summary">개인별 부담액 상세</summary>
+          <div id="breakdown-list" class="breakdown-list"></div>
+        </details>
+
+        <!-- Copy Shareable Summary -->
+        <div class="share-box">
+          <div class="share-head">
+            <span id="lbl-share-preview">단톡방 공유 문구</span>
+            <button type="button" id="btn-copy" class="btn-primary-sm">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+              <span id="txt-copy">정산서 복사</span>
+            </button>
+          </div>
+          <pre id="share-preview" class="share-preview"></pre>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer & Privacy Notice -->
+    <footer class="app-footer">
+      <p id="txt-privacy">로그인 없음 · 모든 입력은 이 기기 브라우저에만 저장되며 외부 서버로 전송되지 않습니다.</p>
+
+      <!-- AdMob Banner Reserved Slot (Web version: empty reserved area only, no ad script) -->
+      <div
+        id="ad-slot-banner"
+        class="ad-slot-reserved"
+        data-ad-placement="bottom-banner-320x50"
+        aria-label="광고 예약 영역"
+      >
+        <span id="txt-ad-slot">AD · 앱 버전 배너 예약 영역 (320×50)</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div
+    id="confirm-modal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="confirm-title"
+    aria-describedby="confirm-message"
+    hidden
+  >
+    <div class="modal-dialog">
+      <h3 id="confirm-title" class="modal-title"></h3>
+      <p id="confirm-message" class="modal-message"></p>
+      <div class="modal-actions">
+        <button type="button" id="btn-confirm-cancel" class="btn-secondary">취소</button>
+        <button type="button" id="btn-confirm-ok" class="btn-primary-sm">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

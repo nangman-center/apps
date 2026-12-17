@@ -1,0 +1,22 @@
+{
+  "name": "똑똑N빵 - 술·늦참·다차수 정산기",
+  "short_name": "똑똑N빵",
+  "description": "술 안 마신 사람, 늦참, 1·2차 다른 결제자까지 적은 송금 횟수로 정리하는 N빵 정산기",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="똑똑N빵 아이콘">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="100%" stop-color="#0d9488"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#f0fdfa"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- Subtle background accent circle -->
+  <circle cx="408" cy="112" r="96" fill="#2dd4bf" fill-opacity="0.18"/>
+  <circle cx="104" cy="416" r="84" fill="#134e4a" fill-opacity="0.28"/>
+
+  <!-- Receipt Card -->
+  <path d="M128 96 C128 82 140 72 154 72 H358 C372 72 384 82 384 96 V406 L354 388 L324 406 L294 388 L264 406 L234 388 L204 406 L174 388 L128 406 Z" fill="url(#card)"/>
+
+  <!-- Top receipt header lines -->
+  <rect x="164" y="114" width="112" height="18" rx="9" fill="#0f766e"/>
+  <rect x="296" y="114" width="52" height="18" rx="9" fill="#99f6e4"/>
+
+  <!-- Divider dashed -->
+  <line x1="164" y1="158" x2="348" y2="158" stroke="#cbd5e1" stroke-width="5" stroke-dasharray="10 10" stroke-linecap="round"/>
+
+  <!-- Smart Split Graph: 1 payer node -> 2 settled nodes -->
+  <circle cx="256" cy="214" r="28" fill="#0f766e"/>
+  <path d="M244 214 L252 222 L269 205" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Connecting split lines -->
+  <path d="M236 238 L194 282" stroke="#14b8a6" stroke-width="8" stroke-linecap="round"/>
+  <path d="M276 238 L318 282" stroke="#14b8a6" stroke-width="8" stroke-linecap="round"/>
+  <path d="M256 244 L256 284" stroke="#99f6e4" stroke-width="8" stroke-linecap="round"/>
+
+  <!-- Bottom 3 participant badges -->
+  <circle cx="186" cy="306" r="24" fill="#f59e0b"/>
+  <circle cx="256" cy="312" r="24" fill="#14b8a6"/>
+  <circle cx="326" cy="306" r="24" fill="#0ea5e9"/>
+
+  <!-- Inner dots representing people -->
+  <circle cx="186" cy="306" r="8" fill="#ffffff"/>
+  <circle cx="256" cy="312" r="8" fill="#ffffff"/>
+  <circle cx="326" cy="306" r="8" fill="#ffffff"/>
+
+  <!-- Small N badge -->
+  <rect x="336" y="346" width="96" height="96" rx="30" fill="#f59e0b" stroke="#ffffff" stroke-width="10"/>
+  <text x="384" y="410" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="52" fill="#ffffff">÷N</text>
+</svg>
