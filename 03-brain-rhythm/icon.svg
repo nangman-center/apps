@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Pulse60 Brain Rhythm icon">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#172341"/>
+      <stop offset="100%" stop-color="#2b3f9e"/>
+    </linearGradient>
+    <linearGradient id="pulse" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#5eead4"/>
+      <stop offset="55%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#fcd34d"/>
+    </linearGradient>
+  </defs>
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="168" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="18"/>
+  <circle cx="256" cy="256" r="168" fill="none" stroke="url(#pulse)" stroke-width="18" stroke-linecap="round" stroke-dasharray="780 300" transform="rotate(-70 256 256)"/>
+  <path d="M116 266 L186 266 L216 184 L264 336 L302 222 L330 266 L396 266" fill="none" stroke="url(#pulse)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="396" cy="266" r="18" fill="#fcd34d"/>
+  <circle cx="116" cy="266" r="14" fill="#5eead4"/>
+</svg>

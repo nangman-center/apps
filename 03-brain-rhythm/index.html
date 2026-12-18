@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#172341">
+  <title>Pulse60: Brain Rhythm Check — Free 60s Reflex, Memory &amp; Focus Test</title>
+  <meta name="description" content="Check your reaction speed, sequence memory, and color focus in 60 seconds. Free browser brain rhythm check in 7 languages with instant 1080x1350 shareable cards and friend challenge links—no sign-up.">
+  <link rel="canonical" href="https://nangman-center.github.io/apps/03-brain-rhythm/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mini Apps by NANGMAN">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ko_KR">
+  <meta property="og:locale:alternate" content="ja_JP">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:locale:alternate" content="pt_BR">
+  <meta property="og:locale:alternate" content="id_ID">
+  <meta property="og:locale:alternate" content="vi_VN">
+  <meta property="og:title" content="Pulse60: Brain Rhythm Check — 60s Reflex, Memory &amp; Focus">
+  <meta property="og:description" content="Free 60-second reflex speed, pattern memory, and color-focus check in 7 languages. Get an instant shareable card and challenge a friend—no sign-up.">
+  <meta property="og:url" content="https://nangman-center.github.io/apps/03-brain-rhythm/">
+  <meta property="og:image" content="https://nangman-center.github.io/apps/03-brain-rhythm/og-en.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Pulse60: Brain Rhythm Check — 60s Reflex, Memory &amp; Focus (Mini Apps by NANGMAN)">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Pulse60: Brain Rhythm Check — 60s Reflex, Memory &amp; Focus">
+  <meta name="twitter:description" content="Free 60-second reflex, sequence memory, and color-focus test in 7 languages. No sign-up, instant result card.">
+  <meta name="twitter:image" content="https://nangman-center.github.io/apps/03-brain-rhythm/og-en.png">
+  <meta name="twitter:image:alt" content="Pulse60: Brain Rhythm Check — Mini Apps by NANGMAN">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Pulse60: Brain Rhythm Check",
+    "alternateName": ["Pulse60", "60s Brain Rhythm Test", "펄스60 두뇌 리듬 체크"],
+    "url": "https://nangman-center.github.io/apps/03-brain-rhythm/",
+    "image": "https://nangman-center.github.io/apps/03-brain-rhythm/og-en.png",
+    "description": "Free 60-second browser check combining visual reaction time, pattern sequence memory, and Stroop color focus in 7 languages with shareable result cards and friend challenges.",
+    "applicationCategory": "GameApplication",
+    "operatingSystem": "Any",
+    "browserRequirements": "Requires JavaScript",
+    "inLanguage": ["en", "ko", "ja", "es", "pt", "id", "vi"],
+    "isAccessibleForFree": true,
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "NANGMAN",
+      "url": "https://nangman-center.github.io/apps/"
+    }
+  }
+  </script>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand-row">
+        <div class="brand-left">
+          <img src="./icon.svg" alt="" class="brand-icon" width="42" height="42">
+          <div class="brand-copy">
+            <h1 id="brand-title" class="brand-title">Pulse60</h1>
+            <p id="brand-tag" class="brand-tag">60s Brain Rhythm Check</p>
+          </div>
+        </div>
+        <button type="button" id="btn-sound" class="sound-btn" aria-pressed="true">
+          <span id="sound-ico" aria-hidden="true">🔊</span>
+          <span id="txt-sound">Sound</span>
+        </button>
+      </div>
+      <nav id="lang-bar" class="lang-bar" aria-label="Language"></nav>
+    </header>
+
+    <!-- Active Friend Challenge Banner -->
+    <section id="challenge-banner" class="challenge-banner" hidden aria-live="polite">
+      <div class="challenge-banner-text">
+        <p id="challenge-banner-title" class="challenge-banner-title">Friend's Challenge Active</p>
+        <p id="challenge-banner-body" class="challenge-banner-body"></p>
+      </div>
+      <button type="button" id="btn-dismiss-challenge" class="challenge-dismiss">Clear</button>
+    </section>
+
+    <!-- VIEW 1: HOME -->
+    <main id="view-home">
+      <section class="card hero-card">
+        <h2 id="hero-title" class="hero-title">Check your mental rhythm in 60 seconds.</h2>
+        <p id="hero-sub" class="hero-sub">Reflex speed, pattern memory, and color focus in one quick run. Free, no sign-up, instant result card.</p>
+
+        <div class="stats-grid" aria-label="Personal bests">
+          <div class="stat-box">
+            <div id="stat-best" class="stat-val">—</div>
+            <div id="lbl-stat-best" class="stat-lbl">Best Score</div>
+          </div>
+          <div class="stat-box">
+            <div id="stat-fastest" class="stat-val">—</div>
+            <div id="lbl-stat-fastest" class="stat-lbl">Fastest Reflex</div>
+          </div>
+          <div class="stat-box">
+            <div id="stat-runs" class="stat-val">0</div>
+            <div id="lbl-stat-runs" class="stat-lbl">Completed</div>
+          </div>
+        </div>
+
+        <div class="options-stack">
+          <label class="option-row" for="toggle-daily">
+            <div class="option-info">
+              <div id="txt-daily-label" class="option-title">Daily Seed</div>
+              <div id="txt-daily-desc" class="option-desc">Same pattern order for everyone today</div>
+            </div>
+            <span class="switch-wrap">
+              <input type="checkbox" id="toggle-daily" class="switch-input">
+            </span>
+          </label>
+
+          <div class="option-row">
+            <label class="option-info" for="input-goal-ms">
+              <div id="txt-goal-label" class="option-title">Goal Reflex (ms)</div>
+              <div id="txt-goal-hint" class="option-desc">100–999 ms (e.g. 280)</div>
+            </label>
+            <div class="goal-input-wrap">
+              <input type="number" id="input-goal-ms" class="goal-input" min="100" max="999" step="10" inputmode="numeric" value="280">
+              <span class="goal-unit">ms</span>
+            </div>
+          </div>
+          <p id="goal-error" class="field-error" role="alert" hidden></p>
+        </div>
+
+        <div class="btn-stack">
+          <button type="button" id="btn-start" class="btn btn-primary">Start 60s Check</button>
+          <div class="btn-row">
+            <button type="button" id="btn-sample" class="btn btn-secondary">Preview Sample Card</button>
+            <button type="button" id="btn-last-result" class="btn btn-secondary" hidden>Open Last Result</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" style="margin-top:16px">
+        <div class="section-head">
+          <h3 id="txt-how-title" class="section-title">3 quick stages · ~60 seconds</h3>
+        </div>
+        <ol class="steps-list">
+          <li class="step-item">
+            <span class="step-badge s1" aria-hidden="true">⚡</span>
+            <div>
+              <div id="txt-s1-title" class="step-title">1. Reflex Pulse</div>
+              <p id="txt-s1-desc" class="step-desc">Tap the instant the orb turns green (3 trials).</p>
+            </div>
+          </li>
+          <li class="step-item">
+            <span class="step-badge s2" aria-hidden="true">◈</span>
+            <div>
+              <div id="txt-s2-title" class="step-title">2. Pattern Echo</div>
+              <p id="txt-s2-desc" class="step-desc">Watch the 3×3 tiles light up and repeat in order (3 rounds).</p>
+            </div>
+          </li>
+          <li class="step-item">
+            <span class="step-badge s3" aria-hidden="true">◆</span>
+            <div>
+              <div id="txt-s3-title" class="step-title">3. Color Shift</div>
+              <p id="txt-s3-desc" class="step-desc">Tap the INK COLOR, not the written word (8 prompts).</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="card" style="margin-top:16px">
+        <div class="section-head">
+          <h3 id="txt-history-title" class="section-title">Recent Local Runs</h3>
+          <button type="button" id="btn-clear-history" class="btn-ghost" hidden>Clear History</button>
+        </div>
+        <ul id="history-list" class="history-list"></ul>
+        <p id="history-empty" class="history-empty">Complete a 60s check to track your rhythm over time.</p>
+      </section>
+    </main>
+
+    <!-- VIEW 2: PLAY -->
+    <section id="view-play" class="card" hidden aria-live="polite">
+      <div class="play-top">
+        <span id="stage-badge" class="stage-pill">Stage 1 of 3</span>
+        <button type="button" id="btn-exit-play" class="btn-ghost">Exit</button>
+      </div>
+      <div class="progress-track" aria-hidden="true">
+        <div id="play-progress" class="progress-fill"></div>
+      </div>
+
+      <!-- Stage 1: Reflex Pulse -->
+      <div id="stage-reflex">
+        <button type="button" id="reflex-arena" class="reflex-arena state-idle">
+          <span id="reflex-glyph" class="reflex-glyph" aria-hidden="true">⚡</span>
+          <span id="reflex-headline" class="reflex-headline">Tap to start</span>
+          <span id="reflex-sub" class="reflex-sub">Tap below to begin Reflex Pulse</span>
+        </button>
+        <div id="trial-pills" class="trial-pills">
+          <div class="trial-pill" data-trial="0">#1 —</div>
+          <div class="trial-pill" data-trial="1">#2 —</div>
+          <div class="trial-pill" data-trial="2">#3 —</div>
+        </div>
+      </div>
+
+      <!-- Stage 2: Pattern Echo -->
+      <div id="stage-memory" hidden>
+        <p id="memory-status" class="stage-status">Watch the sequence...</p>
+        <div id="echo-grid" class="echo-grid" role="group" aria-label="3x3 Pattern Grid"></div>
+      </div>
+
+      <!-- Stage 3: Color Shift -->
+      <div id="stage-focus" hidden>
+        <div class="stroop-meta">
+          <span id="focus-instruction">Tap the INK COLOR of the word below</span>
+          <span id="focus-progress">Prompt 1/8</span>
+        </div>
+        <div class="stroop-word-box">
+          <div id="stroop-word" class="stroop-word">RED</div>
+          <div id="stroop-feedback" class="stroop-feedback"></div>
+        </div>
+        <div id="stroop-choices" class="stroop-choices"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: RESULT -->
+    <section id="view-result" class="card" hidden aria-live="polite">
+      <p id="sample-notice" class="sample-banner" hidden></p>
+
+      <div class="result-hero">
+        <p id="result-kicker" class="result-kicker">Your Brain Rhythm Profile</p>
+        <div class="result-score-line">
+          <span id="result-score" class="result-score-num">86</span>
+          <span id="result-out-of" class="result-score-max">/ 100</span>
+        </div>
+        <h2 id="result-type-name" class="result-type-name">Lightning Conductor</h2>
+        <p id="result-type-tag" class="result-type-tag"></p>
+        <span id="result-goal-badge" class="goal-badge"></span>
+      </div>
+
+      <div id="vs-box" class="vs-box" hidden>
+        <p id="vs-title" class="vs-title">You vs Friend</p>
+        <div class="vs-grid">
+          <div class="vs-col">
+            <div id="vs-you-lbl" class="vs-who">You</div>
+            <div id="vs-you-score" class="vs-score">86</div>
+            <div id="vs-you-ms" class="vs-ms">240 ms</div>
+          </div>
+          <div class="vs-col">
+            <div id="vs-friend-lbl" class="vs-who">Friend</div>
+            <div id="vs-friend-score" class="vs-score">82</div>
+            <div id="vs-friend-ms" class="vs-ms">265 ms</div>
+          </div>
+        </div>
+        <p id="vs-verdict" class="vs-verdict"></p>
+      </div>
+
+      <div class="metrics-list">
+        <div class="metric-item">
+          <div class="metric-top">
+            <span id="lbl-m-reflex" class="metric-name">Reflex Pulse</span>
+            <span id="val-m-reflex" class="metric-meta">86 · Avg 236 ms</span>
+          </div>
+          <div class="bar-bg"><div id="bar-reflex" class="bar-fill reflex"></div></div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-top">
+            <span id="lbl-m-memory" class="metric-name">Pattern Echo</span>
+            <span id="val-m-memory" class="metric-meta">92 · 11/12 steps</span>
+          </div>
+          <div class="bar-bg"><div id="bar-memory" class="bar-fill memory"></div></div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-top">
+            <span id="lbl-m-focus" class="metric-name">Color Shift</span>
+            <span id="val-m-focus" class="metric-meta">81 · 7/8</span>
+          </div>
+          <div class="bar-bg"><div id="bar-focus" class="bar-fill focus"></div></div>
+        </div>
+      </div>
+
+      <figure class="card-preview-wrap">
+        <img id="result-card-img" class="card-preview-img" alt="1080x1350 Brain Rhythm Result Card" width="280" height="350">
+        <figcaption id="txt-card-hint" class="card-hint">Shareable 1080 × 1350 PNG card · generated locally</figcaption>
+      </figure>
+
+      <div class="btn-stack">
+        <div id="result-share-row" class="btn-row">
+          <button type="button" id="btn-save-card" class="btn btn-primary">Save Card (PNG)</button>
+          <button type="button" id="btn-share-card" class="btn btn-accent">Share Card</button>
+        </div>
+        <button type="button" id="btn-challenge-link" class="btn btn-secondary">Challenge a Friend</button>
+        <div class="btn-row">
+          <button type="button" id="btn-play-again" class="btn btn-secondary">Run Again</button>
+          <button type="button" id="btn-back-home" class="btn btn-secondary">Home</button>
+        </div>
+      </div>
+
+      <!-- Ad slot reserved below result and share buttons; hidden until ads are activated -->
+      <div id="ad-slot-banner" class="ad-slot" data-ad-slot="result-bottom" hidden aria-hidden="true"></div>
+    </section>
+
+    <footer class="app-footer">
+      <p id="txt-disclaimer" class="disclaimer"></p>
+      <div class="signature">
+        <img src="./nangman_logo_bk_2.png" width="34" height="34" alt="">
+        <span>by</span>NANGMAN
+      </div>
+    </footer>
+  </div>
+
+  <dialog id="copy-dialog" class="copy-dialog" aria-labelledby="copy-dialog-title">
+    <div class="dialog-head">
+      <h3 id="copy-dialog-title" class="dialog-title">Challenge Link</h3>
+      <button type="button" id="btn-dialog-close" class="btn-ghost">Close</button>
+    </div>
+    <input type="text" id="dialog-url" class="dialog-url" readonly aria-label="Challenge URL">
+    <button type="button" id="btn-dialog-copy" class="btn btn-primary" style="width:100%">Copy Link</button>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./i18n.js" defer></script>
+  <script src="./app.js" defer></script>
+</body>
+</html>

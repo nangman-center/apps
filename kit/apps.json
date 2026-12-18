@@ -6,5 +6,13 @@
     "icon": "receipt",
     "en": {"title": "SplitFair", "tag": "Bill splitter", "description": "See who owes what, even when friends skip drinks or join halfway through dinner.", "note": "Opens in Korean. Tap EN at the top to switch."},
     "ko": {"title": "똑똑N빵", "tag": "모임 정산", "description": "술을 안 마셨거나 늦게 온 친구까지, 누가 누구에게 얼마를 보낼지 한눈에 확인하세요."}
+  },
+  {
+    "path": "03-brain-rhythm/",
+    "art": "kit/art/pulse60.svg",
+    "theme": "sky",
+    "icon": "spark",
+    "en": {"title": "Pulse60: Brain Rhythm", "tag": "60s Cognitive Check", "description": "Test reflex speed, sequence memory, and color focus in 60 seconds. Get a shareable card—no sign-up."},
+    "ko": {"title": "펄스60: 두뇌 리듬 체크", "tag": "60초 두뇌 체크", "description": "가입 없이 60초 만에 반응속도·순서기억·색집중을 측정하고 결과 카드로 친구와 기록을 겨뤄 보세요."}
   }
 ]
