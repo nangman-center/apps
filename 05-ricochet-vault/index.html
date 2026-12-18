@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Ricochet Neon Vault — One-Finger Synthwave Brick Breaker</title>
+  <meta name="description" content="Drag anywhere to fire Pulse Orbs into an encrypted 80s neon vault. Trigger Split Prisms, overcharge Piercing Laser Orbs, and clear the 15-Turn Daily Vault Raid—free in your browser.">
+  <meta name="theme-color" content="#10031c">
+  <link rel="canonical" href="https://nangman-center.github.io/apps/05-ricochet-vault/">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon-512.png">
+  <link rel="manifest" href="./manifest.json">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ricochet Neon Vault · NANGMAN">
+  <meta property="og:title" content="Ricochet Neon Vault — One-Finger Synthwave Brick Breaker">
+  <meta property="og:description" content="Split Prisms, Overcharge Piercing Laser Orbs, and a 15-Turn Daily Vault Raid. Play free with one finger—no sign-up.">
+  <meta property="og:url" content="https://nangman-center.github.io/apps/05-ricochet-vault/">
+  <meta property="og:image" content="https://nangman-center.github.io/apps/05-ricochet-vault/og-en.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Ricochet Neon Vault — One-Finger Synthwave Brick Breaker">
+  <meta name="twitter:description" content="Trigger Split Prisms, charge Piercing Laser Orbs, and beat friends on today's 15-Turn Daily Vault Raid.">
+  <meta name="twitter:image" content="https://nangman-center.github.io/apps/05-ricochet-vault/og-en.png">
+
+  <link rel="stylesheet" href="./styles.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoGame",
+    "name": "Ricochet Neon Vault",
+    "description": "Free one-finger 2D synthwave neon brick-breaker featuring Split Prisms, Overcharge Piercing Laser Orbs, and a 15-Turn Daily Vault Raid with shareable score cards.",
+    "genre": ["Arcade", "Puzzle", "Brick Breaker"],
+    "playMode": "SinglePlayer",
+    "applicationCategory": "Game",
+    "operatingSystem": "Web Browser",
+    "inLanguage": ["en", "ko", "ja", "es", "pt", "id", "vi"],
+    "url": "https://nangman-center.github.io/apps/05-ricochet-vault/",
+    "image": "https://nangman-center.github.io/apps/05-ricochet-vault/og-en.png",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "NANGMAN"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <main class="vault-stage" aria-label="Ricochet Neon Vault Game">
+      <div class="vault-console" id="vault-console">
+        <!-- Cyber Console Header (distinct from Game 1) -->
+        <header class="console-top">
+          <div class="brand-strip">
+            <span class="orb-emblem" aria-hidden="true"></span>
+            <div class="brand-meta">
+              <h1 class="console-title" id="app-title">Ricochet Neon Vault</h1>
+              <span class="console-sub" id="console-sub">VAULT // DAILY RAID</span>
+            </div>
+          </div>
+          <div class="console-actions">
+            <button type="button" class="ctrl-btn" id="btn-sound" aria-pressed="true" aria-label="Toggle Sound">SFX</button>
+            <label for="lang-select" class="sr-only" id="label-lang">Language</label>
+            <select id="lang-select" class="lang-picker" aria-label="Language">
+              <option value="en">EN</option>
+              <option value="ko">한국어</option>
+              <option value="ja">日本語</option>
+              <option value="es">ES</option>
+              <option value="pt">PT</option>
+              <option value="id">ID</option>
+              <option value="vi">VI</option>
+            </select>
+          </div>
+        </header>
+
+        <!-- Mode Switch + Telemetry Strip -->
+        <section class="telemetry-bar" aria-label="Vault Telemetry">
+          <div class="mode-tabs" role="tablist" aria-label="Game Mode">
+            <button type="button" class="mode-tab is-active" id="btn-mode-raid" role="tab" aria-selected="true">15T RAID</button>
+            <button type="button" class="mode-tab" id="btn-mode-endless" role="tab" aria-selected="false">ENDLESS</button>
+          </div>
+          <div class="readouts">
+            <div class="readout">
+              <span class="readout-k" id="lbl-turn">TURN</span>
+              <strong class="readout-v" id="val-turn">01/15</strong>
+            </div>
+            <div class="readout">
+              <span class="readout-k" id="lbl-score">SCORE</span>
+              <strong class="readout-v" id="val-score">0</strong>
+            </div>
+            <div class="readout">
+              <span class="readout-k" id="lbl-orbs">ORBS</span>
+              <strong class="readout-v accent-mint" id="val-orbs">6</strong>
+            </div>
+            <div class="readout">
+              <span class="readout-k" id="lbl-best">BEST</span>
+              <strong class="readout-v accent-pink" id="val-best">0</strong>
+            </div>
+          </div>
+        </section>
+
+        <!-- Laser Overcharge Gauge Bar -->
+        <div class="overcharge-strip" id="overcharge-strip" aria-live="polite">
+          <div class="overcharge-head">
+            <span class="overcharge-label" id="lbl-overcharge">LASER CHARGE</span>
+            <span class="overcharge-nums" id="val-overcharge">0 / 20</span>
+          </div>
+          <div class="overcharge-track" role="progressbar" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0" id="overcharge-bar-wrap">
+            <div class="overcharge-fill" id="overcharge-fill"></div>
+          </div>
+        </div>
+
+        <!-- Friend Challenge Banner (hidden unless #c= present) -->
+        <div class="challenge-bar" id="challenge-banner" hidden>
+          <span id="challenge-text"></span>
+          <button type="button" class="challenge-close" id="btn-clear-challenge" aria-label="Clear Challenge">×</button>
+        </div>
+
+        <!-- Vault Playfield Canvas -->
+        <div class="matrix-wrap" id="matrix-wrap">
+          <canvas id="vault-canvas" width="360" height="516" aria-label="Ricochet Neon Vault Playfield"></canvas>
+
+          <!-- Floating First-10s Aim Hint (non-blocking, disappears on first drag) -->
+          <div class="aim-hint" id="aim-hint" aria-live="polite">
+            <span class="hint-main" id="hint-main">Drag anywhere to aim · Release to fire</span>
+            <span class="hint-seed" id="hint-seed">Daily Vault · 2026-12-18</span>
+          </div>
+
+          <!-- Floating In-Flight Action Dock (visible while orbs are firing) -->
+          <div class="flight-dock" id="flight-dock" hidden>
+            <button type="button" class="dock-btn dock-speed" id="btn-speed">2× SPEED</button>
+            <button type="button" class="dock-btn dock-recall" id="btn-recall">▼ RECALL</button>
+          </div>
+
+          <!-- Phase / Event Toast Banner -->
+          <div class="event-toast" id="event-toast" hidden aria-live="polite"></div>
+
+          <!-- Result Sheet Overlay -->
+          <div class="result-layer" id="result-layer" hidden role="dialog" aria-modal="true" aria-labelledby="result-heading">
+            <div class="result-panel">
+              <div class="result-head">
+                <div class="result-badge-wrap">
+                  <span class="result-status" id="result-status">VAULT BREACHED</span>
+                  <h2 class="result-heading" id="result-heading">CIPHER BREAKER</h2>
+                </div>
+                <div class="result-meta-col">
+                  <span class="result-mode-tag" id="result-mode-tag">DAILY 15T · 2026-12-18</span>
+                  <span class="result-streak-tag" id="result-streak" hidden>STREAK 1D</span>
+                </div>
+              </div>
+
+              <div class="vs-box" id="vs-box" hidden></div>
+              <div class="next-rank-bar" id="result-next-goal" hidden></div>
+
+              <div class="result-grid">
+                <div class="stat-cell">
+                  <span class="stat-k" id="res-lbl-score">SCORE</span>
+                  <strong class="stat-v accent-mint" id="res-val-score">0</strong>
+                </div>
+                <div class="stat-cell">
+                  <span class="stat-k" id="res-lbl-hits">MAX 1T HITS</span>
+                  <strong class="stat-v accent-pink" id="res-val-hits">0</strong>
+                </div>
+                <div class="stat-cell">
+                  <span class="stat-k" id="res-lbl-turns">TURNS</span>
+                  <strong class="stat-v" id="res-val-turns">0/15</strong>
+                </div>
+                <div class="stat-cell">
+                  <span class="stat-k" id="res-lbl-lasers">LASERS</span>
+                  <strong class="stat-v accent-orange" id="res-val-lasers">0</strong>
+                </div>
+              </div>
+
+              <div class="result-actions">
+                <button type="button" class="act-btn act-primary" id="btn-play-again">BREACH AGAIN</button>
+                <button type="button" class="act-btn act-secondary" id="btn-share">SHARE</button>
+                <button type="button" class="act-btn act-secondary" id="btn-challenge">VS LINK</button>
+                <button type="button" class="act-btn act-secondary" id="btn-save-card">SAVE CARD</button>
+              </div>
+              <p class="action-feedback" id="action-feedback" aria-live="polite"></p>
+              <a href="../" class="hub-result-link" id="link-more-games">More free games →</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compact Legend Footer -->
+        <footer class="console-foot">
+          <div class="legend-items">
+            <span class="leg"><i class="dot dot-prism"></i><span id="leg-prism">Prism = 2× Split</span></span>
+            <span class="leg"><i class="dot dot-laser"></i><span id="leg-laser">Overcharge = Laser</span></span>
+            <span class="leg"><i class="dot dot-emp"></i><span id="leg-emp">EMP = 3×3 Blast</span></span>
+          </div>
+          <a href="#vault-guide" class="guide-jump" id="link-guide">Guide</a>
+        </footer>
+      </div>
+    </main>
+
+    <!-- Reserved Non-Intrusive Ad Slot (kept hidden until domain AdSense/AdMob setup) -->
+    <aside class="ad-slot" id="ad-slot-banner" hidden aria-label="Advertisement"></aside>
+
+    <!-- Static Multi-Language Guide & FAQ (SEO + AdSense Content Quality) -->
+    <section class="guide-section" id="vault-guide" aria-labelledby="guide-title">
+      <div class="guide-inner">
+        <div class="guide-header">
+          <h2 id="guide-title">How to Breach Ricochet Neon Vault</h2>
+          <p id="guide-intro">Ricochet Neon Vault is a free, instant-play one-finger synthwave brick breaker built for 90–150 second mobile sessions. Aim Pulse Orb with a single drag, bounce orbs through diamond Split Prisms, overcharge Piercing Laser Orbs, and crack the 15-Turn Daily Vault Raid with zero downloads or sign-ups.</p>
+        </div>
+
+        <div class="guide-cards">
+          <article class="g-card">
+            <h3 id="rule-1-t">1. One-Finger Drag Aim &amp; Instant Recall</h3>
+            <p id="rule-1-p">Touch anywhere inside the vault matrix and drag to aim your dotted reflection line (safe 15°–165° angle clamp prevents endless horizontal stalls). Release to unleash your Pulse Orb volley. Tap 2× Speed or Recall at any time to drop orbs straight down and start your next turn immediately.</p>
+          </article>
+          <article class="g-card">
+            <h3 id="rule-2-t">2. Split Prism Refraction</h3>
+            <p id="rule-2-p">Glowing magenta-mint diamond Split Prisms refract passing orbs into two diverging twin orbs for that turn (up to 3 splits per prism). Banking your stream into a Split Prism behind upper firewall blocks multiplies your hit count and clears dense rows fast.</p>
+          </article>
+          <article class="g-card">
+            <h3 id="rule-3-t">3. Overcharge Piercing Laser Orb</h3>
+            <p id="rule-3-p">Hit at least max(20, Orbs × 3) firewall hits in a single turn to overcharge your Pulse Orb core. On the very next turn, your first shot upgrades into a Piercing Laser Orb that slices cleanly through blocks and triggers a full-column plasma strike.</p>
+          </article>
+          <article class="g-card">
+            <h3 id="rule-4-t">4. 15-Turn Daily Vault Raid &amp; Endless Mode</h3>
+            <p id="rule-4-p">Every day generates the exact same 15-Turn Daily Vault matrix worldwide across three escalating security layers (Outer Gate, Cipher Matrix, Vault Core). Clear all 15 turns without letting any firewall reach the bottom Breach Line—or switch to Endless Vault for infinite survival.</p>
+          </article>
+        </div>
+
+        <div class="faq-block">
+          <h3 id="faq-title">Frequently Asked Questions</h3>
+          <details class="faq-item">
+            <summary id="faq-1-q">Does Ricochet Neon Vault work offline or require an account?</summary>
+            <p id="faq-1-a">No login, no external servers, and no personal data collection. High scores, daily streaks, and language settings are stored strictly in your browser's localStorage and can be cleared anytime below.</p>
+          </details>
+          <details class="faq-item">
+            <summary id="faq-2-q">How is the Overcharge Laser threshold calculated?</summary>
+            <p id="faq-2-a">To keep every turn fair and exciting as your orb count grows, Overcharge requires max(20, your current permanent Orb count × 3) block hits in a single turn. Split Prism twin orbs and EMP bomb shockwaves both help push your combo faster.</p>
+          </details>
+          <details class="faq-item">
+            <summary id="faq-3-q">How do Friend Challenge (#c=) links and Result Cards work?</summary>
+            <p id="faq-3-a">When a run ends, tap VS Link to copy a privacy-free URL hash containing only your mode, score, max single-turn ricochets, and daily seed date. Tap Save Card to download a crisp 1080×1350 synthwave PNG poster ready for social sharing.</p>
+          </details>
+          <details class="faq-item">
+            <summary id="faq-4-q">Can I play with a keyboard on desktop?</summary>
+            <p id="faq-4-a">Yes. Use Left/Right Arrow (or A/D) to adjust the aim angle, Space or Enter to fire, Down Arrow to Recall orbs mid-turn, and 2× Speed via click. On the result overlay, Tab/Enter operates buttons normally.</p>
+          </details>
+        </div>
+
+        <div class="guide-footer">
+          <div class="nangman-sig">
+            <img src="./assets/nangman_logo_wh_2.png" alt="NANGMAN" class="sig-logo" width="24" height="24">
+            <span id="footer-copy">Ricochet Neon Vault · by NANGMAN · Free HTML5 Game</span>
+          </div>
+          <div class="guide-footer-actions">
+            <a href="../" class="hub-guide-link" id="link-hub-footer">More free games →</a>
+            <button type="button" class="reset-btn" id="btn-reset-data">Reset Local Records</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="./i18n.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
