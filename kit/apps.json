@@ -4,7 +4,7 @@
     "art": "kit/art/wallet.svg",
     "theme": "mint",
     "icon": "receipt",
-    "en": {"title": "SplitFair", "tag": "Bill splitter", "description": "See who owes what, even when friends skip drinks or join halfway through dinner.", "note": "Opens in Korean. Tap EN at the top to switch."},
+    "en": {"title": "SplitFair", "tag": "Bill splitter", "description": "See who owes what, even when friends skip drinks or join halfway through dinner."},
     "ko": {"title": "똑똑N빵", "tag": "모임 정산", "description": "술을 안 마셨거나 늦게 온 친구까지, 누가 누구에게 얼마를 보낼지 한눈에 확인하세요."}
   },
   {

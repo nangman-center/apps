@@ -2,6 +2,7 @@
   'use strict';
 
   const STORAGE_KEY = 'ttokttok_nbbang_v1';
+  const HUB_LANG_KEY = 'nangman-lang';
   const MAX_PEOPLE = 12;
   const MAX_EXPENSES = 50;
   const MAX_AMOUNT_KRW = 100000000;
@@ -210,21 +211,66 @@
     return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
   }
 
-  function createDefaultState() {
-    const p1 = 'p_1';
-    const p2 = 'p_2';
-    const p3 = 'p_3';
+  function readHubLang() {
+    try {
+      const saved = window.localStorage.getItem(HUB_LANG_KEY);
+      return saved === 'en' || saved === 'ko' ? saved : null;
+    } catch (_err) {
+      return null;
+    }
+  }
+
+  function detectBrowserLang() {
+    try {
+      const rawLangs =
+        navigator.languages && navigator.languages.length > 0
+          ? Array.from(navigator.languages)
+          : navigator.language
+            ? [navigator.language]
+            : [];
+      for (const entry of rawLangs) {
+        if (typeof entry !== 'string') continue;
+        const base = entry.trim().toLowerCase().split(/[-_]/)[0];
+        if (base === 'en' || base === 'ko') {
+          return base;
+        }
+      }
+    } catch (_err) {
+      // Fall through to English default
+    }
+    return 'en';
+  }
+
+  function detectInitialLang() {
+    return readHubLang() || detectBrowserLang();
+  }
+
+  function createDefaultPeople(lang) {
+    if (lang === 'en') {
+      return [
+        { id: 'p_1', name: 'Alex' },
+        { id: 'p_2', name: 'Mia' },
+        { id: 'p_3', name: 'Jay' }
+      ];
+    }
+    return [
+      { id: 'p_1', name: '민수' },
+      { id: 'p_2', name: '지훈' },
+      { id: 'p_3', name: '수지' }
+    ];
+  }
+
+  function createDefaultState(langOverride) {
+    const lang =
+      langOverride === 'en' || langOverride === 'ko' ? langOverride : detectInitialLang();
+    const people = createDefaultPeople(lang);
     return {
-      lang: 'ko',
+      lang,
       currency: 'KRW',
       roundUnit: 100,
       isDemo: false,
-      people: [
-        { id: p1, name: '민수' },
-        { id: p2, name: '지훈' },
-        { id: p3, name: '수지' }
-      ],
-      selectedParticipants: [p1, p2, p3],
+      people,
+      selectedParticipants: people.map((p) => p.id),
       expenses: [],
       doneTransfers: {}
     };
@@ -388,7 +434,8 @@
       if (!raw) return createDefaultState();
       const parsed = JSON.parse(raw);
       if (!parsed || typeof parsed !== 'object') return createDefaultState();
-      const lang = parsed.lang === 'en' ? 'en' : 'ko';
+      const lang =
+        parsed.lang === 'en' || parsed.lang === 'ko' ? parsed.lang : detectInitialLang();
       const currency = parsed.currency === 'USD' ? 'USD' : 'KRW';
       const validUnits = I18N[lang].roundingOptions[currency].map((o) => o.value);
       const roundUnit = validUnits.includes(parsed.roundUnit) ? parsed.roundUnit : validUnits[0];
@@ -1356,17 +1403,9 @@
   function applyReset() {
     const lang = state.lang;
     const currency = state.currency;
-    state = createDefaultState();
-    state.lang = lang;
+    state = createDefaultState(lang);
     state.currency = currency;
     state.roundUnit = I18N[lang].roundingOptions[currency][0].value;
-    if (lang === 'en') {
-      state.people = [
-        { id: 'p_1', name: 'Alex' },
-        { id: 'p_2', name: 'Mia' },
-        { id: 'p_3', name: 'Jay' }
-      ];
-    }
     resetExpenseForm();
     showError(dom.errPerson, '');
     saveState();
@@ -1404,18 +1443,7 @@
       state.doneTransfers = {};
       resetExpenseForm();
     } else if (state.expenses.length === 0 && !hasCustomPeople()) {
-      state.people =
-        nextLang === 'en'
-          ? [
-              { id: 'p_1', name: 'Alex' },
-              { id: 'p_2', name: 'Mia' },
-              { id: 'p_3', name: 'Jay' }
-            ]
-          : [
-              { id: 'p_1', name: '민수' },
-              { id: 'p_2', name: '지훈' },
-              { id: 'p_3', name: '수지' }
-            ];
+      state.people = createDefaultPeople(nextLang);
     }
 
     saveState();
