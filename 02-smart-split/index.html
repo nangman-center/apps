@@ -4,8 +4,58 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#0f766e">
-  <meta name="description" content="술 안 마신 사람, 늦참, 1·2차 다른 결제자까지 적은 송금 횟수로 정리하는 N빵 정산기">
-  <title>똑똑N빵 — 술·늦참·다차수 깔끔 정산기</title>
+  <title>똑똑N빵 (SplitFair) — 술값 제외·늦참·1·2차 N빵 정산기</title>
+  <meta name="description" content="술 안 마신 사람, 늦참, 1·2차 다른 결제자까지 적은 송금 횟수로 정리하는 무료 웹 N빵 정산기. 가입·설치 없이 브라우저에서 바로 계산하고 단톡방 정산서를 복사하세요. Free browser bill splitter (KRW/USD).">
+  <link rel="canonical" href="https://nangman-center.github.io/apps/02-smart-split/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mini Apps by NANGMAN">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="똑똑N빵 (SplitFair) — 술값 제외·늦참·1·2차 N빵 정산기">
+  <meta property="og:description" content="술 안 마신 사람, 늦참, 1·2차 다른 결제자까지 적은 송금 횟수로 정리하는 무료 웹 N빵 정산기. 가입·설치 없이 브라우저에서 바로 계산하고 단톡방 정산서를 복사하세요.">
+  <meta property="og:url" content="https://nangman-center.github.io/apps/02-smart-split/">
+  <meta property="og:image" content="https://nangman-center.github.io/apps/02-smart-split/og-ko.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="똑똑N빵 — 술·늦참·1·2차 깔끔 N빵 정산 (Mini Apps by NANGMAN)">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="똑똑N빵 (SplitFair) — 술값 제외·늦참·1·2차 N빵 정산기">
+  <meta name="twitter:description" content="술 안 마신 사람, 늦참, 1·2차 다른 결제자까지 적은 송금 횟수로 정리하는 무료 웹 N빵 정산기.">
+  <meta name="twitter:image" content="https://nangman-center.github.io/apps/02-smart-split/og-ko.png">
+  <meta name="twitter:image:alt" content="똑똑N빵 — 술·늦참·1·2차 깔끔 N빵 정산 (Mini Apps by NANGMAN)">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "똑똑N빵",
+    "alternateName": ["SplitFair", "Smart Multi-Round Bill Splitter"],
+    "url": "https://nangman-center.github.io/apps/02-smart-split/",
+    "image": "https://nangman-center.github.io/apps/02-smart-split/og-ko.png",
+    "description": "Free no-signup browser bill splitter for multi-round dinners, non-drinkers, and latecomers. Settles balances in fewer transfers in KRW or USD.",
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "Any",
+    "browserRequirements": "Requires JavaScript",
+    "inLanguage": ["ko", "en"],
+    "isAccessibleForFree": true,
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "NANGMAN",
+      "url": "https://nangman-center.github.io/apps/"
+    },
+    "featureList": [
+      "Selective per-item splitting for non-drinkers and latecomers",
+      "Multi-round group expense settlement with fewer transfers",
+      "KRW and USD support with rounding options",
+      "Korean and English interface with one-tap shareable summary",
+      "Runs locally in browser with no sign-up or external server upload"
+    ]
+  }
+  </script>
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="manifest" href="./manifest.json">
   <link rel="stylesheet" href="./styles.css">
@@ -201,6 +251,9 @@
     <!-- Footer & Privacy Notice -->
     <footer class="app-footer">
       <p id="txt-privacy">로그인 없음 · 모든 입력은 이 기기 브라우저에만 저장되며 외부 서버로 전송되지 않습니다.</p>
+      <nav aria-label="Mini Apps Hub">
+        <a href="../" style="color:#0f766e;font-weight:700;font-size:0.8rem;text-decoration:underline;text-underline-offset:3px;">← Mini Apps 전체 보기 · All Free Tools</a>
+      </nav>
 
       <!-- AdMob Banner Reserved Slot (Web version: empty reserved area only, no ad script) -->
       <div

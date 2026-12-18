@@ -9,7 +9,7 @@
 
   const I18N = {
     ko: {
-      docTitle: '똑똑N빵 — 술·늦참·다차수 깔끔 정산기',
+      docTitle: '똑똑N빵 (SplitFair) — 술값 제외·늦참·1·2차 N빵 정산기',
       appTitle: '똑똑N빵',
       appSubtitle: '술·늦참·다차수 깔끔 정산기',
       btnLang: 'EN',
@@ -107,7 +107,7 @@
       btnModalCancel: '취소'
     },
     en: {
-      docTitle: 'SplitFair — Smart Multi-Round & Selective Bill Splitter',
+      docTitle: 'SplitFair — Free Bill Splitter for Drinks, Latecomers & Rounds',
       appTitle: 'SplitFair',
       appSubtitle: 'Smart splitter for drinks, latecomers & rounds',
       btnLang: '한국어',
