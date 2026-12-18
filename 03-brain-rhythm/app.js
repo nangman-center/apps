@@ -1,5 +1,5 @@
 /* Pulse60: Brain Rhythm Check — Core Application Logic
-   Zero external dependencies. Runs locally in browser with no sign-up or server calls. */
+   Runs locally in browser with no sign-up; optional cookie-free Umami click counts. */
 (() => {
   'use strict';
 
@@ -27,8 +27,75 @@
     LLL: { panel: '#fff0c6', accent: '#814500', dot: '#f5d079' }
   };
 
-  // No-op analytics hook (sends nothing externally; ready for privacy-friendly measurement)
-  function track(_event) {}
+  // Cookie-free Umami event helper (async-safe queue + allowlisted keys; fails silently if blocked; never sends inputs or #hash)
+  const TRACK_ALLOWED_KEYS = new Set(['from', 'to', 'mode', 'via', 'method', 'type']);
+  const TRACK_MAX_QUEUE = 20;
+  const trackQueue = [];
+  let trackSettled = false;
+
+  function flushTrackQueue() {
+    trackSettled = true;
+    const items = trackQueue.splice(0, trackQueue.length);
+    if (!window.umami || typeof window.umami.track !== 'function') return;
+    for (const [ev, payload] of items) {
+      try {
+        window.umami.track(ev, payload);
+      } catch { /* measurement must never break the app */ }
+    }
+  }
+
+  function discardTrackQueue() {
+    trackSettled = true;
+    trackQueue.length = 0;
+  }
+
+  (function bindUmamiScript() {
+    if (window.umami && typeof window.umami.track === 'function') {
+      trackSettled = true;
+      return;
+    }
+    const script = document.querySelector('script[src*="cloud.umami.is/script.js"]');
+    if (!script) {
+      trackSettled = true;
+      return;
+    }
+    script.addEventListener('load', flushTrackQueue, { once: true });
+    script.addEventListener('error', discardTrackQueue, { once: true });
+    if (document.readyState === 'complete') {
+      discardTrackQueue();
+    } else {
+      window.addEventListener('load', () => {
+        if (window.umami && typeof window.umami.track === 'function') flushTrackQueue();
+        else discardTrackQueue();
+      }, { once: true });
+    }
+  })();
+
+  function track(event, data) {
+    try {
+      const lang = typeof state !== 'undefined' && state ? state.lang : (document.documentElement.lang || 'en');
+      const payload = { app: '03-brain-rhythm', lang };
+      if (data && typeof data === 'object') {
+        for (const [key, value] of Object.entries(data)) {
+          if (!TRACK_ALLOWED_KEYS.has(key)) continue;
+          if (typeof value === 'boolean') {
+            payload[key] = value;
+          } else if (typeof value === 'number' && Number.isFinite(value)) {
+            payload[key] = Math.round(value * 10000) / 10000;
+          } else if (typeof value === 'string') {
+            const safe = value.split(/[?#]/)[0].trim().slice(0, 40);
+            if (safe) payload[key] = safe;
+          }
+        }
+      }
+      if (window.umami && typeof window.umami.track === 'function') {
+        if (trackQueue.length) flushTrackQueue();
+        window.umami.track(event, payload);
+      } else if (!trackSettled && trackQueue.length < TRACK_MAX_QUEUE) {
+        trackQueue.push([event, payload]);
+      }
+    } catch { /* measurement must never break the app */ }
+  }
 
   // Safe localStorage access (handles SecurityError when storage is blocked)
   function storageRead(key) {
@@ -414,12 +481,14 @@
 
   function setLang(code) {
     if (!LANGS.includes(code)) return;
+    const prevLang = state.lang;
     state.lang = code;
     saveState();
     if (code === 'en' || code === 'ko') storageWrite(HUB_LANG_KEY, code);
     applyStrings();
     if (state.view === 'play') refreshActiveStageText();
     if (state.view === 'result' && state.currentResult) renderResultView(state.currentResult, state.isSampleResult);
+    if (code !== prevLang) track('lang_change', { from: prevLang, to: code });
   }
 
   function applyStrings() {
@@ -634,7 +703,6 @@
       }
     };
     setView('play');
-    track('run_start');
     enterReflexStage();
   }
 
@@ -983,7 +1051,7 @@
     renderHomeStatsAndHistory();
     playTone(587, 90, 'sine', 0.08);
     schedule(() => playTone(880, 160, 'sine', 0.09), 110);
-    track('run_complete');
+    track('result', { mode: result.daily ? 'daily' : 'free' });
     openResult(result, false);
   }
 
@@ -1340,7 +1408,7 @@
     }
   }
 
-  function downloadCardPng() {
+  function downloadCardPng(opts) {
     if (state.isSampleResult || !state.cardDataUrl) return;
     const a = document.createElement('a');
     a.href = state.cardDataUrl;
@@ -1348,7 +1416,7 @@
     document.body.appendChild(a);
     a.click();
     a.remove();
-    track('card_save');
+    track('card_save', opts && opts.fallback ? { via: 'share_fallback' } : {});
     showToast(t('toastCardSaved'));
   }
 
@@ -1367,7 +1435,7 @@
         if (err && err.name === 'AbortError') return;
       }
     }
-    downloadCardPng();
+    downloadCardPng({ fallback: true });
     showToast(t('toastCardFallback'));
   }
 
@@ -1386,7 +1454,7 @@
     if (navigator.share) {
       try {
         await navigator.share({ title, url });
-        track('challenge_share');
+        track('challenge_click', { method: 'share' });
         return;
       } catch (err) {
         if (err && err.name === 'AbortError') return;
@@ -1395,12 +1463,13 @@
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(url);
-        track('challenge_copy');
+        track('challenge_click', { method: 'copy' });
         showToast(t('toastLinkCopied'));
         return;
       }
     } catch { /* fallback to modal */ }
 
+    track('challenge_click', { method: 'dialog' });
     el.dialogUrl.value = url;
     if (typeof el.copyDialog.showModal === 'function') {
       el.copyDialog.showModal();
@@ -1507,6 +1576,7 @@
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(el.dialogUrl.value);
+          track('link_copy', { type: 'challenge' });
         }
         el.copyDialog.close();
         showToast(t('toastLinkCopied'));
@@ -1548,4 +1618,5 @@
   bindEvents();
   applyStrings();
   setView('home');
+  if (state.challenge) track('challenge_open');
 })();

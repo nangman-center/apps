@@ -1,6 +1,6 @@
 /* Language detection and switching. Classic script, loaded in <head> so a redirect happens before paint.
    Page strings come from <script id="strings" type="application/json"> written by build.py.
-   Language pages: English at ./ and others at ./ko/, ./ja/ ... Nothing leaves the browser. */
+   Language pages: English at ./ and others at ./ko/, ./ja/ ... Preference stays in localStorage; anonymous language switch events may be counted via Umami. */
 (() => {
   const COMMON = {
     en: {
@@ -61,6 +61,11 @@
     const target = link.dataset.lang;
     if (target === lang) return;
     write(target);
+    try {
+      if (typeof window.umami?.track === 'function') {
+        window.umami.track('lang_change', { from: lang, to: target, lang: target });
+      }
+    } catch { /* measurement must never break navigation */ }
     const url = address(target);
     if (target === fallback) url.searchParams.set('lang', target); // works even when storage is blocked
     location.assign(url);

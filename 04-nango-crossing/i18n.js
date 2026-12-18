@@ -90,7 +90,7 @@
       rule4P: 'Stepping on a shimmering neon rain puddle slides Nango 1 extra row forward for bonus points—a fast shortcut if the next lane is clear! Daily mode gives everyone worldwide the exact same seeded layout each day.',
       faqH2: 'Frequently Asked Questions',
       faq1Q: 'Is Nango Night Crossing free to play without an account?',
-      faq1A: 'Yes. The entire game runs directly in your browser with no sign-up, no paywall, and no server tracking of personal data. Your personal best distance, daily streak, and recent runs are stored only on your own device.',
+      faq1A: 'Yes. The entire game runs directly in your browser with no sign-up and no paywall. Your personal best distance, daily streak, and recent runs stay only on this device; only anonymous visit and button-click counts are collected.',
       faq2Q: 'How does Daily Night Market mode compare to Endless mode?',
       faq2A: 'Daily mode uses today\'s calendar date as a deterministic seed so every player gets the exact same lane sequence, switches, puddles, and traffic cadence—ideal for fair Challenge Link battles. Endless mode generates a brand-new alley every run.',
       faq3Q: 'How do I trigger the Golden 2-Row Dash reliably on mobile?',
@@ -100,7 +100,7 @@
       lifetimeSummary: 'Runs: {runs} · Best Distance: {bestRows} · Best Score: {bestScore}',
       resetStats: 'Clear Local Records',
       resetDone: 'Local records cleared.',
-      footerNote: 'Original 2D arcade micro-game · Runs locally in your browser · No personal data collected.'
+      footerNote: 'Original 2D arcade micro-game · Records stay only on this device; only anonymous visit and button-click counts are collected.'
     },
 
     ko: {
@@ -188,7 +188,7 @@
       rule4P: '푸른 빗물 웅덩이를 밟으면 앞으로 1칸 더 미끄러지며 보너스 점수를 얻습니다. 데일리 모드에서는 전 세계 플레이어가 오늘 날짜의 동일한 야시장 골목으로 공정하게 실력을 겨룹니다.',
       faqH2: '자주 묻는 질문 (FAQ)',
       faq1Q: '가입이나 결제가 필요한가요?',
-      faq1A: '아니요. 로그인·결제 없이 브라우저에서 바로 무료로 실행됩니다. 최고 기록·연속 출석·최근 플레이 기록은 내 기기(localStorage)에만 저장되며 외부 서버로 개인정보를 보내지 않습니다.',
+      faq1A: '아니요. 로그인·결제 없이 브라우저에서 바로 무료로 실행됩니다. 최고 기록·연속 출석·최근 플레이 기록은 이 기기(localStorage)에만 저장되며, 방문 수와 버튼 클릭만 익명으로 집계됩니다.',
       faq2Q: '데일리 모드와 무한 모드의 차이는 무엇인가요?',
       faq2A: '데일리 모드는 오늘 날짜(YYYY-MM-DD)를 고정 난수 시드로 써서 모든 플레이어가 똑같은 차선·스위치·빗물 배치로 대결합니다. 무한 모드는 매 판 새로운 골목이 생성됩니다.',
       faq3Q: '모바일에서 황금 2칸 대쉬가 잘 발동되게 하려면?',
@@ -198,7 +198,7 @@
       lifetimeSummary: '총 플레이: {runs}회 · 최고 거리: {bestRows}칸 · 최고 점수: {bestScore}점',
       resetStats: '로컬 기록 비우기',
       resetDone: '기기 기록을 초기화했습니다.',
-      footerNote: '자체 제작 2D 아케이드 마이크로 게임 · 브라우저 로컬 실행 · 개인정보 미수집.'
+      footerNote: '자체 제작 2D 아케이드 게임 · 기록은 이 기기에만 저장되며, 방문 수와 버튼 클릭만 익명으로 집계됩니다.'
     },
 
     ja: {
@@ -296,7 +296,7 @@
       lifetimeSummary: 'プレイ回数: {runs} · 最高距離: {bestRows} · 最高スコア: {bestScore}',
       resetStats: '端末記録を消去',
       resetDone: '端末の記録を初期化しました。',
-      footerNote: 'オリジナル2Dアーケード · ブラウザローカル動作 · 個人情報収集なし。'
+      footerNote: 'オリジナル2Dアーケード · 記録はこの端末のみに保存され、訪問数とボタンクリックのみ匿名で集計されます。'
     },
 
     es: {
@@ -394,7 +394,7 @@
       lifetimeSummary: 'Partidas: {runs} · Mejor Distancia: {bestRows} · Mejor Puntaje: {bestScore}',
       resetStats: 'Borrar Récords Locales',
       resetDone: 'Registros locales borrados.',
-      footerNote: 'Microjuego arcade 2D original · Ejecución local en navegador · Sin datos personales.'
+      footerNote: 'Microjuego arcade 2D original · Tus récords se guardan solo en este dispositivo; solo se recopilan conteos anónimos de visitas y clics.'
     },
 
     pt: {
@@ -492,7 +492,7 @@
       lifetimeSummary: 'Partidas: {runs} · Melhor Distância: {bestRows} · Melhor Pontuação: {bestScore}',
       resetStats: 'Limpar Recordes Locais',
       resetDone: 'Recordes locais apagados.',
-      footerNote: 'Microjogo arcade 2D original · Roda localmente no navegador · Sem coleta de dados pessoais.'
+      footerNote: 'Microjogo arcade 2D original · Seus recordes ficam apenas neste dispositivo; apenas contagens anônimas de visitas e cliques são coletadas.'
     },
 
     id: {
@@ -590,7 +590,7 @@
       lifetimeSummary: 'Main: {runs} · Jarak Terbaik: {bestRows} · Skor Terbaik: {bestScore}',
       resetStats: 'Hapus Rekor Lokal',
       resetDone: 'Rekor lokal telah dihapus.',
-      footerNote: 'Mini-game arcade 2D orisinal · Berjalan lokal di browser · Tanpa pengumpulan data pribadi.'
+      footerNote: 'Mini-game arcade 2D orisinal · Rekor hanya disimpan di perangkat ini; hanya jumlah kunjungan dan klik tombol anonim yang dicatat.'
     },
 
     vi: {
@@ -688,7 +688,7 @@
       lifetimeSummary: 'Số ván: {runs} · Xa nhất: {bestRows} · Điểm cao nhất: {bestScore}',
       resetStats: 'Xóa Kỷ Lục Trên Máy',
       resetDone: 'Đã xóa kỷ lục cục bộ.',
-      footerNote: 'Mini-game arcade 2D nguyên bản · Chạy cục bộ trên trình duyệt · Không thu thập dữ liệu cá nhân.'
+      footerNote: 'Mini-game arcade 2D nguyên bản · Kỷ lục chỉ lưu trên thiết bị này; chỉ lượt truy cập và lượt nhấn nút ẩn danh được thống kê.'
     }
   };
 

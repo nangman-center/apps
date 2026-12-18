@@ -14,6 +14,80 @@
   const SWIPE_THRESHOLD = 22;
   const COMBO_WINDOW = 1.5;
 
+  // Cookie-free Umami event helper (async-safe queue + allowlisted keys; fails silently if blocked; never sends #hash)
+  const TRACK_ALLOWED_KEYS = new Set(['from', 'to', 'mode', 'method', 'type', 'via']);
+  const TRACK_MAX_QUEUE = 20;
+  const trackQueue = [];
+  let trackSettled = false;
+
+  function flushTrackQueue() {
+    trackSettled = true;
+    const items = trackQueue.splice(0, trackQueue.length);
+    if (!global.umami || typeof global.umami.track !== 'function') return;
+    for (const [ev, payload] of items) {
+      try {
+        global.umami.track(ev, payload);
+      } catch (_) {
+        // Measurement must never break the game
+      }
+    }
+  }
+
+  function discardTrackQueue() {
+    trackSettled = true;
+    trackQueue.length = 0;
+  }
+
+  (function bindUmamiScript() {
+    if (global.umami && typeof global.umami.track === 'function') {
+      trackSettled = true;
+      return;
+    }
+    const script = document.querySelector('script[src*="cloud.umami.is/script.js"]');
+    if (!script) {
+      trackSettled = true;
+      return;
+    }
+    script.addEventListener('load', flushTrackQueue, { once: true });
+    script.addEventListener('error', discardTrackQueue, { once: true });
+    if (document.readyState === 'complete') {
+      discardTrackQueue();
+    } else {
+      global.addEventListener('load', function () {
+        if (global.umami && typeof global.umami.track === 'function') flushTrackQueue();
+        else discardTrackQueue();
+      }, { once: true });
+    }
+  })();
+
+  function track(event, data) {
+    try {
+      const currentLang = typeof lang === 'string' ? lang : (document.documentElement.lang || 'en');
+      const payload = { app: '04-nango-crossing', lang: currentLang };
+      if (data && typeof data === 'object') {
+        for (const [key, value] of Object.entries(data)) {
+          if (!TRACK_ALLOWED_KEYS.has(key)) continue;
+          if (typeof value === 'boolean') {
+            payload[key] = value;
+          } else if (typeof value === 'number' && Number.isFinite(value)) {
+            payload[key] = Math.round(value * 10000) / 10000;
+          } else if (typeof value === 'string') {
+            const safe = value.split(/[?#]/)[0].trim().slice(0, 40);
+            if (safe) payload[key] = safe;
+          }
+        }
+      }
+      if (global.umami && typeof global.umami.track === 'function') {
+        if (trackQueue.length) flushTrackQueue();
+        global.umami.track(event, payload);
+      } else if (!trackSettled && trackQueue.length < TRACK_MAX_QUEUE) {
+        trackQueue.push([event, payload]);
+      }
+    } catch (_) {
+      // Measurement must never break the game
+    }
+  }
+
   // Deterministic PRNG (Mulberry32)
   function hashString(str) {
     let h = 2166136261 >>> 0;
@@ -1230,6 +1304,7 @@
     updateHud();
     updateLifetimeSummary();
     dom['result-overlay'].hidden = false;
+    track('result', { mode: gameMode });
   }
 
   function populateResultOverlay(res) {
@@ -2276,6 +2351,7 @@
       document.body.appendChild(a);
       a.click();
       a.remove();
+      track('card_save', { mode: lastRunResult.mode });
       showToast(t('savedToast'));
     } catch (_) {
       showToast(t('savedToast'));
@@ -2304,20 +2380,24 @@
         if (!shared) {
           await global.navigator.share({ title: t('gameTitle'), text: shareText, url: link });
         }
+        track('card_share', { method: shared ? 'files' : 'url', mode: lastRunResult.mode });
         showToast(t('sharedToast'));
         return;
       }
-    } catch (_) {
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
       // Fallback to clipboard copy
     }
 
     await copyText(link, t('shareFallbackToast'));
+    track('card_share', { method: 'copy_fallback', mode: lastRunResult.mode });
   }
 
   async function handleChallengeCopy() {
     if (!lastRunResult) return;
     const link = buildChallengeUrl(lastRunResult);
     await copyText(link, t('copiedToast'));
+    track('challenge_click', { method: 'copy', mode: lastRunResult.mode });
   }
 
   async function copyText(text, successMsg) {
@@ -2517,10 +2597,12 @@
     });
 
     dom['lang-select'].addEventListener('change', function () {
+      const prevLang = lang;
       const chosen = I18N.normalizeLang(dom['lang-select'].value) || 'en';
       lang = chosen;
       I18N.saveLang(lang);
       applyLanguage();
+      if (chosen !== prevLang) track('lang_change', { from: prevLang, to: chosen });
     });
 
     dom['btn-clear-challenge'].addEventListener('click', function (e) {
@@ -2594,6 +2676,7 @@
     applyLanguage();
     bindInputs();
     resetRun();
+    if (activeChallenge) track('challenge_open', { mode: gameMode });
     global.requestAnimationFrame(loop);
   }
 

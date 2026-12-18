@@ -42,7 +42,7 @@
       breakdownSummary: '개인별 부담액 상세',
       lblSharePreview: '단톡방 공유 문구',
       btnCopy: '정산서 복사',
-      privacy: '로그인 없음 · 모든 입력은 이 기기 브라우저에만 저장되며 외부 서버로 전송되지 않습니다.',
+      privacy: '로그인 없음 · 입력한 이름과 금액은 이 기기에만 저장되며, 방문 수와 버튼 클릭만 익명으로 집계됩니다.',
       adSlot: 'AD · 앱 버전 배너 예약 영역 (320×50)',
       presets: ['1차 식사', '1차 술값', '2차 호프', '카페·디저트', '택시·교통'],
       emptyPeople: '참여자를 2명 이상 추가하면 정산을 시작할 수 있습니다.',
@@ -140,7 +140,7 @@
       breakdownSummary: 'Per-Person Breakdown',
       lblSharePreview: 'Shareable Summary',
       btnCopy: 'Copy Summary',
-      privacy: 'No login · All data stays locally in your browser and is never sent to any server.',
+      privacy: 'No sign-up · Names and amounts stay only on this device; only anonymous visit and button-click counts are collected.',
       adSlot: 'AD · Mobile App Banner Reserved Slot (320×50)',
       presets: ['Dinner', 'Drinks', 'Round 2', 'Cafe', 'Taxi'],
       emptyPeople: 'Add at least 2 people to start splitting.',
@@ -360,6 +360,79 @@
   let toastTimer = null;
   let pendingConfirmAction = null;
   let lastFocusedBeforeModal = null;
+
+  // Cookie-free Umami event helper (async-safe queue + allowlisted keys; never passes names, titles, or amounts)
+  const TRACK_ALLOWED_KEYS = new Set(['action', 'currency', 'from', 'to', 'type']);
+  const TRACK_MAX_QUEUE = 20;
+  const trackQueue = [];
+  let trackSettled = false;
+
+  function flushTrackQueue() {
+    trackSettled = true;
+    const items = trackQueue.splice(0, trackQueue.length);
+    if (!window.umami || typeof window.umami.track !== 'function') return;
+    for (const [ev, payload] of items) {
+      try {
+        window.umami.track(ev, payload);
+      } catch (_err) {
+        // Measurement must never break the app
+      }
+    }
+  }
+
+  function discardTrackQueue() {
+    trackSettled = true;
+    trackQueue.length = 0;
+  }
+
+  (function bindUmamiScript() {
+    if (window.umami && typeof window.umami.track === 'function') {
+      trackSettled = true;
+      return;
+    }
+    const script = document.querySelector('script[src*="cloud.umami.is/script.js"]');
+    if (!script) {
+      trackSettled = true;
+      return;
+    }
+    script.addEventListener('load', flushTrackQueue, { once: true });
+    script.addEventListener('error', discardTrackQueue, { once: true });
+    if (document.readyState === 'complete') {
+      discardTrackQueue();
+    } else {
+      window.addEventListener('load', () => {
+        if (window.umami && typeof window.umami.track === 'function') flushTrackQueue();
+        else discardTrackQueue();
+      }, { once: true });
+    }
+  })();
+
+  function track(event, data) {
+    try {
+      const payload = { app: '02-smart-split', lang: state.lang };
+      if (data && typeof data === 'object') {
+        for (const [key, value] of Object.entries(data)) {
+          if (!TRACK_ALLOWED_KEYS.has(key)) continue;
+          if (typeof value === 'boolean') {
+            payload[key] = value;
+          } else if (typeof value === 'number' && Number.isFinite(value)) {
+            payload[key] = Math.round(value * 10000) / 10000;
+          } else if (typeof value === 'string') {
+            const safe = value.split(/[?#]/)[0].trim().slice(0, 40);
+            if (safe) payload[key] = safe;
+          }
+        }
+      }
+      if (window.umami && typeof window.umami.track === 'function') {
+        if (trackQueue.length) flushTrackQueue();
+        window.umami.track(event, payload);
+      } else if (!trackSettled && trackQueue.length < TRACK_MAX_QUEUE) {
+        trackQueue.push([event, payload]);
+      }
+    } catch (_err) {
+      // Measurement must never break the app
+    }
+  }
 
   const dom = {
     appTitle: document.getElementById('app-title'),
@@ -1295,6 +1368,7 @@
       return;
     }
 
+    const wasEditing = Boolean(editingExpenseId);
     if (editingExpenseId) {
       state.expenses = state.expenses.map((exp) =>
         exp.id === editingExpenseId
@@ -1327,6 +1401,7 @@
     resetExpenseForm();
     saveState();
     renderAll();
+    track('result', { action: wasEditing ? 'edit' : 'add', currency: state.currency });
   }
 
   function startEditExpense(expenseId) {
@@ -1382,6 +1457,7 @@
     saveState();
     renderAll();
     showToast(t().toastDemoLoaded);
+    track('result', { action: 'demo', currency: state.currency });
   }
 
   function handleLoadDemo() {
@@ -1430,6 +1506,7 @@
   }
 
   function handleToggleLang() {
+    const prevLang = state.lang;
     const nextLang = state.lang === 'ko' ? 'en' : 'ko';
     state.lang = nextLang;
 
@@ -1448,6 +1525,7 @@
 
     saveState();
     renderAll();
+    track('lang_change', { from: prevLang, to: nextLang });
   }
 
   function handleToggleCurrency() {
@@ -1470,6 +1548,7 @@
     try {
       if (navigator.clipboard && window.isSecureContext) {
         await navigator.clipboard.writeText(text);
+        track('link_copy', { type: 'summary', currency: state.currency });
         showToast(dict.toastCopied);
         return;
       }
@@ -1482,6 +1561,7 @@
       ta.select();
       const ok = document.execCommand('copy');
       document.body.removeChild(ta);
+      if (ok) track('link_copy', { type: 'summary', currency: state.currency });
       showToast(ok ? dict.toastCopied : dict.toastCopyFail);
     } catch (_err) {
       showToast(dict.toastCopyFail);
