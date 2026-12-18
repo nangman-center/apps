@@ -20,8 +20,8 @@
     "art": "kit/art/nango-crossing.svg",
     "theme": "gold",
     "icon": "spark",
-    "en": {"title": "Nango Night Crossing", "tag": "2D Neon Arcade", "description": "Cross the 11 PM neon night market with one thumb. Hit Row 5 slow-mo switches, charge 3-hop Golden Dash, and beat friends on the Daily Alley."},
-    "ko": {"title": "낭고 야시장 길 건너기", "tag": "2D 네온 아케이드", "description": "한 손으로 밤 11시 네온 야시장을 건너세요. 5행 신호 슬로우, 3연전진 황금 2칸 대쉬, 오늘의 야시장 기록 대결!"}
+    "en": {"title": "Nango Night Crossing", "tag": "2D Neon Arcade", "description": "Two-thumb neon night market arcade! Clear 10 stages (3-star goals & rising synth beats), collect coins, trigger Golden Dash, or compete in Daily & Endless."},
+    "ko": {"title": "낭고 야시장 길 건너기", "tag": "2D 네온 아케이드", "description": "두 손 엄지 조작으로 즐기는 네온 야시장 아케이드! 별 3개·동전 수집 스테이지 1~10, 황금 2칸 대쉬, 오늘의 야시장·무한 모드까지 무료 플레이."}
   },
   {
     "path": "05-ricochet-vault/",

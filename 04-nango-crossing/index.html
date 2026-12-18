@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
   <title>Nango Night Crossing — Neon Night Market 2D Arcade Game</title>
-  <meta name="description" content="Help Nango cross the 11 PM neon night market in this free one-thumb 2D arcade game. Hit signal slow-mo switches, charge 3-hop Golden Dash, dodge rain slides and midnight trains.">
+  <meta name="description" content="Help Nango cross the 11 PM neon night market in this free 2D arcade game. Two-thumb controls, 10 handcrafted stages plus Daily & Endless modes, Golden Dash, signal slow-mo, rain slides, and coins.">
   <link rel="canonical" href="https://nangman-center.github.io/apps/04-nango-crossing/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Mini Apps by NANGMAN">
@@ -16,7 +16,7 @@
   <meta property="og:locale:alternate" content="id_ID">
   <meta property="og:locale:alternate" content="vi_VN">
   <meta property="og:title" content="Nango Night Crossing — Neon Night Market 2D Arcade">
-  <meta property="og:description" content="One-thumb 2D neon alley crossing! Hit Row 5 signal slow-mo, chain 3 hops for Golden 2-Row Dash, and challenge friends with your daily run card.">
+  <meta property="og:description" content="Two-thumb 2D neon alley crossing! Clear 10 Night Market & Midnight Express stages for 3 stars, collect coins, trigger signal slow-mo & Golden Dash, or compete in Daily & Endless.">
   <meta property="og:url" content="https://nangman-center.github.io/apps/04-nango-crossing/">
   <meta property="og:image" content="https://nangman-center.github.io/apps/04-nango-crossing/og-en.png">
   <meta property="og:image:width" content="1200">
@@ -24,7 +24,7 @@
   <meta property="og:image:alt" content="Nango Night Crossing 2D neon night market arcade game">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Nango Night Crossing — Neon Night Market 2D Arcade">
-  <meta name="twitter:description" content="Free instant-play one-thumb 2D arcade game. Signal slow-mo, Golden Combo Dash, rain puddles, and Daily Night Market seed.">
+  <meta name="twitter:description" content="Free instant-play two-thumb 2D arcade game. 10 Stages, Daily & Endless, Golden Dash, signal slow-mo, and rain slides.">
   <meta name="twitter:image" content="https://nangman-center.github.io/apps/04-nango-crossing/og-en.png">
   <meta name="twitter:image:alt" content="Nango Night Crossing — Neon Night Market 2D Arcade (Mini Apps by NANGMAN)">
   <meta name="theme-color" content="#0b0f1d">
@@ -35,7 +35,7 @@
     "@context": "https://schema.org",
     "@type": "VideoGame",
     "name": "Nango Night Crossing",
-    "description": "Free one-thumb 2D top-down neon night market arcade crossing game with signal slow-motion switches, Golden Combo Dash, rain puddle slides, and a shared daily seed.",
+    "description": "Free two-thumb 2D top-down neon night market arcade crossing game with 10 stages, Daily and Endless modes, signal slow-motion switches, Golden Combo Dash, rain puddle slides, and coin collection.",
     "url": "https://nangman-center.github.io/apps/04-nango-crossing/",
     "image": "https://nangman-center.github.io/apps/04-nango-crossing/og-en.png",
     "genre": ["Arcade", "Action", "Casual"],
@@ -67,11 +67,18 @@
         <!-- Top compact bar -->
         <header class="hud-top">
           <div class="hud-brand">
-            <img src="./assets/nango-34.png" alt="Nango" class="hud-avatar" width="28" height="36">
+            <img src="./assets/nango-34.png" alt="Nango" class="hud-avatar" width="26" height="34">
             <div class="hud-title-wrap">
-              <h1 class="hud-title" id="ui-game-title">Nango Night Crossing</h1>
+              <div class="hud-title-row">
+                <h1 class="hud-title" id="ui-game-title">Nango Night Crossing</h1>
+                <span class="coin-pill" id="hud-coin-bank" aria-label="Total Coins">
+                  <i class="coin-dot" aria-hidden="true"></i>
+                  <strong id="hud-coins-total">0</strong>
+                </span>
+              </div>
               <div class="hud-mode-pills" role="group" aria-label="Game Mode">
-                <button type="button" class="mode-pill is-active" id="btn-mode-daily" data-mode="daily">Daily</button>
+                <button type="button" class="mode-pill is-active" id="btn-mode-stage" data-mode="stage">Stage</button>
+                <button type="button" class="mode-pill" id="btn-mode-daily" data-mode="daily">Daily</button>
                 <button type="button" class="mode-pill" id="btn-mode-endless" data-mode="endless">Endless</button>
               </div>
             </div>
@@ -80,6 +87,9 @@
           <div class="hud-controls">
             <button type="button" class="icon-btn" id="btn-sound" aria-label="Toggle sound" aria-pressed="true" title="Sound">
               <span id="icon-sound-label" aria-hidden="true">SFX</span>
+            </button>
+            <button type="button" class="icon-btn icon-btn-gear" id="btn-settings" aria-label="Settings" aria-expanded="false" aria-controls="settings-popover" title="Settings">
+              <span aria-hidden="true">⚙</span>
             </button>
             <label class="sr-only" for="lang-select">Language</label>
             <select id="lang-select" class="lang-select" aria-label="Language">
@@ -94,6 +104,15 @@
           </div>
         </header>
 
+        <!-- Compact Settings Popover (Single Setting: Left-Handed Mode) -->
+        <div class="settings-popover" id="settings-popover" hidden role="region" aria-label="Settings">
+          <div class="settings-row">
+            <span class="settings-label" id="ui-setting-left">Left-Handed (Swap Buttons)</span>
+            <button type="button" class="toggle-btn" id="btn-left-handed" role="switch" aria-checked="false">OFF</button>
+          </div>
+          <button type="button" class="settings-close" id="btn-settings-close" aria-label="Close settings">×</button>
+        </div>
+
         <!-- Challenge banner (shown only when #c= link is active) -->
         <div class="challenge-banner" id="challenge-banner" hidden>
           <span class="challenge-badge" id="ui-challenge-badge">VS</span>
@@ -101,19 +120,19 @@
           <button type="button" class="challenge-close" id="btn-clear-challenge" aria-label="Dismiss challenge">×</button>
         </div>
 
-        <!-- Score & Twist HUD strip -->
+        <!-- Score / Stage Progress & Dash HUD strip -->
         <div class="hud-metrics" aria-live="off">
           <div class="metric-box">
-            <span class="metric-label" id="ui-label-rows">ROWS</span>
-            <strong class="metric-value" id="hud-rows">0</strong>
+            <span class="metric-label" id="ui-label-col1">STAGE</span>
+            <strong class="metric-value" id="hud-val-1">1 · 0/15</strong>
+          </div>
+          <div class="metric-box" id="metric-box-2">
+            <span class="metric-label" id="ui-label-col2">TIME</span>
+            <strong class="metric-value" id="hud-val-2">0.0s</strong>
           </div>
           <div class="metric-box">
-            <span class="metric-label" id="ui-label-score">SCORE</span>
-            <strong class="metric-value" id="hud-score">0</strong>
-          </div>
-          <div class="metric-box">
-            <span class="metric-label" id="ui-label-best">BEST</span>
-            <strong class="metric-value" id="hud-best">0</strong>
+            <span class="metric-label" id="ui-label-col3">COINS</span>
+            <strong class="metric-value" id="hud-val-3">0/6</strong>
           </div>
           <div class="dash-meter" id="hud-dash-meter" aria-label="Golden Dash Gauge">
             <span class="dash-label" id="ui-label-dash">DASH</span>
@@ -132,86 +151,144 @@
           <span class="slow-bar-time" id="slow-bar-time">3.0s</span>
         </div>
 
-        <!-- Live Canvas Arena -->
-        <div class="canvas-wrap" id="canvas-wrap">
-          <canvas id="game-canvas" width="420" height="680" aria-label="Nango Night Crossing arcade board"></canvas>
+        <!-- Play Workspace: Canvas + Non-overlapping Two-Thumb Controls -->
+        <div class="play-workspace" id="play-workspace">
+          <!-- Live Canvas Arena -->
+          <div class="canvas-wrap" id="canvas-wrap">
+            <canvas id="game-canvas" width="420" height="540" aria-label="Nango Night Crossing arcade board"></canvas>
 
-          <!-- Minimal non-blocking start prompt overlaid at bottom of canvas -->
-          <div class="start-hint" id="start-hint">
-            <div class="start-hint-chip" id="ui-start-hint">Tap anywhere to hop · Swipe to steer · Hold 0.2s when DASH is full</div>
-            <div class="start-sub-row">
-              <span class="seed-tag" id="ui-seed-tag">Daily Alley</span>
-              <span class="streak-tag" id="ui-streak-tag" hidden></span>
+            <!-- Stage Start Overlay: Coins & 10-Stage Map (No shop / no empty promises) -->
+            <div class="stage-start-panel" id="stage-start-panel">
+              <div class="stage-panel-head">
+                <span class="stage-zone-tag" id="ui-stage-zone-tag">NIGHT MARKET · 1–5</span>
+                <div class="stage-panel-badges">
+                  <span class="stage-stat-badge" id="ui-total-stars-badge">★ 0/30</span>
+                  <span class="stage-stat-badge coin-badge" id="ui-start-coins-badge">● 0</span>
+                </div>
+              </div>
+              <div class="stage-map-grid" id="stage-map-grid" role="group" aria-label="Stage Map"></div>
+              <div class="stage-selected-bar">
+                <span class="stage-selected-name" id="ui-selected-stage-info">Stage 1 · 15 rows · Goal 9s</span>
+                <button type="button" class="stage-ready-cue" id="ui-stage-ready-cue">Press ▲ to start</button>
+              </div>
+            </div>
+
+            <!-- Minimal non-blocking start prompt for Daily / Endless -->
+            <div class="start-hint" id="start-hint" hidden>
+              <div class="start-hint-chip" id="ui-start-hint">Left ◀▶ to steer · Right ▲ to hop · Hold ▲ when gold for Dash</div>
+              <div class="start-sub-row">
+                <span class="seed-tag" id="ui-seed-tag">Daily Alley</span>
+                <span class="streak-tag" id="ui-streak-tag" hidden></span>
+              </div>
+            </div>
+
+            <!-- Instant Stage Clear / Game Over Result Overlay -->
+            <div class="result-overlay" id="result-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="result-title">
+              <div class="result-sheet">
+                <div class="result-head">
+                  <img src="./assets/nango-face-2-happy.png" alt="Nango" id="result-nango-img" class="result-nango" width="52" height="52">
+                  <div class="result-head-text">
+                    <span class="result-kicker" id="result-kicker">STAGE 1 CLEAR</span>
+                    <h2 class="result-title" id="result-title">Night Market Gate!</h2>
+                    <p class="result-cause" id="result-cause"></p>
+                  </div>
+                  <span class="new-best-pill" id="result-new-best" hidden>NEW BEST</span>
+                </div>
+
+                <!-- Stage 3-Star Breakdown (shown on Stage Clear) -->
+                <div class="stage-stars-box" id="stage-stars-box" hidden>
+                  <div class="stars-display" id="result-stars-display" aria-label="Stars earned">★★★</div>
+                  <div class="star-criteria-list" id="result-star-criteria">
+                    <span class="crit-pill" id="crit-goal">✓ Goal</span>
+                    <span class="crit-pill" id="crit-coins">✓ Coins</span>
+                    <span class="crit-pill" id="crit-time">✓ Time</span>
+                  </div>
+                </div>
+
+                <!-- Stage 5 Endless Recommendation (shown on Stage 5 clear) -->
+                <div class="endless-rec-box" id="result-endless-rec" hidden>
+                  <span id="ui-endless-rec-text">Stage 5 cleared! Endless Mode is now recommended.</span>
+                  <button type="button" class="btn-mini-gold" id="btn-try-endless">Try Endless</button>
+                </div>
+
+                <!-- Next rank motivation pill (Daily / Endless) -->
+                <div class="next-rank-goal" id="result-next-goal" hidden></div>
+
+                <!-- Challenge comparison (shown when playing against #c= friend) -->
+                <div class="vs-box" id="result-vs-box" hidden>
+                  <div class="vs-verdict" id="result-vs-verdict"></div>
+                  <div class="vs-nums" id="result-vs-nums"></div>
+                </div>
+
+                <div class="result-grid">
+                  <div class="stat-cell">
+                    <span id="ui-res-1">Distance</span>
+                    <strong id="res-val-1">0</strong>
+                  </div>
+                  <div class="stat-cell">
+                    <span id="ui-res-2">Score</span>
+                    <strong id="res-val-2">0</strong>
+                  </div>
+                  <div class="stat-cell">
+                    <span id="ui-res-3">Coins</span>
+                    <strong id="res-val-3">+0</strong>
+                  </div>
+                  <div class="stat-cell">
+                    <span id="ui-res-4">Dashes</span>
+                    <strong id="res-val-4">0</strong>
+                  </div>
+                </div>
+
+                <!-- Primary 1-tap instant action (Next Stage / Retry / Play Again) -->
+                <button type="button" class="btn-primary btn-restart" id="btn-play-again">Next Stage</button>
+
+                <!-- Secondary actions -->
+                <div class="result-actions">
+                  <button type="button" class="btn-secondary" id="btn-secondary-1">Retry</button>
+                  <button type="button" class="btn-secondary" id="btn-save-card">Save Card</button>
+                  <button type="button" class="btn-secondary" id="btn-secondary-3">Share</button>
+                </div>
+
+                <p class="toast-msg" id="result-toast" aria-live="polite"></p>
+
+                <!-- Non-intrusive ad slot reserved for future custom domain AdSense -->
+                <div class="ad-slot" id="ad-slot-banner" hidden aria-hidden="true"></div>
+              </div>
             </div>
           </div>
 
-          <!-- Instant Game Over / Result Card Overlay -->
-          <div class="result-overlay" id="result-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="result-title">
-            <div class="result-sheet">
-              <div class="result-head">
-                <img src="./assets/nango-face-2-happy.png" alt="Nango" id="result-nango-img" class="result-nango" width="56" height="56">
-                <div class="result-head-text">
-                  <span class="result-kicker" id="result-kicker">NIGHT MARKET RUN</span>
-                  <h2 class="result-title" id="result-title">Alley Sprinter</h2>
-                  <p class="result-cause" id="result-cause"></p>
-                </div>
-                <span class="new-best-pill" id="result-new-best" hidden>NEW BEST</span>
-              </div>
+          <!-- Fixed Two-Thumb Control Deck (never covers canvas) -->
+          <div class="control-deck" id="control-deck" role="group" aria-label="Game Controls">
+            <div class="ctrl-group ctrl-group-lr" id="ctrl-group-lr">
+              <button type="button" class="ctrl-btn ctrl-dir" id="btn-ctrl-left" data-action="left" aria-label="Move Left" draggable="false">
+                <span class="ctrl-arrow" aria-hidden="true">◀</span>
+              </button>
+              <button type="button" class="ctrl-btn ctrl-dir" id="btn-ctrl-right" data-action="right" aria-label="Move Right" draggable="false">
+                <span class="ctrl-arrow" aria-hidden="true">▶</span>
+              </button>
+            </div>
 
-              <!-- Next rank motivation pill -->
-              <div class="next-rank-goal" id="result-next-goal" hidden></div>
-
-              <!-- Challenge comparison (shown when playing against #c= friend) -->
-              <div class="vs-box" id="result-vs-box" hidden>
-                <div class="vs-verdict" id="result-vs-verdict"></div>
-                <div class="vs-nums" id="result-vs-nums"></div>
-              </div>
-
-              <div class="result-grid">
-                <div class="stat-cell">
-                  <span id="ui-res-rows">Distance</span>
-                  <strong id="res-val-rows">0</strong>
-                </div>
-                <div class="stat-cell">
-                  <span id="ui-res-score">Score</span>
-                  <strong id="res-val-score">0</strong>
-                </div>
-                <div class="stat-cell">
-                  <span id="ui-res-dashes">Dashes</span>
-                  <strong id="res-val-dashes">0</strong>
-                </div>
-                <div class="stat-cell">
-                  <span id="ui-res-slows">Slow Pads</span>
-                  <strong id="res-val-slows">0</strong>
-                </div>
-              </div>
-
-              <!-- Primary 1-tap instant restart -->
-              <button type="button" class="btn-primary btn-restart" id="btn-play-again">Play Again</button>
-
-              <!-- Share & Card actions -->
-              <div class="result-actions">
-                <button type="button" class="btn-secondary" id="btn-save-card">Save Card</button>
-                <button type="button" class="btn-secondary" id="btn-share-card">Share</button>
-                <button type="button" class="btn-secondary" id="btn-challenge-link">Challenge</button>
-              </div>
-
-              <p class="toast-msg" id="result-toast" aria-live="polite"></p>
-
-              <!-- Non-intrusive ad slot reserved for future custom domain AdSense -->
-              <div class="ad-slot" id="ad-slot-banner" hidden aria-hidden="true"></div>
+            <div class="ctrl-group ctrl-group-fwd" id="ctrl-group-fwd">
+              <button type="button" class="ctrl-btn ctrl-fwd" id="btn-ctrl-up" data-action="up" aria-label="Move Forward or Hold for Golden Dash" draggable="false">
+                <span class="ctrl-arrow ctrl-arrow-up" aria-hidden="true">▲</span>
+                <span class="ctrl-sub" id="ui-ctrl-fwd-sub">GO</span>
+                <span class="ctrl-charge-bar" aria-hidden="true"><i id="ctrl-charge-fill"></i></span>
+              </button>
             </div>
           </div>
         </div>
 
-        <!-- Subtle bottom control bar & quick jump to guide -->
+        <!-- Subtle bottom legend & quick jump to guide -->
         <div class="stage-footer">
           <div class="mini-legend" id="ui-mini-legend">
-            <span class="leg-item"><i class="dot dot-slow"></i><span id="ui-leg-slow">Row 5 Slow</span></span>
-            <span class="leg-item"><i class="dot dot-dash"></i><span id="ui-leg-dash">3x Hop = Dash</span></span>
-            <span class="leg-item"><i class="dot dot-rain"></i><span id="ui-leg-rain">Rain = +1 Slide</span></span>
+            <span class="leg-item"><i class="dot dot-slow"></i><span id="ui-leg-slow">Slow Pad</span></span>
+            <span class="leg-item"><i class="dot dot-dash"></i><span id="ui-leg-dash">Hold ▲ = Dash</span></span>
+            <span class="leg-item"><i class="dot dot-rain"></i><span id="ui-leg-rain">Rain = +1</span></span>
           </div>
-          <a href="#guide" class="guide-jump" id="ui-guide-jump">Guide</a>
+          <div class="footer-right-links">
+            <button type="button" class="map-jump-btn" id="btn-open-map" hidden>Map</button>
+            <a href="#guide" class="guide-jump" id="ui-guide-jump">Guide</a>
+          </div>
         </div>
       </div>
     </section>
@@ -221,25 +298,25 @@
       <div class="guide-card">
         <h2 id="ui-guide-h2">How to Play Nango Night Crossing</h2>
         <p id="ui-guide-intro">
-          It is 11:00 PM in the neon night market, and Nango needs to cross busy delivery alleys, glowing food-cart lanes, and midnight express rail tracks to reach the rooftop hideout. Built for instant one-thumb play on mobile and desktop browsers, every run takes 1 to 3 minutes with zero login and zero forced pop-up ads.
+          It is 11:00 PM in the neon night market, and Nango needs to cross busy delivery alleys, glowing food-cart lanes, and midnight express rail tracks to reach the gate. Built for instant two-thumb arcade play on mobile and desktop browsers, clear 10 handcrafted stages for 3 stars or challenge Daily and Endless modes with zero login.
         </p>
 
         <div class="guide-grid">
           <article class="guide-item">
-            <h3 id="ui-rule-1-t">One-Thumb Controls</h3>
-            <p id="ui-rule-1-p">Tap anywhere on the board to hop forward one row. Swipe left, right, or down to dodge scooters and stalls. On desktop, use Arrow keys or WASD, and press Space or Shift for Golden Dash.</p>
+            <h3 id="ui-rule-1-t">Two-Thumb Controls</h3>
+            <p id="ui-rule-1-p">Use the left thumb pad (◀ ▶) to steer sideways and the large right thumb button (▲) to hop forward immediately on press. Both thumbs work simultaneously with multi-touch, and you can swap sides in Settings (⚙) for left-handed play. Tap/swipe on the board and Arrow/WASD keys also work.</p>
           </article>
           <article class="guide-item">
-            <h3 id="ui-rule-2-t">Signal Slow Switch (Row 5, then every 10 rows)</h3>
-            <p id="ui-rule-2-p">Step onto a glowing cyan crosswalk switch pad to activate 3.0 seconds of 50% bullet-time across all scooters, carts, and express trains—giving you a clean window through dense alleys.</p>
+            <h3 id="ui-rule-2-t">10 Stages &amp; 3-Star Goals</h3>
+            <p id="ui-rule-2-p">Stages 1–5 introduce Night Market elements one at a time (traffic, obstacles, slow switches, rain puddles, midnight express rail), and Stages 6–10 remix everything in the Midnight Express district. Earn 3 stars by reaching the gate, grabbing at least half the coins, and beating the target time.</p>
           </article>
           <article class="guide-item">
-            <h3 id="ui-rule-3-t">Golden Combo Dash (3 Forward Hops)</h3>
-            <p id="ui-rule-3-p">Hop forward 3 times in a steady rhythm to charge the 3-pip Golden Dash gauge. Hold the screen for 0.2 seconds (or press Space) to leap 2 rows forward right over a vehicle or obstacle in between.</p>
+            <h3 id="ui-rule-3-t">Golden Combo Dash (Hold ▲)</h3>
+            <p id="ui-rule-3-p">Hop forward 3 times in rhythm to charge the 3-pip Golden Dash gauge—the ▲ button lights up gold. Hold ▲ while stepping forward to surge into a 2-row Golden Dash right over traffic or stalls, or tap quickly to save your charge.</p>
           </article>
           <article class="guide-item">
-            <h3 id="ui-rule-4-t">Rain Puddle Slide &amp; Daily Alley</h3>
-            <p id="ui-rule-4-p">Stepping on a shimmering neon rain puddle slides Nango 1 extra row forward for bonus points—a fast shortcut if the next lane is clear! Daily mode gives everyone worldwide the exact same seeded layout each day.</p>
+            <h3 id="ui-rule-4-t">Coins, Daily Seed &amp; Endless Mode</h3>
+            <p id="ui-rule-4-p">Every coin you grab across Stage, Daily, and Endless runs is saved on this device. Clear Stage 5 to jump into Endless Mode, or compete on today's identical Daily Alley with a shareable 1080×1350 result card.</p>
           </article>
         </div>
 
@@ -247,24 +324,24 @@
           <h2 id="ui-faq-h2">Frequently Asked Questions</h2>
           <details class="faq-item">
             <summary id="ui-faq-1-q">Is Nango Night Crossing free to play without an account?</summary>
-            <p id="ui-faq-1-a">Yes. The entire game runs directly in your browser with no sign-up and no paywall. Your personal best distance, daily streak, and recent runs stay only on this device; anonymous visit statistics and button clicks are collected.</p>
+            <p id="ui-faq-1-a">Yes. The entire game runs directly in your browser with no sign-up and no paywall. Your stage progress, stars, coins, personal best distance, and daily streak stay only on this device; anonymous visit statistics and button clicks are collected.</p>
           </details>
           <details class="faq-item">
-            <summary id="ui-faq-2-q">How does Daily Night Market mode compare to Endless mode?</summary>
-            <p id="ui-faq-2-a">Daily mode uses today's calendar date as a deterministic seed so every player gets the exact same lane sequence, switches, puddles, and traffic cadence—ideal for fair Challenge Link battles. Endless mode generates a brand-new alley every run.</p>
+            <summary id="ui-faq-2-q">How do Stage, Daily, and Endless modes differ?</summary>
+            <p id="ui-faq-2-a">Stage mode features 10 structured short stages (9–35s target times) with a goal gate, 3-star challenges, and escalating synth beat tempo. Daily mode uses today's calendar date as a shared global seed, while Endless mode generates a fresh infinite alley every run.</p>
           </details>
           <details class="faq-item">
-            <summary id="ui-faq-3-q">How do I trigger the Golden 2-Row Dash reliably on mobile?</summary>
-            <p id="ui-faq-3-a">Tap forward 3 times without pausing to light up all 3 golden pips in the top bar. Once lit, your charge stays ready until you use it: press and hold anywhere on the game screen for 0.2 seconds and Nango will launch 2 rows forward automatically.</p>
+            <summary id="ui-faq-3-q">How do I use Golden Dash with the two-thumb buttons?</summary>
+            <p id="ui-faq-3-a">Hop forward 3 times steadily until all 3 gold pips light up and the ▲ button turns gold. Next time you press ▲, keep your thumb held down for 0.14s to upgrade your hop mid-air into a 2-row Golden Dash—or tap briefly to take a normal 1-row step and save the charge.</p>
           </details>
           <details class="faq-item">
             <summary id="ui-faq-4-q">How can I share my score or reset local records?</summary>
-            <p id="ui-faq-4-a">After any run, tap Save Card to download a 1080×1350 PNG result poster or tap Challenge to copy a privacy-free link containing only your run stats. You can clear your locally stored records anytime below.</p>
+            <p id="ui-faq-4-a">After any run or stage clear, tap Save Card to download a 1080×1350 PNG result poster or Share to send a challenge link. You can clear all locally stored records—including coins, stars, and stage progress—anytime below.</p>
           </details>
         </section>
 
         <div class="stats-footer-row">
-          <div class="lifetime-summary" id="ui-lifetime-summary">Runs: 0 · Best Distance: 0 · Best Score: 0</div>
+          <div class="lifetime-summary" id="ui-lifetime-summary">Runs: 0 · Stars: 0/30 · Coins: 0 · Best: 0</div>
           <button type="button" class="btn-ghost-danger" id="btn-reset-stats">Clear Local Records</button>
         </div>
       </div>
