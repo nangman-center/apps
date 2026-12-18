@@ -90,7 +90,7 @@
       rule4P: 'Stepping on a shimmering neon rain puddle slides Nango 1 extra row forward for bonus points—a fast shortcut if the next lane is clear! Daily mode gives everyone worldwide the exact same seeded layout each day.',
       faqH2: 'Frequently Asked Questions',
       faq1Q: 'Is Nango Night Crossing free to play without an account?',
-      faq1A: 'Yes. The entire game runs directly in your browser with no sign-up and no paywall. Your personal best distance, daily streak, and recent runs stay only on this device; only anonymous visit and button-click counts are collected.',
+      faq1A: 'Yes. The entire game runs directly in your browser with no sign-up and no paywall. Your personal best distance, daily streak, and recent runs stay only on this device; anonymous visit statistics and button clicks are collected.',
       faq2Q: 'How does Daily Night Market mode compare to Endless mode?',
       faq2A: 'Daily mode uses today\'s calendar date as a deterministic seed so every player gets the exact same lane sequence, switches, puddles, and traffic cadence—ideal for fair Challenge Link battles. Endless mode generates a brand-new alley every run.',
       faq3Q: 'How do I trigger the Golden 2-Row Dash reliably on mobile?',
@@ -100,7 +100,7 @@
       lifetimeSummary: 'Runs: {runs} · Best Distance: {bestRows} · Best Score: {bestScore}',
       resetStats: 'Clear Local Records',
       resetDone: 'Local records cleared.',
-      footerNote: 'Original 2D arcade micro-game · Records stay only on this device; only anonymous visit and button-click counts are collected.'
+      footerNote: 'Original 2D arcade micro-game · Records stay only on this device; anonymous visit statistics and button clicks are collected.'
     },
 
     ko: {
@@ -188,7 +188,7 @@
       rule4P: '푸른 빗물 웅덩이를 밟으면 앞으로 1칸 더 미끄러지며 보너스 점수를 얻습니다. 데일리 모드에서는 전 세계 플레이어가 오늘 날짜의 동일한 야시장 골목으로 공정하게 실력을 겨룹니다.',
       faqH2: '자주 묻는 질문 (FAQ)',
       faq1Q: '가입이나 결제가 필요한가요?',
-      faq1A: '아니요. 로그인·결제 없이 브라우저에서 바로 무료로 실행됩니다. 최고 기록·연속 출석·최근 플레이 기록은 이 기기(localStorage)에만 저장되며, 방문 수와 버튼 클릭만 익명으로 집계됩니다.',
+      faq1A: '아니요. 로그인·결제 없이 브라우저에서 바로 무료로 실행됩니다. 최고 기록·연속 출석·최근 플레이 기록은 이 기기(localStorage)에만 저장되며, 익명 방문 통계와 버튼 클릭이 집계됩니다.',
       faq2Q: '데일리 모드와 무한 모드의 차이는 무엇인가요?',
       faq2A: '데일리 모드는 오늘 날짜(YYYY-MM-DD)를 고정 난수 시드로 써서 모든 플레이어가 똑같은 차선·스위치·빗물 배치로 대결합니다. 무한 모드는 매 판 새로운 골목이 생성됩니다.',
       faq3Q: '모바일에서 황금 2칸 대쉬가 잘 발동되게 하려면?',
@@ -198,7 +198,7 @@
       lifetimeSummary: '총 플레이: {runs}회 · 최고 거리: {bestRows}칸 · 최고 점수: {bestScore}점',
       resetStats: '로컬 기록 비우기',
       resetDone: '기기 기록을 초기화했습니다.',
-      footerNote: '자체 제작 2D 아케이드 게임 · 기록은 이 기기에만 저장되며, 방문 수와 버튼 클릭만 익명으로 집계됩니다.'
+      footerNote: '자체 제작 2D 아케이드 게임 · 기록은 이 기기에만 저장되며, 익명 방문 통계와 버튼 클릭이 집계됩니다.'
     },
 
     ja: {
@@ -286,7 +286,7 @@
       rule4P: '青い水たまりを踏むと1マス余分に滑ってボーナス加算！デイリーモードでは世界中のプレイヤーが毎日同じコースで記録を競えます。',
       faqH2: 'よくある質問',
       faq1Q: 'アカウント登録や課金は必要ですか？',
-      faq1A: '不要です。ブラウザだけで完全無料プレイでき、ベスト記録や連続日数は端末内のみに保存されます。',
+      faq1A: '不要です。ブラウザだけで完全無料プレイでき、ベスト記録や連続日数は端末内のみに保存されます。匿名の訪問統計とボタンクリックが集計されます。',
       faq2Q: 'デイリーとエンドレスの違いは？',
       faq2A: 'デイリーは今日の日付をシードにして全員同じ車線・スイッチ配置で競います。エンドレスは毎回新しいコースが生成されます。',
       faq3Q: '黄金2マスダッシュを出すコツは？',
@@ -296,7 +296,7 @@
       lifetimeSummary: 'プレイ回数: {runs} · 最高距離: {bestRows} · 最高スコア: {bestScore}',
       resetStats: '端末記録を消去',
       resetDone: '端末の記録を初期化しました。',
-      footerNote: 'オリジナル2Dアーケード · 記録はこの端末のみに保存され、訪問数とボタンクリックのみ匿名で集計されます。'
+      footerNote: 'オリジナル2Dアーケード · 記録はこの端末のみに保存され、匿名の訪問統計とボタンクリックが集計されます。'
     },
 
     es: {
@@ -384,7 +384,7 @@
       rule4P: 'Pisar un charco brillante desliza a Nango 1 fila extra con puntos bonus. El modo Diario da a todo el mundo el mismo trazado cada día.',
       faqH2: 'Preguntas Frecuentes',
       faq1Q: '¿Es gratis y sin crear cuenta?',
-      faq1A: 'Sí. Funciona al instante en el navegador sin registro ni anuncios forzados en medio de la partida. Tus récords se guardan solo en tu dispositivo.',
+      faq1A: 'Sí. Funciona al instante en el navegador sin registro ni anuncios forzados en medio de la partida. Tus récords se guardan solo en tu dispositivo; se recopilan estadísticas anónimas de visitas y clics.',
       faq2Q: '¿Qué diferencia hay entre Diario e Infinito?',
       faq2A: 'Diario usa la fecha de hoy para que todos jueguen el mismo callejón y compitan con el enlace de reto. Infinito crea un mapa nuevo cada vez.',
       faq3Q: '¿Cómo activo el Dash Dorado en móvil?',
@@ -394,7 +394,7 @@
       lifetimeSummary: 'Partidas: {runs} · Mejor Distancia: {bestRows} · Mejor Puntaje: {bestScore}',
       resetStats: 'Borrar Récords Locales',
       resetDone: 'Registros locales borrados.',
-      footerNote: 'Microjuego arcade 2D original · Tus récords se guardan solo en este dispositivo; solo se recopilan conteos anónimos de visitas y clics.'
+      footerNote: 'Microjuego arcade 2D original · Tus récords se guardan solo en este dispositivo; se recopilan estadísticas anónimas de visitas y clics.'
     },
 
     pt: {
@@ -482,7 +482,7 @@
       rule4P: 'Pisar na poça azul desliza Nango 1 fila extra com bônus. O modo Diário entrega o mesmo percurso para todos no mundo inteiro.',
       faqH2: 'Perguntas Frequentes',
       faq1Q: 'Precisa criar conta ou pagar?',
-      faq1A: 'Não. É gratuito no navegador, sem cadastro e sem anúncios forçados durante a partida. Seus recordes ficam apenas no seu aparelho.',
+      faq1A: 'Não. É gratuito no navegador, sem cadastro e sem anúncios forçados durante a partida. Seus recordes ficam apenas no seu aparelho; estatísticas anônimas de visitas e cliques são coletadas.',
       faq2Q: 'Qual a diferença entre Diário e Infinito?',
       faq2A: 'O Diário usa a data de hoje para gerar exatamente a mesma pista para disputar com amigos. O Infinito gera um beco inédito a cada tentativa.',
       faq3Q: 'Como ativar o Dash de 2 filas no celular?',
@@ -492,7 +492,7 @@
       lifetimeSummary: 'Partidas: {runs} · Melhor Distância: {bestRows} · Melhor Pontuação: {bestScore}',
       resetStats: 'Limpar Recordes Locais',
       resetDone: 'Recordes locais apagados.',
-      footerNote: 'Microjogo arcade 2D original · Seus recordes ficam apenas neste dispositivo; apenas contagens anônimas de visitas e cliques são coletadas.'
+      footerNote: 'Microjogo arcade 2D original · Seus recordes ficam apenas neste dispositivo; estatísticas anônimas de visitas e cliques são coletadas.'
     },
 
     id: {
@@ -580,7 +580,7 @@
       rule4P: 'Menginjak genangan air membuat Nango meluncur 1 baris ekstra dengan poin bonus. Mode Harian memberi peta yang sama untuk semua pemain hari ini.',
       faqH2: 'Pertanyaan Umum',
       faq1Q: 'Apakah gratis tanpa akun?',
-      faq1A: 'Ya. Langsung main di browser tanpa daftar, tanpa paywall, dan tanpa iklan paksa saat bermain. Skor tersimpan hanya di perangkatmu.',
+      faq1A: 'Ya. Langsung main di browser tanpa daftar, tanpa paywall, dan tanpa iklan paksa saat bermain. Skor tersimpan hanya di perangkatmu; statistik kunjungan dan klik tombol anonim dicatat.',
       faq2Q: 'Apa beda Mode Harian dan Tanpa Batas?',
       faq2A: 'Mode Harian memakai tanggal hari ini sebagai seed agar semua pemain bertanding di jalur yang sama. Tanpa Batas membuat jalur acak baru tiap ronde.',
       faq3Q: 'Bagaimana cara memakai Golden Dash di HP?',
@@ -590,7 +590,7 @@
       lifetimeSummary: 'Main: {runs} · Jarak Terbaik: {bestRows} · Skor Terbaik: {bestScore}',
       resetStats: 'Hapus Rekor Lokal',
       resetDone: 'Rekor lokal telah dihapus.',
-      footerNote: 'Mini-game arcade 2D orisinal · Rekor hanya disimpan di perangkat ini; hanya jumlah kunjungan dan klik tombol anonim yang dicatat.'
+      footerNote: 'Mini-game arcade 2D orisinal · Rekor hanya disimpan di perangkat ini; statistik kunjungan dan klik tombol anonim dicatat.'
     },
 
     vi: {
@@ -678,7 +678,7 @@
       rule4P: 'Giẫm lên vũng nước mưa sẽ trượt thêm 1 hàng về phía trước kèm điểm thưởng. Chế độ Hàng ngày tạo cùng một bản đồ cho mọi người chơi toàn cầu.',
       faqH2: 'Câu Hỏi Thường Gặp',
       faq1Q: 'Trò chơi có miễn phí và không cần tài khoản không?',
-      faq1A: 'Có. Chơi ngay trên trình duyệt, không đăng ký, không quảng cáo chắn màn hình khi đang chơi. Kỷ lục chỉ lưu trên thiết bị của bạn.',
+      faq1A: 'Có. Chơi ngay trên trình duyệt, không đăng ký, không quảng cáo chắn màn hình khi đang chơi. Kỷ lục chỉ lưu trên thiết bị của bạn; thống kê lượt truy cập và lượt nhấn nút ẩn danh được ghi nhận.',
       faq2Q: 'Chế độ Hàng ngày và Vô tận khác nhau thế nào?',
       faq2A: 'Hàng ngày dùng ngày hôm nay làm seed để ai cũng chơi cùng một con hẻm và so tài công bằng. Vô tận tạo bản đồ mới mỗi ván.',
       faq3Q: 'Làm sao kích hoạt Lướt Vàng 2 hàng trên điện thoại?',
@@ -688,7 +688,7 @@
       lifetimeSummary: 'Số ván: {runs} · Xa nhất: {bestRows} · Điểm cao nhất: {bestScore}',
       resetStats: 'Xóa Kỷ Lục Trên Máy',
       resetDone: 'Đã xóa kỷ lục cục bộ.',
-      footerNote: 'Mini-game arcade 2D nguyên bản · Kỷ lục chỉ lưu trên thiết bị này; chỉ lượt truy cập và lượt nhấn nút ẩn danh được thống kê.'
+      footerNote: 'Mini-game arcade 2D nguyên bản · Kỷ lục chỉ lưu trên thiết bị này; thống kê lượt truy cập và lượt nhấn nút ẩn danh được ghi nhận.'
     }
   };
 

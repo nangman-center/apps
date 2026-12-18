@@ -42,7 +42,7 @@
       breakdownSummary: '개인별 부담액 상세',
       lblSharePreview: '단톡방 공유 문구',
       btnCopy: '정산서 복사',
-      privacy: '로그인 없음 · 입력한 이름과 금액은 이 기기에만 저장되며, 방문 수와 버튼 클릭만 익명으로 집계됩니다.',
+      privacy: '로그인 없음 · 입력한 이름과 금액은 이 기기에만 저장되며, 익명 방문 통계와 버튼 클릭이 집계됩니다.',
       adSlot: 'AD · 앱 버전 배너 예약 영역 (320×50)',
       presets: ['1차 식사', '1차 술값', '2차 호프', '카페·디저트', '택시·교통'],
       emptyPeople: '참여자를 2명 이상 추가하면 정산을 시작할 수 있습니다.',
@@ -105,7 +105,24 @@
       confirmResetTitle: '모든 내역을 초기화할까요?',
       confirmResetMessage: '입력한 참여자, 지출 내역, 송금 완료 표시가 모두 초기화됩니다.',
       confirmResetOk: '초기화',
-      btnModalCancel: '취소'
+      btnModalCancel: '취소',
+      guideTitle: '사용 방법',
+      guideSteps: [
+        '1단계에서 모임 참여자 이름을 추가합니다.',
+        '2단계에서 지출 항목·금액·결제자를 넣고, 술을 안 마셨거나 늦참한 사람은 이름 칩을 탭해 제외합니다.',
+        '4단계에서 최소 송금 안내와 끝자리 올림(1원/100원/1,000원·$0.01/$1/$5) 결과를 확인합니다.',
+        '정산서 복사 버튼을 눌러 단톡방에 바로 붙여 넣으세요.'
+      ],
+      faqTitle: '자주 묻는 질문',
+      faq1Q: '술 안 마신 사람이나 늦게 온 사람은 어떻게 빼나요?',
+      faq1A: "지출 추가 화면의 '함께 나눌 사람'에서 해당 이름 칩을 한 번 탭해 해제하면 그 항목 금액 분담에서 제외됩니다.",
+      faq2Q: '끝자리 올림은 어떻게 계산되나요?',
+      faq2A: '먼저 정확한 최소 단위(1원·$0.01)로 순정산 송금을 계산한 뒤 각 송금액을 선택한 단위로 올림해 결제자가 손해 보지 않게 정리합니다. 올림 차액 합계도 함께 표시됩니다.',
+      faq3Q: '입력한 이름과 금액은 서버에 저장되나요?',
+      faq3A: '아니요. 입력한 내역은 이 기기의 브라우저 저장소(localStorage)에만 남으며 상단 초기화 버튼으로 언제든 지울 수 있습니다. 익명 방문 통계와 버튼 클릭이 집계됩니다.',
+      linkAbout: '소개',
+      linkPrivacy: '개인정보',
+      linkContact: '문의'
     },
     en: {
       docTitle: 'SplitFair — Free Bill Splitter for Drinks, Latecomers & Rounds',
@@ -140,7 +157,7 @@
       breakdownSummary: 'Per-Person Breakdown',
       lblSharePreview: 'Shareable Summary',
       btnCopy: 'Copy Summary',
-      privacy: 'No sign-up · Names and amounts stay only on this device; only anonymous visit and button-click counts are collected.',
+      privacy: 'No sign-up · Names and amounts stay only on this device; anonymous visit statistics and button clicks are collected.',
       adSlot: 'AD · Mobile App Banner Reserved Slot (320×50)',
       presets: ['Dinner', 'Drinks', 'Round 2', 'Cafe', 'Taxi'],
       emptyPeople: 'Add at least 2 people to start splitting.',
@@ -203,7 +220,24 @@
       confirmResetTitle: 'Reset all data?',
       confirmResetMessage: 'All people, expenses, and completed transfer marks will be cleared.',
       confirmResetOk: 'Reset',
-      btnModalCancel: 'Cancel'
+      btnModalCancel: 'Cancel',
+      guideTitle: 'How to Use',
+      guideSteps: [
+        'Add everyone in your group in Step 1.',
+        'In Step 2, enter each expense and payer, then tap any name chip to exclude non-drinkers or latecomers.',
+        'Review simplified transfers and rounding options (Exact, 100₩/1,000₩, or $1/$5 up) in Step 4.',
+        'Tap Copy Summary to paste the breakdown directly into your group chat.'
+      ],
+      faqTitle: 'FAQ',
+      faq1Q: 'How do I exclude non-drinkers or latecomers?',
+      faq1A: 'Under "Split among" in Step 2, tap a person\'s name chip to toggle them off for that specific item.',
+      faq2Q: 'How does rounding up work?',
+      faq2A: 'Net transfers are calculated to the exact minor unit (1₩ or $0.01) first, then each transfer is rounded up to your chosen unit so payers are not shortchanged. The total rounding buffer is shown below.',
+      faq3Q: 'Are names and amounts sent to a server?',
+      faq3A: 'No. Your people and expenses stay only in your browser\'s localStorage and can be cleared anytime with Reset. Anonymous visit statistics and button clicks are collected.',
+      linkAbout: 'About',
+      linkPrivacy: 'Privacy',
+      linkContact: 'Contact'
     }
   };
 
@@ -493,6 +527,23 @@
 
     txtPrivacy: document.getElementById('txt-privacy'),
     txtAdSlot: document.getElementById('txt-ad-slot'),
+    secGuideTitle: document.getElementById('sec-guide-title'),
+    guideSteps: [
+      document.getElementById('guide-step-1'),
+      document.getElementById('guide-step-2'),
+      document.getElementById('guide-step-3'),
+      document.getElementById('guide-step-4')
+    ],
+    secFaqTitle: document.getElementById('sec-faq-title'),
+    faq1Q: document.getElementById('faq-1-q'),
+    faq1A: document.getElementById('faq-1-a'),
+    faq2Q: document.getElementById('faq-2-q'),
+    faq2A: document.getElementById('faq-2-a'),
+    faq3Q: document.getElementById('faq-3-q'),
+    faq3A: document.getElementById('faq-3-a'),
+    linkAbout: document.getElementById('link-about'),
+    linkPrivacy: document.getElementById('link-privacy'),
+    linkContact: document.getElementById('link-contact'),
     confirmModal: document.getElementById('confirm-modal'),
     confirmTitle: document.getElementById('confirm-title'),
     confirmMessage: document.getElementById('confirm-message'),
@@ -907,6 +958,32 @@
     dom.txtCopy.textContent = dict.btnCopy;
     dom.txtPrivacy.textContent = dict.privacy;
     dom.txtAdSlot.textContent = dict.adSlot;
+    if (dom.secGuideTitle) dom.secGuideTitle.textContent = dict.guideTitle;
+    if (dom.guideSteps) {
+      dom.guideSteps.forEach((el, idx) => {
+        if (el && dict.guideSteps[idx]) el.textContent = dict.guideSteps[idx];
+      });
+    }
+    if (dom.secFaqTitle) dom.secFaqTitle.textContent = dict.faqTitle;
+    if (dom.faq1Q) dom.faq1Q.textContent = dict.faq1Q;
+    if (dom.faq1A) dom.faq1A.textContent = dict.faq1A;
+    if (dom.faq2Q) dom.faq2Q.textContent = dict.faq2Q;
+    if (dom.faq2A) dom.faq2A.textContent = dict.faq2A;
+    if (dom.faq3Q) dom.faq3Q.textContent = dict.faq3Q;
+    if (dom.faq3A) dom.faq3A.textContent = dict.faq3A;
+    const trustSuffix = state.lang === 'ko' ? 'ko/' : '';
+    if (dom.linkAbout) {
+      dom.linkAbout.textContent = dict.linkAbout;
+      dom.linkAbout.href = `../about/${trustSuffix}`;
+    }
+    if (dom.linkPrivacy) {
+      dom.linkPrivacy.textContent = dict.linkPrivacy;
+      dom.linkPrivacy.href = `../privacy/${trustSuffix}`;
+    }
+    if (dom.linkContact) {
+      dom.linkContact.textContent = dict.linkContact;
+      dom.linkContact.href = `../contact/${trustSuffix}`;
+    }
 
     // Presets
     dom.presetTags.innerHTML = '';

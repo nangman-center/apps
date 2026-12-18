@@ -423,7 +423,8 @@
       'ui-guide-h2', 'ui-guide-intro',
       'ui-rule-1-t', 'ui-rule-1-p', 'ui-rule-2-t', 'ui-rule-2-p', 'ui-rule-3-t', 'ui-rule-3-p', 'ui-rule-4-t', 'ui-rule-4-p',
       'ui-faq-h2', 'ui-faq-1-q', 'ui-faq-1-a', 'ui-faq-2-q', 'ui-faq-2-a', 'ui-faq-3-q', 'ui-faq-3-a', 'ui-faq-4-q', 'ui-faq-4-a',
-      'ui-lifetime-summary', 'btn-reset-stats', 'ui-footer-note'
+      'ui-lifetime-summary', 'btn-reset-stats', 'ui-footer-note',
+      'link-about', 'link-privacy', 'link-contact'
     ];
     ids.forEach(function (id) {
       dom[id] = document.getElementById(id);
@@ -506,6 +507,20 @@
     dom['ui-faq-4-a'].textContent = t('faq4A');
     dom['btn-reset-stats'].textContent = t('resetStats');
     dom['ui-footer-note'].textContent = t('footerNote');
+    const isKo = lang === 'ko';
+    const trustSuffix = isKo ? 'ko/' : '';
+    if (dom['link-about']) {
+      dom['link-about'].textContent = isKo ? '소개' : 'About';
+      dom['link-about'].href = '../about/' + trustSuffix;
+    }
+    if (dom['link-privacy']) {
+      dom['link-privacy'].textContent = isKo ? '개인정보' : 'Privacy';
+      dom['link-privacy'].href = '../privacy/' + trustSuffix;
+    }
+    if (dom['link-contact']) {
+      dom['link-contact'].textContent = isKo ? '문의' : 'Contact';
+      dom['link-contact'].href = '../contact/' + trustSuffix;
+    }
 
     updateSoundButton();
     updateModeUI();

@@ -409,6 +409,17 @@
     btnPlayAgain: $('btn-play-again'),
     btnBackHome: $('btn-back-home'),
     txtDisclaimer: $('txt-disclaimer'),
+    txtFaqTitle: $('txt-faq-title'),
+    txtGuideNote: $('txt-guide-note'),
+    txtFaq1Q: $('txt-faq-1-q'),
+    txtFaq1A: $('txt-faq-1-a'),
+    txtFaq2Q: $('txt-faq-2-q'),
+    txtFaq2A: $('txt-faq-2-a'),
+    txtFaq3Q: $('txt-faq-3-q'),
+    txtFaq3A: $('txt-faq-3-a'),
+    linkAbout: $('link-about'),
+    linkPrivacy: $('link-privacy'),
+    linkContact: $('link-contact'),
     copyDialog: $('copy-dialog'),
     copyDialogTitle: $('copy-dialog-title'),
     btnDialogClose: $('btn-dialog-close'),
@@ -564,6 +575,27 @@
     el.btnDialogCopy.textContent = t('copyDialogBtn');
     el.btnDialogClose.textContent = t('copyDialogClose');
     el.txtDisclaimer.textContent = t('disclaimer');
+    if (el.txtFaqTitle) el.txtFaqTitle.textContent = t('faqTitle');
+    if (el.txtGuideNote) el.txtGuideNote.textContent = t('guideNote');
+    if (el.txtFaq1Q) el.txtFaq1Q.textContent = t('faq1Q');
+    if (el.txtFaq1A) el.txtFaq1A.textContent = t('faq1A');
+    if (el.txtFaq2Q) el.txtFaq2Q.textContent = t('faq2Q');
+    if (el.txtFaq2A) el.txtFaq2A.textContent = t('faq2A');
+    if (el.txtFaq3Q) el.txtFaq3Q.textContent = t('faq3Q');
+    if (el.txtFaq3A) el.txtFaq3A.textContent = t('faq3A');
+    const trustSuffix = state.lang === 'ko' ? 'ko/' : '';
+    if (el.linkAbout) {
+      el.linkAbout.textContent = t('linkAbout');
+      el.linkAbout.href = `../about/${trustSuffix}`;
+    }
+    if (el.linkPrivacy) {
+      el.linkPrivacy.textContent = t('linkPrivacy');
+      el.linkPrivacy.href = `../privacy/${trustSuffix}`;
+    }
+    if (el.linkContact) {
+      el.linkContact.textContent = t('linkContact');
+      el.linkContact.href = `../contact/${trustSuffix}`;
+    }
 
     renderChallengeBanner();
     renderHomeStatsAndHistory();

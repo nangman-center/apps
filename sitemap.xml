@@ -12,6 +12,42 @@
     <xhtml:link rel="alternate" hreflang="ko" href="https://nangman-center.github.io/apps/ko/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://nangman-center.github.io/apps/"/>
   </url>
+  <url>
+    <loc>https://nangman-center.github.io/apps/about/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nangman-center.github.io/apps/about/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://nangman-center.github.io/apps/about/ko/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nangman-center.github.io/apps/about/"/>
+  </url>
+  <url>
+    <loc>https://nangman-center.github.io/apps/about/ko/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nangman-center.github.io/apps/about/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://nangman-center.github.io/apps/about/ko/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nangman-center.github.io/apps/about/"/>
+  </url>
+  <url>
+    <loc>https://nangman-center.github.io/apps/privacy/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nangman-center.github.io/apps/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://nangman-center.github.io/apps/privacy/ko/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nangman-center.github.io/apps/privacy/"/>
+  </url>
+  <url>
+    <loc>https://nangman-center.github.io/apps/privacy/ko/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nangman-center.github.io/apps/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://nangman-center.github.io/apps/privacy/ko/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nangman-center.github.io/apps/privacy/"/>
+  </url>
+  <url>
+    <loc>https://nangman-center.github.io/apps/contact/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nangman-center.github.io/apps/contact/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://nangman-center.github.io/apps/contact/ko/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nangman-center.github.io/apps/contact/"/>
+  </url>
+  <url>
+    <loc>https://nangman-center.github.io/apps/contact/ko/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nangman-center.github.io/apps/contact/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://nangman-center.github.io/apps/contact/ko/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nangman-center.github.io/apps/contact/"/>
+  </url>
   <url><loc>https://nangman-center.github.io/apps/02-smart-split/</loc></url>
   <url><loc>https://nangman-center.github.io/apps/03-brain-rhythm/</loc></url>
   <url><loc>https://nangman-center.github.io/apps/04-nango-crossing/</loc></url>

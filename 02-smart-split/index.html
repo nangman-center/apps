@@ -52,7 +52,7 @@
       "Multi-round group expense settlement with fewer transfers",
       "KRW and USD support with rounding options",
       "Korean and English interface with one-tap shareable summary",
-      "Inputs stay locally in your browser with no sign-up; only anonymous visit and button-click counts are collected"
+      "Inputs stay locally in your browser with no sign-up; anonymous visit statistics and button clicks are collected"
     ]
   }
   </script>
@@ -247,23 +247,59 @@
           <pre id="share-preview" class="share-preview"></pre>
         </div>
       </section>
+
+      <!-- Usage Guide & FAQ -->
+      <section class="card guide-card" aria-labelledby="sec-guide-title">
+        <h2 id="sec-guide-title" class="guide-heading">사용 방법</h2>
+        <ol class="guide-steps">
+          <li id="guide-step-1">1단계에서 모임 참여자 이름을 추가합니다.</li>
+          <li id="guide-step-2">2단계에서 지출 항목·금액·결제자를 넣고, 술을 안 마셨거나 늦참한 사람은 이름 칩을 탭해 제외합니다.</li>
+          <li id="guide-step-3">4단계에서 최소 송금 안내와 끝자리 올림(1원/100원/1,000원·$0.01/$1/$5) 결과를 확인합니다.</li>
+          <li id="guide-step-4">정산서 복사 버튼을 눌러 단톡방에 바로 붙여 넣으세요.</li>
+        </ol>
+
+        <h3 id="sec-faq-title" class="faq-heading">자주 묻는 질문</h3>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary id="faq-1-q">술 안 마신 사람이나 늦게 온 사람은 어떻게 빼나요?</summary>
+            <p id="faq-1-a">지출 추가 화면의 '함께 나눌 사람'에서 해당 이름 칩을 한 번 탭해 해제하면 그 항목 금액 분담에서 제외됩니다.</p>
+          </details>
+          <details class="faq-item">
+            <summary id="faq-2-q">끝자리 올림은 어떻게 계산되나요?</summary>
+            <p id="faq-2-a">먼저 정확한 최소 단위(1원·$0.01)로 순정산 송금을 계산한 뒤 각 송금액을 선택한 단위로 올림해 결제자가 손해 보지 않게 정리합니다. 올림 차액 합계도 함께 표시됩니다.</p>
+          </details>
+          <details class="faq-item">
+            <summary id="faq-3-q">입력한 이름과 금액은 서버에 저장되나요?</summary>
+            <p id="faq-3-a">아니요. 입력한 내역은 이 기기의 브라우저 저장소(localStorage)에만 남으며 상단 초기화 버튼으로 언제든 지울 수 있습니다. 익명 방문 통계와 버튼 클릭이 집계됩니다.</p>
+          </details>
+        </div>
+      </section>
     </main>
 
     <!-- Footer & Privacy Notice -->
     <footer class="app-footer">
-      <p id="txt-privacy">로그인 없음 · 입력한 이름과 금액은 이 기기에만 저장되며, 방문 수와 버튼 클릭만 익명으로 집계됩니다.</p>
+      <p id="txt-privacy">로그인 없음 · 입력한 이름과 금액은 이 기기에만 저장되며, 익명 방문 통계와 버튼 클릭이 집계됩니다.</p>
       <nav aria-label="Mini Apps Hub" style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px;font-size:0.8rem;">
-        <a href="../" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:3px;">← All Mini Apps · 전체 보기</a>
+        <a href="../" id="link-hub" style="color:#0f766e;font-weight:700;text-decoration:underline;text-underline-offset:3px;">← All Mini Apps · 전체 보기</a>
         <a href="../03-brain-rhythm/" style="color:#0f766e;text-decoration:underline;text-underline-offset:3px;">Pulse60 · 60s Brain Check</a>
         <a href="../04-nango-crossing/" style="color:#0f766e;text-decoration:underline;text-underline-offset:3px;">Nango Night Crossing</a>
       </nav>
+      <nav aria-label="Site info" class="trust-links">
+        <a href="../about/ko/" id="link-about">소개</a>
+        <span aria-hidden="true">·</span>
+        <a href="../privacy/ko/" id="link-privacy">개인정보</a>
+        <span aria-hidden="true">·</span>
+        <a href="../contact/ko/" id="link-contact">문의</a>
+      </nav>
 
-      <!-- AdMob Banner Reserved Slot (Web version: empty reserved area only, no ad script) -->
+      <!-- AdMob Banner Reserved Slot (Web version: hidden until ads are activated) -->
       <div
         id="ad-slot-banner"
         class="ad-slot-reserved"
         data-ad-placement="bottom-banner-320x50"
         aria-label="광고 예약 영역"
+        hidden
+        aria-hidden="true"
       >
         <span id="txt-ad-slot">AD · 앱 버전 배너 예약 영역 (320×50)</span>
       </div>
