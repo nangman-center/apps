@@ -148,3 +148,5 @@ dialog .btn{width:100%}
  footer{padding:26px 0}
 }
 @media(prefers-reduced-motion:reduce){.feature>img{transition:none}.feature:hover>img{transform:none}}
+.footer-links{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin-top:12px;font-size:13px;color:var(--muted)}
+.footer-links a{padding:6px 4px}.footer-links a:hover{color:var(--blue);text-decoration:underline}
