@@ -4,23 +4,31 @@
     "art": "kit/art/wallet.svg",
     "theme": "mint",
     "icon": "receipt",
-    "en": {"title": "SplitFair", "tag": "Bill splitter", "description": "See who owes what, even when friends skip drinks or join halfway through dinner."},
-    "ko": {"title": "똑똑N빵", "tag": "모임 정산", "description": "술을 안 마셨거나 늦게 온 친구까지, 누가 누구에게 얼마를 보낼지 한눈에 확인하세요."}
+    "en": {
+      "title": "SplitFair",
+      "tag": "Bill splitter",
+      "description": "See who owes what, even when friends skip drinks or join halfway through dinner."
+    },
+    "ko": {
+      "title": "똑똑N빵",
+      "tag": "모임 정산",
+      "description": "술을 안 마셨거나 늦게 온 친구까지, 누가 누구에게 얼마를 보낼지 한눈에 확인하세요."
+    }
   },
   {
     "path": "03-brain-rhythm/",
     "art": "kit/art/pulse60.svg",
     "theme": "sky",
     "icon": "spark",
-    "en": {"title": "Pulse60: Brain Rhythm", "tag": "60s Cognitive Check", "description": "Test reflex speed, sequence memory, and color focus in 60 seconds. Get a shareable card—no sign-up."},
-    "ko": {"title": "펄스60: 두뇌 리듬 체크", "tag": "60초 두뇌 체크", "description": "가입 없이 60초 만에 반응속도·순서기억·색집중을 측정하고 결과 카드로 친구와 기록을 겨뤄 보세요."}
-  },
-  {
-    "path": "04-nango-crossing/",
-    "art": "kit/art/nango-crossing.svg",
-    "theme": "gold",
-    "icon": "spark",
-    "en": {"title": "Nango Night Crossing", "tag": "2D Neon Arcade", "description": "Two-thumb arcade crossing! 20 stages from the night market to the beach and snow village, a coin wardrobe, 6 random songs, and an Endless World Ranking after Stage 10."},
-    "ko": {"title": "낭고 야시장 길 건너기", "tag": "2D 네온 아케이드", "description": "두 손 엄지로 건너는 네온 아케이드! 야시장에서 해변·눈 마을까지 20스테이지, 동전으로 사는 옷장, 무작위 배경음악 6곡, 스테이지 10 뒤 열리는 무한 모드 세계 순위 경쟁."}
+    "en": {
+      "title": "Pulse60: Brain Rhythm",
+      "tag": "60s Cognitive Check",
+      "description": "Test reflex speed, sequence memory, and color focus in 60 seconds. Get a shareable card—no sign-up."
+    },
+    "ko": {
+      "title": "펄스60: 두뇌 리듬 체크",
+      "tag": "60초 두뇌 체크",
+      "description": "가입 없이 60초 만에 반응속도·순서기억·색집중을 측정하고 결과 카드로 친구와 기록을 겨뤄 보세요."
+    }
   }
 ]
