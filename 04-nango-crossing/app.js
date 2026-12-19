@@ -1,10 +1,15 @@
 /* Nango Night Crossing v2 — 2D Top-Down Neon Night Market Arcade Engine
- * Two-Thumb Multi-Touch Controls · Stages 1-10 + Daily & Endless · Coins & 3-Star Save v2 · Web Audio Beat & SFX
+ * v3: 20 stages in 4 districts, wardrobe, music, nickname ranking (see extras.js)
  */
 (function (global) {
   'use strict';
 
   const I18N = global.NangoI18n;
+  const X = global.NangoExtras;
+  const BGM = X.BGM;
+  const WORLD_ICONS = ['🏮', '🚆', '🏖️', '❄️'];
+  const REVIVE_COST = 30;
+  const REVIVE_SHIELD = 1.6;
   const COLS = 9;
   const START_COL = 4;
   const STORAGE_KEY_V1 = 'nango-night-crossing-v1';
@@ -18,20 +23,31 @@
   const SWIPE_THRESHOLD = 22;
   const COMBO_WINDOW = 1.6;
 
-  // Single source of truth for Stages 1-10 (extensible by appending rows here)
-  // Stages 1-5: Night Market (one new element introduced per stage)
-  // Stages 6-10: Midnight Express District (speed dips once at Stage 6 then rises)
+  // Single source of truth for Stages 1-20 (extensible by appending rows here)
+  // 1-5 Night Market (one new element per stage) / 6-10 Midnight Express (the street sweeper starts chasing)
+  // 11-15 Sunny Beach (cars speed up and slow down) / 16-20 Snow Festival (ice slides you one row on)
+  // scroll: rows per second of the sweeper (0 = none) / density: average cars per lane / surge: speed swing
   const STAGES = [
-    { id: 1,  district: 0, length: 15, speedMult: 0.88, maxConsecRoad: 1, obstacles: false, slowSwitches: false, puddles: false, rails: 0, targetTime: 9,  bpm: 100, coinCount: 6,  intro: 'cars' },
-    { id: 2,  district: 0, length: 20, speedMult: 0.96, maxConsecRoad: 2, obstacles: true,  slowSwitches: false, puddles: false, rails: 0, targetTime: 14, bpm: 108, coinCount: 8,  intro: 'obstacles' },
-    { id: 3,  district: 0, length: 25, speedMult: 1.06, maxConsecRoad: 2, obstacles: true,  slowSwitches: true,  puddles: false, rails: 0, targetTime: 17, bpm: 116, coinCount: 10, intro: 'slow' },
-    { id: 4,  district: 0, length: 30, speedMult: 1.16, maxConsecRoad: 3, obstacles: true,  slowSwitches: true,  puddles: true,  rails: 0, targetTime: 22, bpm: 124, coinCount: 12, intro: 'rain' },
-    { id: 5,  district: 0, length: 35, speedMult: 1.32, maxConsecRoad: 3, obstacles: true,  slowSwitches: true,  puddles: true,  rails: 1, targetTime: 26, bpm: 132, coinCount: 14, intro: 'rail' },
-    { id: 6,  district: 1, length: 30, speedMult: 1.12, maxConsecRoad: 3, obstacles: true,  slowSwitches: true,  puddles: true,  rails: 1, targetTime: 20, bpm: 120, coinCount: 12, intro: 'mix' },
-    { id: 7,  district: 1, length: 34, speedMult: 1.22, maxConsecRoad: 3, obstacles: true,  slowSwitches: true,  puddles: true,  rails: 2, targetTime: 26, bpm: 126, coinCount: 14, intro: 'mix' },
-    { id: 8,  district: 1, length: 38, speedMult: 1.32, maxConsecRoad: 3, obstacles: true,  slowSwitches: true,  puddles: true,  rails: 2, targetTime: 27, bpm: 132, coinCount: 14, intro: 'mix' },
-    { id: 9,  district: 1, length: 42, speedMult: 1.40, maxConsecRoad: 3, obstacles: true,  slowSwitches: true,  puddles: true,  rails: 2, targetTime: 30, bpm: 138, coinCount: 16, intro: 'mix' },
-    { id: 10, district: 1, length: 45, speedMult: 1.48, maxConsecRoad: 3, obstacles: true,  slowSwitches: true,  puddles: true,  rails: 3, targetTime: 35, bpm: 144, coinCount: 16, intro: 'mix' }
+    { id: 1, district: 0, length: 15, speedMult: 0.95, maxConsecRoad: 1, obstacles: false, slowSwitches: false, puddles: false, rails: 0, targetTime: 9, bpm: 100, coinCount: 6, density: 1.0, scroll: 0, surge: 0, seed: 2 },
+    { id: 2, district: 0, length: 20, speedMult: 1.25, maxConsecRoad: 2, obstacles: true, slowSwitches: false, puddles: false, rails: 0, targetTime: 14, bpm: 108, coinCount: 8, density: 1.2, scroll: 0, surge: 0, seed: 2 },
+    { id: 3, district: 0, length: 25, speedMult: 1.6, maxConsecRoad: 2, obstacles: true, slowSwitches: true, puddles: false, rails: 0, targetTime: 17, bpm: 116, coinCount: 10, density: 1.5, scroll: 0, surge: 0, seed: 3 },
+    { id: 4, district: 0, length: 30, speedMult: 2.0, maxConsecRoad: 3, obstacles: true, slowSwitches: true, puddles: true, rails: 0, targetTime: 21, bpm: 124, coinCount: 12, density: 1.8, scroll: 0, surge: 0, seed: 1 },
+    { id: 5, district: 0, length: 35, speedMult: 2.4, maxConsecRoad: 3, obstacles: true, slowSwitches: true, puddles: true, rails: 1, targetTime: 25, bpm: 132, coinCount: 14, density: 2.0, scroll: 0, surge: 0, seed: 2 },
+    { id: 6, district: 1, length: 32, speedMult: 2.7, maxConsecRoad: 3, obstacles: true, slowSwitches: true, puddles: true, rails: 1, targetTime: 22, bpm: 120, coinCount: 12, density: 2.0, scroll: 0.22, surge: 0, seed: 4 },
+    { id: 7, district: 1, length: 36, speedMult: 3.1, maxConsecRoad: 3, obstacles: true, slowSwitches: true, puddles: true, rails: 2, targetTime: 25, bpm: 126, coinCount: 14, density: 2.1, scroll: 0.28, surge: 0, seed: 1 },
+    { id: 8, district: 1, length: 40, speedMult: 3.5, maxConsecRoad: 4, obstacles: true, slowSwitches: true, puddles: true, rails: 2, targetTime: 28, bpm: 132, coinCount: 14, density: 2.2, scroll: 0.34, surge: 0, seed: 2 },
+    { id: 9, district: 1, length: 44, speedMult: 3.9, maxConsecRoad: 4, obstacles: true, slowSwitches: true, puddles: true, rails: 3, targetTime: 31, bpm: 138, coinCount: 16, density: 2.3, scroll: 0.4, surge: 0, seed: 1 },
+    { id: 10, district: 1, length: 48, speedMult: 4.2, maxConsecRoad: 4, obstacles: true, slowSwitches: true, puddles: true, rails: 3, targetTime: 34, bpm: 144, coinCount: 18, density: 2.4, scroll: 0.46, surge: 0, seed: 4 },
+    { id: 11, district: 2, length: 38, speedMult: 3.2, maxConsecRoad: 3, obstacles: true, slowSwitches: true, puddles: false, rails: 1, targetTime: 26, bpm: 118, coinCount: 14, density: 2.1, scroll: 0.34, surge: 0.55, seed: 3 },
+    { id: 12, district: 2, length: 42, speedMult: 3.6, maxConsecRoad: 4, obstacles: true, slowSwitches: true, puddles: false, rails: 1, targetTime: 29, bpm: 122, coinCount: 16, density: 2.2, scroll: 0.4, surge: 0.6, seed: 1 },
+    { id: 13, district: 2, length: 46, speedMult: 4.0, maxConsecRoad: 4, obstacles: true, slowSwitches: true, puddles: false, rails: 2, targetTime: 32, bpm: 126, coinCount: 16, density: 2.3, scroll: 0.46, surge: 0.65, seed: 3 },
+    { id: 14, district: 2, length: 50, speedMult: 4.4, maxConsecRoad: 4, obstacles: true, slowSwitches: true, puddles: false, rails: 2, targetTime: 35, bpm: 130, coinCount: 18, density: 2.4, scroll: 0.52, surge: 0.7, seed: 4 },
+    { id: 15, district: 2, length: 54, speedMult: 4.9, maxConsecRoad: 5, obstacles: true, slowSwitches: true, puddles: false, rails: 3, targetTime: 38, bpm: 136, coinCount: 20, density: 2.5, scroll: 0.58, surge: 0.75, seed: 4 },
+    { id: 16, district: 3, length: 44, speedMult: 4.2, maxConsecRoad: 4, obstacles: true, slowSwitches: true, puddles: true, rails: 1, targetTime: 30, bpm: 124, coinCount: 16, density: 2.2, scroll: 0.46, surge: 0, seed: 3 },
+    { id: 17, district: 3, length: 48, speedMult: 4.7, maxConsecRoad: 4, obstacles: true, slowSwitches: true, puddles: true, rails: 2, targetTime: 33, bpm: 128, coinCount: 18, density: 2.3, scroll: 0.52, surge: 0, seed: 3 },
+    { id: 18, district: 3, length: 52, speedMult: 5.1, maxConsecRoad: 4, obstacles: true, slowSwitches: true, puddles: true, rails: 2, targetTime: 36, bpm: 134, coinCount: 18, density: 2.4, scroll: 0.58, surge: 0, seed: 1 },
+    { id: 19, district: 3, length: 56, speedMult: 5.6, maxConsecRoad: 5, obstacles: true, slowSwitches: true, puddles: true, rails: 3, targetTime: 39, bpm: 140, coinCount: 20, density: 2.5, scroll: 0.64, surge: 0, seed: 2 },
+    { id: 20, district: 3, length: 60, speedMult: 6.2, maxConsecRoad: 5, obstacles: true, slowSwitches: true, puddles: true, rails: 4, targetTime: 42, bpm: 148, coinCount: 22, density: 2.6, scroll: 0.7, surge: 0, seed: 4 }
   ];
 
   // Cookie-free Umami event helper (async-safe queue + allowlisted keys; fails silently if blocked; never sends #hash)
@@ -169,6 +185,16 @@
       soundEnabled: keepPrefs ? keepPrefs.soundEnabled : true,
       leftHanded: keepPrefs ? keepPrefs.leftHanded : false,
       preferredMode: keepPrefs ? keepPrefs.preferredMode : 'stage',
+      musicEnabled: keepPrefs ? keepPrefs.musicEnabled !== false : true,
+      nick: keepPrefs ? keepPrefs.nick || '' : '',
+      deviceKey: keepPrefs && keepPrefs.deviceKey ? keepPrefs.deviceKey : X.Board.newKey(),
+      nickSynced: keepPrefs ? !!keepPrefs.nickSynced : false,
+      ownedItems: [],
+      hat: '',
+      trail: '',
+      endlessOpen: false,
+      rankWeekId: 0,
+      rankWeekBest: 0,
       history: []
     };
   }
@@ -249,6 +275,18 @@
         soundEnabled: parsed.soundEnabled !== false,
         leftHanded: parsed.leftHanded === true,
         preferredMode,
+        musicEnabled: parsed.musicEnabled !== false,
+        nick: X.Board.validName(parsed.nick) ? parsed.nick : '',
+        deviceKey: /^[a-z0-9]{16,40}$/.test(parsed.deviceKey) ? parsed.deviceKey : base.deviceKey,
+        nickSynced: parsed.nickSynced === true,
+        ownedItems: Array.isArray(parsed.ownedItems) ? parsed.ownedItems.filter(function (id) { return X.ITEMS.some(function (it) { return it.id === id; }); }) : [],
+        hat: typeof parsed.hat === 'string' ? parsed.hat : '',
+        trail: typeof parsed.trail === 'string' ? parsed.trail : '',
+        // Players who already used Endless before v3 keep it; new players open it by clearing Stage 10
+        endlessOpen: parsed.endlessOpen === true || highestCleared >= 10
+          || (parsed.endlessOpen === undefined && (parsed.preferredMode === 'endless' || nonStageHistory.some(function (r) { return r.mode === 'endless'; }))),
+        rankWeekId: Number(parsed.rankWeekId) || 0,
+        rankWeekBest: Number(parsed.rankWeekBest) || 0,
         history
       };
 
@@ -359,7 +397,8 @@
     }
 
     function tickBeat() {
-      if (!beatRunning || !enabled || document.hidden) return;
+      // Simple synth beat is only the backup when no song file could be loaded
+      if (!beatRunning || !enabled || document.hidden || !BGM.isOn() || !BGM.isFailed()) return;
       if (!ctx || ctx.state !== 'running') return;
       const effBpm = Math.max(55, beatBpm * (beatSlow ? 0.58 : 1.0));
       const eighthDur = 60 / effBpm / 2;
@@ -520,6 +559,7 @@
   let gameMode = activeChallenge
     ? (activeChallenge.mode === 'endless' ? 'endless' : 'daily')
     : (persisted.preferredMode === 'daily' || persisted.preferredMode === 'endless' ? persisted.preferredMode : 'stage');
+  if (gameMode === 'endless' && !activeChallenge && !persisted.endlessOpen) gameMode = 'stage';
   let currentStageId = Math.max(1, Math.min(STAGES.length, persisted.unlockedStage || 1));
   let seedDate = activeChallenge && activeChallenge.mode === 'daily' ? activeChallenge.date : getTodayKey();
   let rng = mulberry32(1);
@@ -534,9 +574,12 @@
     stageConfig: getStageConfig(currentStageId),
     stageTotalCoins: 6,
     runCoins: 0,
+    bankedCoins: 0,
+    usedRevive: false,
     clearTimer: 0,
     gameOverAt: 0,
     currentZone: 0,
+    currentTheme: 0,
     zoneBannerText: '',
     zoneBannerTimer: 0,
     zoneBannerColor: '#f472b6',
@@ -587,7 +630,8 @@
     lanes: new Map(),
     maxGeneratedRow: -4,
     particles: [],
-    popups: []
+    popups: [],
+    trail: []
   };
 
   // Canvas pointer gesture state (preserves v1 tap/swipe/hold directly on board)
@@ -651,7 +695,13 @@
       'ui-rule-1-t', 'ui-rule-1-p', 'ui-rule-2-t', 'ui-rule-2-p', 'ui-rule-3-t', 'ui-rule-3-p', 'ui-rule-4-t', 'ui-rule-4-p',
       'ui-faq-h2', 'ui-faq-1-q', 'ui-faq-1-a', 'ui-faq-2-q', 'ui-faq-2-a', 'ui-faq-3-q', 'ui-faq-3-a', 'ui-faq-4-q', 'ui-faq-4-a',
       'ui-lifetime-summary', 'btn-reset-stats', 'ui-footer-note',
-      'link-about', 'link-privacy', 'link-contact'
+      'link-about', 'link-privacy', 'link-contact',
+      'hud-coin-bank', 'stage-world-tabs', 'btn-panel-shop', 'btn-panel-rank', 'btn-hint-shop', 'btn-hint-rank',
+      'btn-open-rank', 'btn-revive', 'btn-result-rank', 'game-toast',
+      'ui-setting-music', 'btn-music', 'btn-music-next', 'ui-music-title',
+      'sheet-nick', 'ui-nick-hint', 'nick-input', 'btn-nick-dice', 'nick-error', 'btn-nick-ok',
+      'sheet-shop', 'ui-shop-title', 'ui-shop-note', 'shop-coins', 'shop-grid', 'btn-shop-close',
+      'sheet-rank', 'btn-rank-week', 'btn-rank-all', 'rank-list', 'rank-status', 'btn-rank-name', 'btn-rank-play', 'btn-rank-close'
     ];
     ids.forEach(function (id) {
       dom[id] = document.getElementById(id);
@@ -703,7 +753,25 @@
     grid.innerHTML = '';
 
     const selectedCfg = getStageConfig(currentStageId);
-    dom['ui-stage-zone-tag'].textContent = selectedCfg.district === 1 ? t('district1') : t('district0');
+    const world = selectedCfg.district;
+    dom['ui-stage-zone-tag'].textContent = t('district' + world);
+    const tabs = dom['stage-world-tabs'];
+    tabs.innerHTML = '';
+    WORLD_ICONS.forEach(function (icon, w) {
+      const first = STAGES.find(function (x) { return x.district === w; }).id;
+      const open = first <= persisted.unlockedStage;
+      const tab = document.createElement('button');
+      tab.type = 'button';
+      tab.className = 'world-tab' + (w === world ? ' is-active' : '');
+      tab.textContent = open ? icon : '🔒';
+      tab.disabled = !open;
+      tab.setAttribute('aria-label', t('district' + w));
+      tab.addEventListener('click', function () {
+        currentStageId = Math.min(persisted.unlockedStage, first + 4);
+        resetRun();
+      });
+      tabs.appendChild(tab);
+    });
     dom['ui-total-stars-badge'].textContent = `★ ${getTotalStars()}/${STAGES.length * 3}`;
     dom['ui-start-coins-badge'].textContent = `● ${persisted.coins}`;
     dom['ui-selected-stage-info'].textContent = t('stageSelectedInfo', {
@@ -713,11 +781,11 @@
     });
     dom['ui-stage-ready-cue'].textContent = t('stageReadyCue');
 
-    STAGES.forEach(function (stg) {
+    STAGES.filter(function (stg) { return stg.district === world; }).forEach(function (stg) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'stage-node';
-      if (stg.district === 1) btn.classList.add('is-district-1');
+      btn.classList.add('is-district-' + stg.district);
 
       const unlocked = stg.id <= persisted.unlockedStage;
       const stars = Number(persisted.stageStars[String(stg.id)]) || 0;
@@ -796,6 +864,13 @@
     dom['ui-faq-4-a'].textContent = t('faq4A');
     dom['btn-reset-stats'].textContent = t('resetStats');
     dom['ui-footer-note'].textContent = t('footerNote');
+    dom['ui-setting-music'].textContent = t('musicLabel');
+    dom['btn-music-next'].textContent = t('musicNext');
+    dom['ui-shop-title'].textContent = t('shopTitle');
+    dom['ui-shop-note'].textContent = t('shopNote');
+    dom['btn-panel-shop'].textContent = dom['btn-hint-shop'].textContent = `👕 ${t('shopTitle')}`;
+    dom['ui-nick-hint'].textContent = t('nickHint');
+    updateMusicUI();
 
     const isKo = lang === 'ko';
     const trustSuffix = isKo ? 'ko/' : '';
@@ -834,8 +909,8 @@
     dom['btn-mode-stage'].classList.toggle('is-active', gameMode === 'stage');
     dom['btn-mode-daily'].classList.toggle('is-active', gameMode === 'daily');
     dom['btn-mode-endless'].classList.toggle('is-active', gameMode === 'endless');
-    const stage5Cleared = (Number(persisted.stageStars['5']) || 0) > 0;
-    dom['btn-mode-endless'].classList.toggle('is-recommended', stage5Cleared);
+    dom['btn-mode-endless'].classList.toggle('is-recommended', persisted.endlessOpen);
+    dom['btn-mode-endless'].textContent = (persisted.endlessOpen ? '' : '🔒') + t('modeEndless');
 
     dom['btn-open-map'].hidden = gameMode !== 'stage';
 
@@ -928,19 +1003,30 @@
     }
   }
 
-  // Visual theme zone helper (Stage 1-5 = Night Market 0/1; Stage 6-10 = Midnight Express 2/3)
+  // Difficulty zone (also drives the shared daily layout, so its rules must not change)
   function getZone(row) {
-    if (gameMode === 'stage') {
-      const stg = state.stageConfig;
-      if (stg.district === 1) {
-        return row >= Math.floor(stg.length * 0.55) ? 3 : 2;
-      }
-      return row >= Math.floor(stg.length * 0.55) ? 1 : 0;
-    }
+    if (gameMode === 'stage') return Math.min(3, state.stageConfig.district);
     if (row < 20) return 0;
     if (row < 40) return 1;
     if (row < 70) return 2;
     return 3;
+  }
+
+  // Background theme: 0 alley, 1 lantern market, 2 express, 3 rooftop, 4 beach (day), 5 snow festival
+  function getTheme(row) {
+    if (gameMode === 'stage') {
+      const stg = state.stageConfig;
+      const late = row >= Math.floor(stg.length * 0.55);
+      if (stg.district === 0) return late ? 1 : 0;
+      if (stg.district === 1) return late ? 3 : 2;
+      return stg.district === 2 ? 4 : 5;
+    }
+    if (row < 20) return 0;
+    if (row < 40) return 1;
+    if (row < 65) return 2;
+    if (row < 90) return 4;
+    if (row < 120) return 5;
+    return [3, 4, 5, 1, 2][Math.floor((row - 120) / 30) % 5];
   }
 
   function createVehiclesForRoad(row, dir, speed, kind, customOpts) {
@@ -954,25 +1040,9 @@
     let minGap;
     let count;
     if (customOpts && customOpts.stage) {
-      const sid = customOpts.stage.id;
-      minGap = sid === 1 ? 6.6 : sid === 2 ? 6.0 : sid === 3 ? 5.6 : sid === 4 ? 5.2 : sid === 5 ? 4.8 : (5.2 - (sid - 6) * 0.22);
-      if (sid === 1) {
-        count = 1;
-      } else if (sid === 2) {
-        count = kind === 'cart' ? 1 : (useRng() < 0.22 ? 2 : 1);
-      } else if (sid === 3) {
-        count = kind === 'cart' ? 1 : (useRng() < 0.45 ? 2 : 1);
-      } else if (sid === 4) {
-        count = kind === 'cart' ? (useRng() < 0.30 ? 2 : 1) : (useRng() < 0.65 ? 2 : 1);
-      } else if (sid === 5) {
-        count = kind === 'cart' ? (useRng() < 0.60 ? 2 : 1) : (useRng() < 0.22 ? 3 : 2);
-      } else if (sid === 6) {
-        count = kind === 'cart' ? (useRng() < 0.25 ? 2 : 1) : (useRng() < 0.55 ? 2 : 1);
-      } else if (sid <= 8) {
-        count = kind === 'cart' ? (useRng() < 0.50 ? 2 : 1) : 2;
-      } else {
-        count = kind === 'cart' ? (useRng() < 0.65 ? 2 : 1) : (useRng() < 0.30 ? 3 : 2);
-      }
+      const want = Math.max(1, customOpts.stage.density - (kind === 'cart' ? 0.35 : 0));
+      count = Math.floor(want) + (useRng() < want - Math.floor(want) ? 1 : 0);
+      minGap = 2.7;
     } else {
       minGap = row < 20 ? 5.4 : row < 45 ? 5.1 : row < 75 ? 4.6 : 3.4;
       if (row <= 4) {
@@ -1000,7 +1070,7 @@
 
     if (customOpts && customOpts.stage) {
       // Never overcrowd a stage lane below passable gap
-      while (count > 1 && (span / count) - len < 2.9) {
+      while (count > 1 && (span / count) - len < (customOpts.stage.id >= 15 ? 2.6 : 2.9)) {
         count -= 1;
       }
     }
@@ -1030,7 +1100,7 @@
         x: x,
         len: len,
         kind: kind,
-        style: zone >= 2 ? 'van' : 'cart',
+        style: getTheme(row) >= 2 ? 'van' : 'cart',
         color: kind === 'cart'
           ? cartColors[Math.floor(useRng() * cartColors.length)]
           : scooterColors[Math.floor(useRng() * scooterColors.length)],
@@ -1042,7 +1112,7 @@
 
   // Deterministic, 100%-passable Stage 1-10 generator (0 blocked placements guaranteed)
   function generateStageBoard(stage) {
-    const layoutRng = mulberry32(hashString(`nango-stage-layout-v2-${stage.id}`));
+    const layoutRng = mulberry32(hashString(`nango-stage-layout-v3-${stage.id}-${stage.seed}`));
     stageRunCounter += 1;
     const phaseRng = mulberry32(hashString(`nango-stage-phase-${stage.id}-${Date.now()}-${stageRunCounter}-${Math.floor(Math.random() * 1e6)}`));
 
@@ -1220,16 +1290,16 @@
         });
       } else if (rType === 'rail') {
         const dir = layoutRng() < 0.5 ? 1 : -1;
-        const period = Math.max(3.6, 5.6 - (stage.id - 5) * 0.22);
+        const period = Math.max(3.0, 5.4 - (stage.id - 5) * 0.16);
         state.lanes.set(r, {
           row: r,
           type: 'rail',
           dir: dir,
           period: period,
           timer: phaseRng() * (period * 0.65),
-          warnDuration: 1.25,
+          warnDuration: Math.max(0.85, 1.25 - (stage.id - 5) * 0.03),
           passDuration: 0.72,
-          trainSpeed: 19 + stage.district * 2.5 + (stage.id - 5) * 0.6,
+          trainSpeed: 19 + (stage.id - 5) * 0.6,
           trainLen: 7.2,
           trainX: dir > 0 ? -10 : COLS + 10,
           railState: 'idle',
@@ -1258,10 +1328,15 @@
         // Rain puddles (only when stage.puddles is true; always land safely onto sidewalk so puddles feel like fun shortcuts)
         const puddles = [];
         const nextType = rowTypes.get(r + 1);
-        const canPuddle = stage.puddles && prevPuddles.length === 0 && r >= 4 && r < len - 2 && nextType === 'sidewalk' && !switchRows.has(r + 1);
-        if (canPuddle && layoutRng() < 0.55) {
+        const isIce = stage.district === 3; // ice may also push you onto the next road
+        const canPuddle = stage.puddles && prevPuddles.length === 0 && r >= 4 && r < len - 2 && (nextType === 'sidewalk' || (isIce && nextType === 'road')) && !switchRows.has(r + 1);
+        if (canPuddle && layoutRng() < (isIce ? 0.7 : 0.55)) {
           const pc = 1 + Math.floor(layoutRng() * (COLS - 2));
           puddles.push(pc);
+          if (isIce) {
+            const pc2 = 1 + Math.floor(layoutRng() * (COLS - 2));
+            if (Math.abs(pc2 - pc) > 1) puddles.push(pc2);
+          }
         }
 
         state.lanes.set(r, {
@@ -1269,6 +1344,9 @@
           type: 'road',
           dir: dir,
           speed: speed,
+          surge: stage.surge > 0 && layoutRng() < 0.6 ? stage.surge : 0,
+          surgeT: phaseRng() * 6.28,
+          surgeFactor: 1,
           kind: kind,
           vehicles: createVehiclesForRoad(r, dir, speed, kind, { stage: stage, rng: layoutRng, phaseRng: phaseRng }),
           puddles: puddles,
@@ -1564,15 +1642,20 @@
     clearCanvasHoldTimer();
     clearFwdHold();
     SFX.stopBeat();
+    BGM.slow(false);
+    BGM.duck(false);
 
     state.phase = 'idle';
     state.runSeedDate = seedDate;
     state.stageId = currentStageId;
     state.stageConfig = getStageConfig(currentStageId);
     state.runCoins = 0;
+    state.bankedCoins = 0;
+    state.usedRevive = false;
     state.clearTimer = 0;
     state.gameOverAt = 0;
     state.currentZone = 0;
+    state.currentTheme = 0;
     state.zoneBannerText = '';
     state.zoneBannerTimer = 0;
     state.runTime = 0;
@@ -1598,6 +1681,7 @@
     state.maxGeneratedRow = -4;
     state.particles = [];
     state.popups = [];
+    state.trail = [];
 
     const p = state.player;
     p.col = START_COL;
@@ -1662,6 +1746,7 @@
     dom['stage-start-panel'].hidden = true;
     dom['start-hint'].hidden = true;
     SFX.setBeatTempo(getActiveBpm(), false);
+    BGM.unlock();
     SFX.startBeat(getActiveBpm());
     if (gameMode === 'stage') {
       track('stage_start', { mode: 'stage', stage: state.stageId });
@@ -1993,6 +2078,7 @@
     if (state.phase !== 'playing') return;
     state.phase = 'clearing';
     state.clearTimer = 0.48;
+    endSlow();
     clearCanvasHoldTimer();
     clearFwdHold();
     SFX.stopBeat();
@@ -2008,6 +2094,10 @@
     const wasDash = p.moveKind === 'dash';
     const wasProbe = p.moveKind === 'dashProbe';
 
+    if (persisted.trail && !wasProbe) {
+      state.trail.push({ x: p.fromCol, y: p.fromRow, life: 1 });
+      if (state.trail.length > 12) state.trail.shift();
+    }
     p.col = p.toCol;
     p.row = p.toRow;
     p.x = p.col;
@@ -2033,13 +2123,14 @@
       state.score += gained * 10;
 
       if (gameMode !== 'stage') {
-        const newZone = getZone(state.maxRow);
-        if (newZone > state.currentZone) {
-          state.currentZone = newZone;
+        const newTheme = getTheme(state.maxRow);
+        if (newTheme !== state.currentTheme) {
+          state.currentTheme = newTheme;
+          state.currentZone = getZone(state.maxRow);
           const zoneNames = I18N.getPack(lang).zones || I18N.getPack('en').zones;
-          const zoneColors = ['#ffc020', '#f472b6', '#a78bfa', '#38bdf8'];
-          state.zoneBannerText = (zoneNames && zoneNames[newZone]) || `ZONE ${newZone + 1}`;
-          state.zoneBannerColor = zoneColors[newZone] || '#ffc020';
+          const zoneColors = ['#ffc020', '#f472b6', '#a78bfa', '#38bdf8', '#fb923c', '#e0f2fe'];
+          state.zoneBannerText = (zoneNames && zoneNames[newTheme]) || '';
+          state.zoneBannerColor = zoneColors[newTheme] || '#ffc020';
           state.zoneBannerTimer = 2.4;
           SFX.setBeatTempo(getActiveBpm(), state.slowTimer > 0);
           SFX.zoneUp();
@@ -2064,6 +2155,7 @@
         state.slowsTriggered += 1;
         state.score += 25;
         SFX.setBeatTempo(getActiveBpm(), true);
+        BGM.slow(true);
         SFX.slowSwitch();
         triggerShake(3.2, 0.12);
         spawnParticles(p.col + 0.5, p.row + 0.5, '#38bdf8', 18, 4.0);
@@ -2099,11 +2191,18 @@
           p.invulnMidAir = false;
           SFX.puddleSlide();
           spawnParticles(p.col + 0.5, p.row + 0.5, '#60a5fa', 12, 3.3);
-          addPopup(p.col + 0.5, p.row + 0.55, t('calloutSlide'), '#60a5fa');
+          addPopup(p.col + 0.5, p.row + 0.55, t(getTheme(p.row) === 5 ? 'calloutIce' : 'calloutSlide'), '#60a5fa');
         }
       }
     }
 
+    updateHud();
+  }
+
+  // The result screen must not keep the slow-motion bar or the slowed song
+  function endSlow() {
+    state.slowTimer = 0;
+    BGM.slow(false);
     updateHud();
   }
 
@@ -2112,6 +2211,7 @@
     state.phase = 'dying';
     state.deathTimer = 0.34;
     state.deathCause = cause;
+    endSlow();
     clearCanvasHoldTimer();
     clearFwdHold();
     SFX.stopBeat();
@@ -2119,6 +2219,13 @@
     triggerShake(9, 0.26);
     spawnParticles(state.player.x + 0.5, state.player.y + 0.5, '#ff5b6e', 20, 4.8);
     spawnParticles(state.player.x + 0.5, state.player.y + 0.5, '#ffc020', 12, 3.8);
+  }
+
+  // A revived run reaches the result screen twice, so only add coins that were not banked yet
+  function bankRunCoins() {
+    const add = state.runCoins - state.bankedCoins;
+    state.bankedCoins = state.runCoins;
+    return add;
   }
 
   function updateStreak() {
@@ -2156,9 +2263,10 @@
     if (stg.id < STAGES.length && persisted.unlockedStage <= stg.id) {
       persisted.unlockedStage = stg.id + 1;
     }
+    if (stg.id >= 10) persisted.endlessOpen = true;
 
     persisted.totalRuns += 1;
-    persisted.coins += state.runCoins;
+    persisted.coins += bankRunCoins();
     if (state.dashesUsed > persisted.bestDashes) persisted.bestDashes = state.dashesUsed;
     updateStreak();
 
@@ -2207,9 +2315,9 @@
     dom['result-overlay'].hidden = false;
     track('stage_clear', { mode: 'stage', stage: stg.id, stars: stars });
 
-    // Brief 1.2s celebration then auto-start next stage (leave Stage 5 Endless rec & Stage 10 finale open)
+    // Brief 1.2s celebration then auto-start next stage (Stage 10 stays open to introduce Endless, Stage 20 is the finale)
     clearAutoAdvanceTimer();
-    if (stg.id < STAGES.length && stg.id !== 5) {
+    if (stg.id < STAGES.length && stg.id !== 10) {
       const clearedId = stg.id;
       stageAutoAdvanceTimer = setTimeout(function () {
         stageAutoAdvanceTimer = null;
@@ -2227,7 +2335,7 @@
     if (gameMode === 'stage') {
       const stg = state.stageConfig;
       persisted.totalRuns += 1;
-      persisted.coins += state.runCoins;
+      persisted.coins += bankRunCoins();
       if (state.dashesUsed > persisted.bestDashes) persisted.bestDashes = state.dashesUsed;
       updateStreak();
       savePersisted(persisted);
@@ -2270,7 +2378,7 @@
     state.isNewBest = isNewBest;
 
     persisted.totalRuns += 1;
-    persisted.coins += state.runCoins;
+    persisted.coins += bankRunCoins();
     if (state.maxRow > persisted.bestDistance) persisted.bestDistance = state.maxRow;
     if (state.score > persisted.bestScore) persisted.bestScore = state.score;
     if (state.dashesUsed > persisted.bestDashes) persisted.bestDashes = state.dashesUsed;
@@ -2311,6 +2419,7 @@
     updateLifetimeSummary();
     dom['result-overlay'].hidden = false;
     track('result', { mode: gameMode });
+    if (gameMode === 'endless') sendRecord(lastRunResult, state.runTime);
   }
 
   function populateResultOverlay(res) {
@@ -2318,6 +2427,8 @@
     dom['result-endless-rec'].hidden = true;
     dom['result-next-goal'].hidden = true;
     dom['result-vs-box'].hidden = true;
+    dom['btn-revive'].hidden = true;
+    dom['btn-result-rank'].hidden = true;
 
     const causeMap = {
       scooter: 'causeScooter',
@@ -2330,10 +2441,8 @@
       dom['result-kicker'].textContent = t('stageClearKicker', { id: res.stageId });
       if (res.stageId >= STAGES.length) {
         dom['result-title'].textContent = t('stageAllClearTitle');
-      } else if (res.district === 1) {
-        dom['result-title'].textContent = t('stageClearTitleExpr');
       } else {
-        dom['result-title'].textContent = t('stageClearTitle');
+        dom['result-title'].textContent = t(['stageClearTitle', 'stageClearTitleExpr', 'stageClearTitleBeach', 'stageClearTitleSnow'][res.district]);
       }
       dom['result-cause'].textContent = '';
       dom['result-new-best'].hidden = !res.isNewBest;
@@ -2348,8 +2457,8 @@
       dom['crit-time'].textContent = `${res.metTime ? '✓' : '○'} ${t('critTime', { sec: res.timeSec.toFixed(1), goal: res.targetTime })}`;
       dom['crit-time'].className = `crit-pill${res.metTime ? ' is-met' : ''}`;
 
-      // Stage 5 cleared -> recommend Endless Mode!
-      if (res.stageId === 5) {
+      // Stage 10 cleared -> Endless Mode and its world ranking open
+      if (res.stageId === 10) {
         dom['result-endless-rec'].hidden = false;
       }
 
@@ -2388,6 +2497,10 @@
       dom['ui-res-4'].textContent = t('resDashes');
       dom['res-val-4'].textContent = String(res.dashes);
 
+      if (canRevive()) {
+        dom['btn-revive'].hidden = false;
+        dom['btn-revive'].textContent = t('reviveBtn', { n: REVIVE_COST });
+      }
       dom['btn-play-again'].textContent = t('retryStageBtn', { id: res.stageId });
       dom['btn-secondary-1'].textContent = t('stageMapShort');
       dom['btn-secondary-3'].textContent = t('shareCard');
@@ -2437,6 +2550,10 @@
       });
     }
 
+    if (res.mode === 'endless') {
+      dom['btn-result-rank'].hidden = false;
+      dom['btn-result-rank'].textContent = `🏆 ${res.rankText || 'World Ranking'}`;
+    }
     dom['btn-play-again'].textContent = t('playAgain');
     dom['btn-secondary-1'].textContent = t('shareCard');
     dom['btn-secondary-3'].textContent = t('challengeBtn');
@@ -2449,7 +2566,11 @@
 
     state.lanes.forEach(function (lane) {
       if (lane.type === 'road') {
-        const move = lane.dir * lane.speed * speedScale * dt;
+        if (lane.surge) {
+          lane.surgeT += dt * speedScale * 1.9;
+          lane.surgeFactor = 1 + lane.surge * Math.sin(lane.surgeT);
+        }
+        const move = lane.dir * lane.speed * (lane.surge ? lane.surgeFactor : 1) * speedScale * dt;
         for (let i = 0; i < lane.vehicles.length; i += 1) {
           const v = lane.vehicles[i];
           v.x += move;
@@ -2497,8 +2618,8 @@
     const p = state.player;
     if (p.invulnMidAir || p.dashShieldTimer > 0) return;
 
-    // Back-scroll curfew sweep check (Daily/Endless only — in Stage mode, waiting costs the Time Star rather than unfair scroll death)
-    if (gameMode !== 'stage' && p.y < state.cameraRow - 0.15) {
+    // Back-scroll curfew sweep check (Daily / Endless, and stages from 6 on)
+    if ((gameMode !== 'stage' || state.stageConfig.scroll > 0) && p.y < state.cameraRow - 0.15) {
       triggerDeath('scroll');
       return;
     }
@@ -2575,6 +2696,11 @@
       if (pop.life <= 0) state.popups.splice(i, 1);
     }
 
+    for (let i = state.trail.length - 1; i >= 0; i -= 1) {
+      state.trail[i].life -= dt * 0.9;
+      if (state.trail[i].life <= 0) state.trail.splice(i, 1);
+    }
+
     if (state.phase === 'idle') {
       updateLanes(dt);
       return;
@@ -2609,6 +2735,7 @@
     if (state.slowTimer > 0) {
       state.slowTimer = Math.max(0, state.slowTimer - dt);
       if (state.slowTimer <= 0) {
+        BGM.slow(false);
         SFX.setBeatTempo(getActiveBpm(), false);
       }
     }
@@ -2685,7 +2812,13 @@
     if (gameMode === 'stage') {
       const maxCam = Math.max(-2.0, state.stageConfig.length - Math.max(4, viewH / tileSize - 2.2));
       const clampedDesired = Math.min(maxCam, Math.max(-2.0, desiredCam));
-      state.cameraRow += (clampedDesired - state.cameraRow) * Math.min(1, dt * 8.0);
+      const chase = state.stageConfig.scroll;
+      if (!chase || clampedDesired > state.cameraRow) {
+        state.cameraRow += (clampedDesired - state.cameraRow) * Math.min(1, dt * 8.0);
+      }
+      if (chase && state.maxRow >= 3) {
+        state.cameraRow = Math.min(Math.max(maxCam, state.cameraRow), state.cameraRow + chase * (state.slowTimer > 0 ? 0.55 : 1) * dt);
+      }
     } else {
       if (desiredCam > state.cameraRow) {
         state.cameraRow += (desiredCam - state.cameraRow) * Math.min(1, dt * 7.5);
@@ -2725,14 +2858,19 @@
   }
 
   function renderLane(lane, sy) {
-    const zone = getZone(lane.row);
-    const zoneAccents = ['#ffc020', '#f472b6', '#a78bfa', '#38bdf8'];
+    const zone = getTheme(lane.row);
+    const zoneAccents = ['#ffc020', '#f472b6', '#a78bfa', '#38bdf8', '#ffffff', '#ffc020'];
     const accent = zoneAccents[zone];
 
     if (lane.type === 'goal') {
       // Festive Night Market Goal Gate!
-      const isExpr = lane.district === 1;
-      ctx.fillStyle = isExpr ? '#1c183d' : '#261b18';
+      const gate = [
+        { bg: '#261b18', pillar: '#be123c', bar: '#ffc020' },
+        { bg: '#1c183d', pillar: '#7c3aed', bar: '#38bdf8' },
+        { bg: '#e8c98a', pillar: '#0284c7', bar: '#fb7185' },
+        { bg: '#b9cdea', pillar: '#15803d', bar: '#ef4444' }
+      ][lane.district];
+      ctx.fillStyle = gate.bg;
       ctx.fillRect(0, sy, viewW, tileSize + 1);
 
       // Checkered gold/dark finish strip
@@ -2746,7 +2884,7 @@
       }
 
       // Twin ornate gate pillars at edges
-      const pillarColor = isExpr ? '#7c3aed' : '#be123c';
+      const pillarColor = gate.pillar;
       [4, viewW - 22].forEach(function (px) {
         ctx.fillStyle = pillarColor;
         drawRoundedRect(ctx, px, sy + 2, 18, tileSize - 4, 5);
@@ -2759,7 +2897,7 @@
 
       // Glowing arch lintel bar across top
       const pulse = 0.72 + 0.28 * Math.sin(state.time * 6);
-      ctx.fillStyle = isExpr ? '#38bdf8' : '#ffc020';
+      ctx.fillStyle = gate.bar;
       ctx.globalAlpha = pulse;
       ctx.fillRect(18, sy + 3, viewW - 36, 5);
       ctx.globalAlpha = 1;
@@ -2785,25 +2923,51 @@
     }
 
     if (lane.type === 'sidewalk') {
-      const walkColors = ['#1b2238', '#271b36', '#152536', '#26183d'];
-      ctx.fillStyle = lane.isSignalStrip ? '#13263a' : (walkColors[zone] || '#1b2238');
+      const walkColors = ['#1b2238', '#271b36', '#152536', '#26183d', '#f1d59a', '#d5e3f6'];
+      const stripColor = zone === 4 ? '#b9dfe6' : zone === 5 ? '#b5cff0' : '#13263a';
+      ctx.fillStyle = lane.isSignalStrip ? stripColor : walkColors[zone];
       ctx.fillRect(0, sy, viewW, tileSize + 1);
 
-      ctx.strokeStyle = 'rgba(255,255,255,0.055)';
-      ctx.lineWidth = 1;
-      for (let c = 0; c < COLS; c += 1) {
-        ctx.strokeRect(c * tileSize + 0.5, sy + 0.5, tileSize - 1, tileSize - 1);
+      const ar = Math.abs(lane.row);
+      if (zone === 4) {
+        // Sand ripples and a shell
+        ctx.strokeStyle = 'rgba(180, 131, 60, 0.28)';
+        ctx.lineWidth = 1.5;
+        for (let c = 0; c < COLS; c += 1) {
+          const ox = c * tileSize + ((c * 7 + ar * 13) % 9);
+          ctx.beginPath();
+          ctx.arc(ox + tileSize * 0.4, sy + tileSize * (0.35 + ((c * 5 + ar) % 4) * 0.13), tileSize * 0.16, Math.PI * 1.15, Math.PI * 1.85);
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#fb923c';
+        ctx.beginPath();
+        ctx.arc(((ar * 5) % COLS + 0.8) * tileSize, sy + tileSize * 0.78, 3, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (zone === 5) {
+        // Snow sparkle
+        ctx.fillStyle = 'rgba(255,255,255,0.95)';
+        for (let c = 0; c < COLS; c += 1) {
+          ctx.fillRect(c * tileSize + ((c * 17 + ar * 23) % 37) / 37 * (tileSize - 4), sy + 3 + ((c * 11 + ar * 7) % 31) / 31 * (tileSize - 8), 3, 3);
+        }
+      } else {
+        ctx.strokeStyle = 'rgba(255,255,255,0.055)';
+        ctx.lineWidth = 1;
+        for (let c = 0; c < COLS; c += 1) {
+          ctx.strokeRect(c * tileSize + 0.5, sy + 0.5, tileSize - 1, tileSize - 1);
+        }
       }
 
       const curbAccents = [
         'rgba(255,192,32,0.18)',
         'rgba(244,114,182,0.28)',
         'rgba(167,139,250,0.28)',
-        'rgba(56,189,248,0.34)'
+        'rgba(56,189,248,0.34)',
+        'rgba(255,255,255,0.75)',
+        'rgba(255,255,255,0.95)'
       ];
       ctx.fillStyle = lane.isSignalStrip ? 'rgba(56,189,248,0.38)' : (curbAccents[zone] || curbAccents[0]);
       ctx.fillRect(0, sy, viewW, 2);
-      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      ctx.fillStyle = zone >= 4 ? 'rgba(0,0,0,0.16)' : 'rgba(0,0,0,0.35)';
       ctx.fillRect(0, sy + tileSize - 2, viewW, 2);
 
       if (lane.row > 0) {
@@ -2876,6 +3040,16 @@
           const oy = sy + 4;
           const ow = tileSize - 8;
           const oh = tileSize - 8;
+          const odd = Math.abs(col + lane.row) % 2 === 1;
+          if (zone === 4) {
+            drawParasol(ox + ow / 2, oy + oh / 2, ow * 0.56, odd);
+            return;
+          }
+          if (zone === 5) {
+            if (odd) drawSnowman(ox + ow / 2, oy + oh / 2, ow);
+            else drawPine(ox + ow / 2, oy + oh / 2, ow);
+            return;
+          }
           ctx.fillStyle = 'rgba(0,0,0,0.45)';
           drawRoundedRect(ctx, ox + 2, oy + 4, ow, oh, 7);
           ctx.fill();
@@ -2895,14 +3069,14 @@
     }
 
     if (lane.type === 'rail') {
-      ctx.fillStyle = '#121524';
+      ctx.fillStyle = zone === 4 ? '#b79a6a' : zone === 5 ? '#8aa0c0' : '#121524';
       ctx.fillRect(0, sy, viewW, tileSize + 1);
 
-      ctx.fillStyle = '#272c44';
+      ctx.fillStyle = zone === 4 ? '#7c5a33' : zone === 5 ? '#55688a' : '#272c44';
       for (let x = 4; x < viewW; x += 14) {
         ctx.fillRect(x, sy + 5, 6, tileSize - 10);
       }
-      ctx.fillStyle = '#94a3b8';
+      ctx.fillStyle = zone >= 4 ? '#f1f5f9' : '#94a3b8';
       ctx.fillRect(0, sy + tileSize * 0.26, viewW, 3);
       ctx.fillRect(0, sy + tileSize * 0.74 - 3, viewW, 3);
 
@@ -2953,8 +3127,8 @@
     }
 
     // Road lane
-    const roadEven = ['#111629', '#1c142c', '#0e1f2d', '#1d112b'];
-    const roadOdd  = ['#141a30', '#211734', '#112536', '#251538'];
+    const roadEven = ['#111629', '#1c142c', '#0e1f2d', '#1d112b', '#6f7d90', '#3a4a6b'];
+    const roadOdd  = ['#141a30', '#211734', '#112536', '#251538', '#77869a', '#405174'];
     ctx.fillStyle = lane.row % 2 === 0 ? (roadEven[zone] || roadEven[0]) : (roadOdd[zone] || roadOdd[0]);
     ctx.fillRect(0, sy, viewW, tileSize + 1);
 
@@ -2962,7 +3136,9 @@
       'rgba(255, 255, 255, 0.11)',
       'rgba(244, 114, 182, 0.22)',
       'rgba(56, 189, 248, 0.22)',
-      'rgba(255, 192, 32, 0.26)'
+      'rgba(255, 192, 32, 0.26)',
+      'rgba(255, 255, 255, 0.75)',
+      'rgba(224, 242, 254, 0.5)'
     ];
     ctx.strokeStyle = stripeColors[zone] || stripeColors[0];
     ctx.setLineDash([12, 12]);
@@ -2981,10 +3157,18 @@
         const py = sy + tileSize * 0.5;
         const rip = (state.time * 1.4 + pc) % 1;
 
-        ctx.fillStyle = 'rgba(56, 189, 248, 0.34)';
+        ctx.fillStyle = zone === 5 ? 'rgba(186, 230, 253, 0.88)' : 'rgba(56, 189, 248, 0.34)';
         ctx.beginPath();
         ctx.ellipse(px, py, tileSize * 0.41, tileSize * 0.3, 0, 0, Math.PI * 2);
         ctx.fill();
+        if (zone === 5) {
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(px - tileSize * 0.3, py + tileSize * 0.06);
+          ctx.lineTo(px - tileSize * 0.14, py - tileSize * 0.14);
+          ctx.stroke();
+        }
 
         ctx.strokeStyle = `rgba(186, 230, 253, ${0.75 * (1 - rip)})`;
         ctx.lineWidth = 1.6;
@@ -2992,7 +3176,7 @@
         ctx.ellipse(px, py, tileSize * (0.16 + rip * 0.24), tileSize * (0.1 + rip * 0.17), 0, 0, Math.PI * 2);
         ctx.stroke();
 
-        ctx.fillStyle = '#e0f2fe';
+        ctx.fillStyle = zone === 5 ? '#0369a1' : '#e0f2fe';
         ctx.font = `900 ${Math.round(tileSize * 0.26)}px system-ui, sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -3001,6 +3185,8 @@
     }
 
     renderCoin(lane, sy);
+
+    const rush = lane.surge && lane.surgeFactor > 1.18;
 
     // Vehicles
     for (let i = 0; i < lane.vehicles.length; i += 1) {
@@ -3013,7 +3199,7 @@
       const frontX = lane.dir > 0 ? vx + vw : vx;
       const beamLen = tileSize * (v.kind === 'cart' ? 1.25 : 1.05);
       const grad = ctx.createLinearGradient(frontX, 0, frontX + lane.dir * beamLen, 0);
-      grad.addColorStop(0, 'rgba(255, 245, 190, 0.38)');
+      grad.addColorStop(0, zone === 4 ? 'rgba(255, 245, 190, 0.1)' : 'rgba(255, 245, 190, 0.38)');
       grad.addColorStop(1, 'rgba(255, 245, 190, 0)');
       ctx.fillStyle = grad;
       ctx.beginPath();
@@ -3072,10 +3258,85 @@
         ctx.fill();
       }
 
+      // Beach cars speed up and slow down: white wind lines show the fast part
+      if (rush) {
+        ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+        ctx.lineWidth = 2.5;
+        const back = lane.dir > 0 ? vx - 4 : vx + vw + 4;
+        for (let k = 0; k < 3; k += 1) {
+          const ly = vy + vh * (0.2 + k * 0.3);
+          const ll = tileSize * (k === 1 ? 0.5 : 0.32) * (lane.surgeFactor - 0.5);
+          ctx.beginPath();
+          ctx.moveTo(back, ly);
+          ctx.lineTo(back - lane.dir * ll, ly);
+          ctx.stroke();
+        }
+      }
+
       const tailX = lane.dir > 0 ? vx + 2 : vx + vw - 5;
       ctx.fillStyle = '#ff3b5c';
       ctx.fillRect(tailX, vy + 4, 3, vh - 8);
     }
+  }
+
+  function fillCircle(x, y, r, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawParasol(cx, cy, r, odd) {
+    fillCircle(cx + 3, cy + 4, r, 'rgba(0,0,0,0.22)');
+    for (let k = 0; k < 8; k += 1) {
+      ctx.fillStyle = k % 2 ? '#ffffff' : (odd ? '#0ea5e9' : '#ef4444');
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, r, k * Math.PI / 4, (k + 1) * Math.PI / 4);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.strokeStyle = 'rgba(15,23,42,0.55)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.stroke();
+    fillCircle(cx, cy, r * 0.14, '#fde047');
+  }
+
+  function drawPine(cx, cy, w) {
+    const tri = function (half, base, high, color) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(cx - w * half, cy + w * base);
+      ctx.lineTo(cx, cy + w * (base - high));
+      ctx.lineTo(cx + w * half, cy + w * base);
+      ctx.closePath();
+      ctx.fill();
+    };
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(cx - w * 0.07, cy + w * 0.3, w * 0.14, w * 0.2);
+    tri(0.5, 0.36, 0.42, '#14532d');
+    tri(0.42, 0.1, 0.42, '#166534');
+    tri(0.3, -0.16, 0.42, '#15803d');
+    tri(0.12, -0.4, 0.18, '#ffffff');
+    const light = Math.floor(state.time * 2) % 2 ? '#fde047' : '#f87171';
+    [[-0.2, 0.22], [0.16, 0.05], [-0.06, -0.12]].forEach(function (d) {
+      fillCircle(cx + w * d[0], cy + w * d[1], 2.4, light);
+    });
+  }
+
+  function drawSnowman(cx, cy, w) {
+    fillCircle(cx, cy + w * 0.2, w * 0.37, '#64748b');
+    fillCircle(cx, cy + w * 0.2, w * 0.34, '#ffffff');
+    fillCircle(cx, cy - w * 0.2, w * 0.27, '#64748b');
+    fillCircle(cx, cy - w * 0.2, w * 0.24, '#ffffff');
+    ctx.fillStyle = '#ef4444';
+    ctx.fillRect(cx - w * 0.24, cy - w * 0.04, w * 0.48, w * 0.1);
+    fillCircle(cx - w * 0.08, cy - w * 0.25, 1.8, '#0f172a');
+    fillCircle(cx + w * 0.08, cy - w * 0.25, 1.8, '#0f172a');
+    ctx.fillStyle = '#f97316';
+    ctx.fillRect(cx - 1, cy - w * 0.2, w * 0.16, 3);
   }
 
   // Spinning Gold Coin collectible
@@ -3128,6 +3389,12 @@
       ctx.fillText('▲', cx, targetY);
     }
 
+    if (persisted.trail) {
+      state.trail.forEach(function (d) {
+        X.drawTrailDot(ctx, persisted.trail, (d.x + 0.5) * tileSize, rowToScreenY(d.y) + tileSize * 0.66, tileSize * 0.2, d.life, state.time * 2);
+      });
+    }
+
     // Golden Dash afterimages
     for (let i = 0; i < p.afterimages.length; i += 1) {
       const a = p.afterimages[i];
@@ -3143,7 +3410,7 @@
     }
 
     if (p.dashShieldTimer > 0 && state.phase === 'playing') {
-      const sAlpha = Math.min(1, p.dashShieldTimer / 0.34);
+      const sAlpha = p.dashShieldTimer > 0.5 ? (Math.floor(state.time * 10) % 2 ? 0.5 : 1) : Math.min(1, p.dashShieldTimer / 0.34);
       ctx.fillStyle = `rgba(255, 192, 32, ${(0.24 * sAlpha).toFixed(2)})`;
       ctx.beginPath();
       ctx.arc(cx, groundY - jumpOffset, tileSize * 0.56, 0, Math.PI * 2);
@@ -3179,10 +3446,13 @@
     ctx.fill();
 
     let sprite = IMAGES[p.facing] || IMAGES.back;
+    let pose = IMAGES[p.facing] ? p.facing : 'back';
     if (state.phase === 'dying' || (state.phase === 'gameover' && lastRunResult && lastRunResult.outcome !== 'stage_clear')) {
       sprite = IMAGES.surprised;
+      pose = 'surprised';
     } else if (state.phase === 'clearing' || (p.moving && p.moveKind === 'dash')) {
       sprite = IMAGES.excited;
+      pose = 'excited';
     }
 
     const drawH = tileSize * 1.06;
@@ -3200,6 +3470,7 @@
       }
       ctx.scale(squashX, squashY);
       ctx.drawImage(sprite, -drawW / 2, -drawH * 0.62, drawW, drawH);
+      if (persisted.hat) X.drawHat(ctx, persisted.hat, pose, -drawW / 2, -drawH * 0.62, drawW, drawH);
       ctx.restore();
     } else {
       ctx.fillStyle = '#ffffff';
@@ -3231,6 +3502,14 @@
     }
 
     renderPlayer();
+
+    if (getTheme(Math.max(0, Math.floor(state.player.y))) === 5) {
+      for (let k = 0; k < 34; k += 1) {
+        const fx = (k * 73.7 + Math.sin(state.time * 0.8 + k) * 14 + 14 + state.time * 9) % viewW;
+        const fy = (k * 129.3 + state.time * (38 + (k % 5) * 13)) % viewH;
+        fillCircle(fx, fy, 1.2 + (k % 3) * 0.7, 'rgba(255,255,255,0.85)');
+      }
+    }
 
     for (let i = 0; i < state.particles.length; i += 1) {
       const pt = state.particles[i];
@@ -3290,7 +3569,7 @@
       ctx.strokeRect(3, 3, viewW - 6, viewH - 6);
     }
 
-    if (gameMode !== 'stage' && state.phase === 'playing' && state.maxRow >= 2) {
+    if ((gameMode !== 'stage' || state.stageConfig.scroll > 0) && state.phase === 'playing' && state.maxRow >= 2) {
       const margin = state.player.y - state.cameraRow;
       if (margin < 1.55) {
         const intensity = Math.max(0, Math.min(1, (1.55 - margin) / 1.55));
@@ -3642,6 +3921,10 @@
   function switchMode(newMode) {
     clearAutoAdvanceTimer();
     if (gameMode === newMode) return;
+    if (newMode === 'endless' && !persisted.endlessOpen) {
+      showGameToast(t('endlessLocked'));
+      return;
+    }
     gameMode = newMode;
     persisted.preferredMode = newMode;
     savePersisted(persisted);
@@ -3788,6 +4071,10 @@
         ? e.target.closest('button, a, summary, select, input, textarea')
         : null;
       const k = e.key;
+      if (openSheetId) {
+        if (k === 'Escape' && (openSheetId !== 'sheet-nick' || persisted.nick)) closeSheet();
+        return;
+      }
       if (state.phase === 'gameover') {
         if (interactive) {
           if (k === 'r' || k === 'R') {
@@ -3913,6 +4200,7 @@
       if (e && e.detail > 0) e.currentTarget.blur();
       const next = !SFX.isEnabled();
       SFX.setEnabled(next);
+      BGM.setSound(next);
       persisted.soundEnabled = next;
       savePersisted(persisted);
       updateSoundButton();
@@ -3987,8 +4275,13 @@
       persisted = createDefaultPersisted({
         soundEnabled: SFX.isEnabled(),
         leftHanded: persisted.leftHanded,
-        preferredMode: gameMode
+        preferredMode: 'stage',
+        musicEnabled: persisted.musicEnabled,
+        nick: persisted.nick,
+        deviceKey: persisted.deviceKey,
+        nickSynced: persisted.nickSynced
       });
+      gameMode = 'stage';
       savePersisted(persisted);
       try {
         if (global.localStorage) global.localStorage.removeItem(STORAGE_KEY_V1);
@@ -4009,7 +4302,374 @@
       }
     });
 
+    bindExtras();
     global.addEventListener('resize', resizeCanvas);
+  }
+
+  // ===== v3: sheets (nickname, wardrobe, ranking), music controls, continue =====
+  let openSheetId = '';
+  let toastTimer = null;
+  let rankTab = 'week';
+  let rankData = null;
+  let nickAfter = null;
+
+  function showGameToast(msg) {
+    dom['game-toast'].textContent = msg;
+    dom['game-toast'].hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { dom['game-toast'].hidden = true; }, 2600);
+  }
+
+  function openSheet(id) {
+    if (state.phase === 'playing' || state.phase === 'dying' || state.phase === 'clearing') return false;
+    clearAutoAdvanceTimer();
+    if (openSheetId) dom[openSheetId].hidden = true;
+    openSheetId = id;
+    dom[id].hidden = false;
+    if (id === 'sheet-nick') {
+      dom['nick-input'].value = persisted.nick || X.Board.suggest();
+      dom['nick-error'].textContent = '';
+    } else if (id === 'sheet-shop') {
+      dom['ui-shop-note'].textContent = t('shopNote');
+      renderShop();
+      track('shop_open', { mode: gameMode });
+    } else {
+      loadRank();
+      track('rank_open', { mode: gameMode });
+    }
+    return true;
+  }
+
+  function closeSheet() {
+    if (!openSheetId) return;
+    dom[openSheetId].hidden = true;
+    openSheetId = '';
+  }
+
+  // ----- nickname (English letters, numbers and _ only) -----
+  async function confirmNick() {
+    const name = dom['nick-input'].value.trim();
+    const err = dom['nick-error'];
+    const btn = dom['btn-nick-ok'];
+    if (btn.disabled) return;
+    if (!X.Board.validName(name)) {
+      err.textContent = t('nickBad');
+      return;
+    }
+    if (name === persisted.nick && persisted.nickSynced) {
+      finishNick();
+      return;
+    }
+    if (!persisted.endlessOpen) {
+      // Nothing is sent before Endless opens: the server reserves the name with the first Endless record
+      persisted.nick = name;
+      persisted.nickSynced = false;
+      savePersisted(persisted);
+      track('nick_set', { type: 'local' });
+      finishNick();
+      return;
+    }
+    btn.disabled = true;
+    err.textContent = t('nickChecking');
+    const r = await X.Board.claim(persisted.deviceKey, name);
+    btn.disabled = false;
+    if (r.error === 'taken' || r.error === 'name') {
+      err.textContent = t(r.error === 'taken' ? 'nickTaken' : 'nickBad');
+      return;
+    }
+    persisted.nick = name;
+    persisted.nickSynced = !!r.ok; // offline: the name is checked again before the first record is sent
+    savePersisted(persisted);
+    track('nick_set', { type: r.ok ? 'online' : 'offline' });
+    finishNick();
+  }
+
+  function finishNick() {
+    closeSheet();
+    const next = nickAfter;
+    nickAfter = null;
+    if (next) next();
+  }
+
+  // ----- world ranking (Endless only) -----
+  async function sendRecord(res, seconds) {
+    if (!persisted.nick || res.rows < 3) return;
+    const week = X.Board.week();
+    if (persisted.rankWeekId !== week) {
+      persisted.rankWeekId = week;
+      persisted.rankWeekBest = 0;
+    }
+    if (res.rows <= persisted.rankWeekBest) return;
+    const show = function (text) {
+      res.rankText = text;
+      if (lastRunResult === res && state.phase === 'gameover') dom['btn-result-rank'].textContent = `🏆 ${text}`;
+    };
+    show(t('rankSending'));
+    if (!persisted.nickSynced) {
+      const c = await X.Board.claim(persisted.deviceKey, persisted.nick);
+      if (c.error === 'taken' || c.error === 'name') {
+        show(t('nickTaken'));
+        if (lastRunResult === res && openSheet('sheet-nick')) {
+          nickAfter = function () { sendRecord(res, seconds); };
+          dom['nick-error'].textContent = t('nickTaken');
+        }
+        return;
+      }
+      persisted.nickSynced = !!c.ok;
+    }
+    const rec = { rows: res.rows, score: res.score, time: Math.max(1, Math.round(seconds * 10) / 10), outfit: persisted.hat };
+    let r = await X.Board.submit(persisted.deviceKey, rec);
+    if (r.error === 'noname') {
+      // The server no longer knows this device: reserve the name again and retry once
+      const again = await X.Board.claim(persisted.deviceKey, persisted.nick);
+      persisted.nickSynced = !!again.ok;
+      savePersisted(persisted);
+      if (again.ok) {
+        await new Promise(function (done) { setTimeout(done, 4500); }); // the server accepts one record per 4 seconds
+        r = await X.Board.submit(persisted.deviceKey, rec);
+      }
+    }
+    if (r.ok) {
+      persisted.rankWeekBest = Math.max(persisted.rankWeekBest, res.rows);
+      savePersisted(persisted);
+      rankData = r;
+      show(t('rankLine', { week: r.rankWeek || '-', all: r.rankAll || '-' }));
+    } else {
+      show(t('rankOffline'));
+    }
+  }
+
+  async function loadRank() {
+    dom['rank-status'].textContent = 'Loading...';
+    renderRank();
+    const r = await X.Board.top(persisted.deviceKey);
+    dom['rank-status'].textContent = r.ok ? '' : t('rankOffline');
+    if (r.ok) rankData = r;
+    renderRank();
+  }
+
+  function drawFace(canvasEl, hat) {
+    const img = IMAGES.front;
+    if (!img) return;
+    if (!img.naturalWidth) {
+      img.addEventListener('load', function () { drawFace(canvasEl, hat); }, { once: true });
+      return;
+    }
+    const c = canvasEl.getContext('2d');
+    const w = canvasEl.width;
+    const h = canvasEl.height;
+    const dh = h * 1.3;
+    const dw = dh * img.naturalWidth / img.naturalHeight;
+    const x = (w - dw) / 2 + dw * 0.05;
+    const y = h * 0.16;
+    c.clearRect(0, 0, w, h);
+    c.drawImage(img, x, y, dw, dh);
+    if (hat) X.drawHat(c, hat, 'front', x, y, dw, dh);
+  }
+
+  function renderRank() {
+    dom['btn-rank-week'].classList.toggle('is-active', rankTab === 'week');
+    dom['btn-rank-all'].classList.toggle('is-active', rankTab === 'all');
+    const list = dom['rank-list'];
+    list.innerHTML = '';
+    dom['btn-rank-name'].textContent = `✏️ ${persisted.nick || 'Player'}`;
+    dom['btn-rank-play'].textContent = persisted.endlessOpen ? 'Play Endless' : '🔒 Clear Stage 10';
+    dom['btn-rank-play'].disabled = !persisted.endlessOpen;
+    if (!rankData) return;
+    const rows = rankData[rankTab] || [];
+    if (!rows.length) {
+      dom['rank-status'].textContent = 'No records yet. Be the first!';
+      return;
+    }
+    rows.forEach(function (r, i) {
+      const li = document.createElement('li');
+      li.className = 'rank-row' + (r.me ? ' is-me' : '');
+      const pos = document.createElement('span');
+      pos.className = 'rank-pos';
+      pos.textContent = ['🥇', '🥈', '🥉'][i] || String(i + 1);
+      const face = document.createElement('canvas');
+      face.width = 56;
+      face.height = 56;
+      face.className = 'rank-face';
+      drawFace(face, X.ITEMS.some(function (it) { return it.id === r.o && it.kind === 'hat'; }) ? r.o : '');
+      const name = document.createElement('span');
+      name.className = 'rank-name';
+      name.textContent = r.n;
+      const val = document.createElement('span');
+      val.className = 'rank-val';
+      val.textContent = `${r.r} rows`;
+      li.append(pos, face, name, val);
+      list.appendChild(li);
+    });
+  }
+
+  // ----- wardrobe: coins earned in play buy hats and step trails -----
+  function renderShop() {
+    dom['shop-coins'].textContent = `● ${persisted.coins}`;
+    const grid = dom['shop-grid'];
+    grid.innerHTML = '';
+    X.ITEMS.forEach(function (it) {
+      const owned = persisted.ownedItems.indexOf(it.id) >= 0;
+      const worn = persisted[it.kind] === it.id;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'shop-item' + (worn ? ' is-worn' : owned ? ' is-owned' : persisted.coins < it.price ? ' is-poor' : '');
+      b.dataset.item = it.id;
+      const cv = document.createElement('canvas');
+      cv.width = 120;
+      cv.height = 120;
+      if (it.kind === 'hat') {
+        drawFace(cv, it.id);
+      } else {
+        const c = cv.getContext('2d');
+        [[24, 92, 13, 0.45], [52, 68, 16, 0.7], [86, 38, 20, 1]].forEach(function (d) {
+          X.drawTrailDot(c, it.id, d[0], d[1], d[2], d[3], 0.3);
+        });
+      }
+      const nm = document.createElement('span');
+      nm.className = 'shop-name';
+      nm.textContent = it.name;
+      const tag = document.createElement('span');
+      tag.className = 'shop-tag';
+      tag.textContent = worn ? t('shopWorn') : owned ? t('shopWear') : `● ${it.price}`;
+      b.append(cv, nm, tag);
+      b.addEventListener('click', function () { tapItem(it); });
+      grid.appendChild(b);
+    });
+  }
+
+  function tapItem(it) {
+    const owned = persisted.ownedItems.indexOf(it.id) >= 0;
+    if (!owned) {
+      if (persisted.coins < it.price) {
+        dom['ui-shop-note'].textContent = t('shopNeed', { n: it.price - persisted.coins });
+        return;
+      }
+      persisted.coins -= it.price;
+      persisted.ownedItems.push(it.id);
+      persisted[it.kind] = it.id;
+      SFX.coin();
+      track('shop_buy', { type: it.id });
+    } else {
+      persisted[it.kind] = persisted[it.kind] === it.id ? '' : it.id;
+    }
+    dom['ui-shop-note'].textContent = t('shopNote');
+    savePersisted(persisted);
+    renderShop();
+    syncRevive();
+    updateHud();
+    renderStageMap();
+    updateLifetimeSummary();
+  }
+
+  // ----- continue once per stage try -----
+  function syncRevive() {
+    dom['btn-revive'].hidden = !(state.phase === 'gameover' && lastRunResult && lastRunResult.outcome === 'stage_fail' && canRevive());
+  }
+
+  function canRevive() {
+    return gameMode === 'stage' && !state.usedRevive && state.maxRow >= 5 && persisted.coins >= REVIVE_COST;
+  }
+
+  function reviveRun() {
+    if (state.phase !== 'gameover' || !lastRunResult || lastRunResult.outcome !== 'stage_fail' || !canRevive()) return;
+    persisted.coins -= REVIVE_COST;
+    persisted.totalRuns = Math.max(0, persisted.totalRuns - 1);
+    savePersisted(persisted);
+    state.usedRevive = true;
+    const p = state.player;
+    let row = Math.max(0, Math.round(p.y));
+    while (row > 0 && state.lanes.get(row).type !== 'sidewalk') row -= 1;
+    const lane = state.lanes.get(row);
+    let col = Math.max(0, Math.min(COLS - 1, Math.round(p.x)));
+    for (let d = 0; d < COLS; d += 1) {
+      const pick = [col - d, col + d].find(function (c) { return c >= 0 && c < COLS && !lane.obstacles.has(c); });
+      if (pick !== undefined) { col = pick; break; }
+    }
+    p.col = p.fromCol = p.toCol = p.x = col;
+    p.row = p.fromRow = p.toRow = p.y = row;
+    p.z = 0;
+    p.moving = false;
+    p.invulnMidAir = false;
+    p.dashUpgradePending = false;
+    p.facing = 'back';
+    p.afterimages = [];
+    p.dashShieldTimer = REVIVE_SHIELD;
+    state.inputQueue = [];
+    state.cameraRow = Math.max(-2.0, row - 3.2);
+    state.phase = 'playing';
+    lastRunResult = null;
+    dom['result-overlay'].hidden = true;
+    SFX.startBeat(getActiveBpm());
+    SFX.zoneUp();
+    updateHud();
+    track('revive', { stage: state.stageId });
+  }
+
+  // ----- music -----
+  function updateMusicUI() {
+    if (!dom['btn-music']) return;
+    const on = persisted.musicEnabled;
+    dom['btn-music'].setAttribute('aria-checked', on ? 'true' : 'false');
+    dom['btn-music'].textContent = on ? t('toggleOn') : t('toggleOff');
+    dom['ui-music-title'].textContent = on && BGM.title() ? `♪ ${BGM.title()}` : '';
+    dom['btn-music-next'].hidden = !on;
+  }
+
+  function bindExtras() {
+    const on = function (id, fn) {
+      dom[id].addEventListener('click', function (e) {
+        if (e && e.detail > 0) e.currentTarget.blur();
+        SFX.unlock();
+        fn();
+      });
+    };
+    ['hud-coin-bank', 'btn-panel-shop', 'btn-hint-shop'].forEach(function (id) {
+      on(id, function () { openSheet('sheet-shop'); });
+    });
+    ['btn-panel-rank', 'btn-hint-rank', 'btn-open-rank', 'btn-result-rank'].forEach(function (id) {
+      on(id, function () { openSheet('sheet-rank'); });
+    });
+    on('btn-shop-close', closeSheet);
+    on('btn-rank-close', closeSheet);
+    on('btn-rank-week', function () { rankTab = 'week'; dom['rank-status'].textContent = ''; renderRank(); });
+    on('btn-rank-all', function () { rankTab = 'all'; dom['rank-status'].textContent = ''; renderRank(); });
+    on('btn-rank-name', function () {
+      openSheet('sheet-nick');
+      nickAfter = function () { openSheet('sheet-rank'); };
+    });
+    on('btn-rank-play', function () {
+      closeSheet();
+      if (gameMode === 'endless') resetRun();
+      else switchMode('endless');
+    });
+    on('btn-nick-dice', function () {
+      dom['nick-input'].value = X.Board.suggest();
+      dom['nick-error'].textContent = '';
+    });
+    on('btn-nick-ok', confirmNick);
+    dom['nick-input'].addEventListener('input', function () {
+      const v = dom['nick-input'].value.replace(/[^A-Za-z0-9_]/g, '').slice(0, 12);
+      dom['nick-error'].textContent = v !== dom['nick-input'].value ? t('nickBad') : '';
+      if (v !== dom['nick-input'].value) dom['nick-input'].value = v;
+    });
+    dom['nick-input'].addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        confirmNick();
+      }
+    });
+    on('btn-revive', reviveRun);
+    on('btn-music', function () {
+      persisted.musicEnabled = !persisted.musicEnabled;
+      savePersisted(persisted);
+      BGM.setOn(persisted.musicEnabled);
+      if (persisted.musicEnabled) BGM.unlock();
+      updateMusicUI();
+    });
+    on('btn-music-next', function () { BGM.next(); });
+    document.addEventListener('pointerup', function () { BGM.unlock(); }, { passive: true });
+    document.addEventListener('keydown', function () { BGM.unlock(); });
   }
 
   // Main Animation Loop
@@ -4027,11 +4687,15 @@
     cacheDom();
     preloadImages();
     SFX.setEnabled(persisted.soundEnabled);
+    BGM.setSound(persisted.soundEnabled);
+    BGM.setOn(persisted.musicEnabled);
+    BGM.onChange(updateMusicUI);
     applyLanguage();
     resizeCanvas();
     bindInputs();
     resetRun();
     if (activeChallenge) track('challenge_open', { mode: gameMode });
+    if (!persisted.nick) openSheet('sheet-nick');
     global.requestAnimationFrame(loop);
   }
 
@@ -4080,9 +4744,15 @@
       currentStageId = Math.max(1, Math.min(STAGES.length, Number(id) || 1));
       resetRun({ autoStart: !!autoStart });
     },
+    startEndlessForTest: function () {
+      gameMode = 'endless';
+      resetRun({ autoStart: true });
+    },
     stepForTest: function (dt) {
       update(dt);
     },
+    reviveForTest: reviveRun,
+    music: BGM,
     actionForTest: function (act) {
       queueOrDoAction(act);
     },

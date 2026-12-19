@@ -1,7 +1,7 @@
 {
   "name": "Nango Night Crossing",
   "short_name": "Nango Cross",
-  "description": "Two-thumb 2D neon night market arcade crossing game featuring Nango. Clear 10 stages, trigger signal slow-mo, chain 3 hops for Golden Dash, and share your run.",
+  "description": "Two-thumb 2D arcade crossing game featuring Nango. 20 stages in 4 worlds, hats to collect, and a world ranking in Endless mode.",
   "start_url": "./",
   "display": "standalone",
   "orientation": "portrait",

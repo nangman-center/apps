@@ -20,7 +20,7 @@
     "art": "kit/art/nango-crossing.svg",
     "theme": "gold",
     "icon": "spark",
-    "en": {"title": "Nango Night Crossing", "tag": "2D Neon Arcade", "description": "Two-thumb neon night market arcade! Clear 10 stages (3-star goals & rising synth beats), collect coins, trigger Golden Dash, or compete in Daily & Endless."},
-    "ko": {"title": "낭고 야시장 길 건너기", "tag": "2D 네온 아케이드", "description": "두 손 엄지 조작으로 즐기는 네온 야시장 아케이드! 별 3개·동전 수집 스테이지 1~10, 황금 2칸 대쉬, 오늘의 야시장·무한 모드까지 무료 플레이."}
+    "en": {"title": "Nango Night Crossing", "tag": "2D Neon Arcade", "description": "Two-thumb arcade crossing! 20 stages from the night market to the beach and snow village, a coin wardrobe, 6 random songs, and an Endless World Ranking after Stage 10."},
+    "ko": {"title": "낭고 야시장 길 건너기", "tag": "2D 네온 아케이드", "description": "두 손 엄지로 건너는 네온 아케이드! 야시장에서 해변·눈 마을까지 20스테이지, 동전으로 사는 옷장, 무작위 배경음악 6곡, 스테이지 10 뒤 열리는 무한 모드 세계 순위 경쟁."}
   }
 ]
