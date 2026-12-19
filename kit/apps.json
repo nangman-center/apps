@@ -22,13 +22,5 @@
     "icon": "spark",
     "en": {"title": "Nango Night Crossing", "tag": "2D Neon Arcade", "description": "Two-thumb neon night market arcade! Clear 10 stages (3-star goals & rising synth beats), collect coins, trigger Golden Dash, or compete in Daily & Endless."},
     "ko": {"title": "낭고 야시장 길 건너기", "tag": "2D 네온 아케이드", "description": "두 손 엄지 조작으로 즐기는 네온 야시장 아케이드! 별 3개·동전 수집 스테이지 1~10, 황금 2칸 대쉬, 오늘의 야시장·무한 모드까지 무료 플레이."}
-  },
-  {
-    "path": "05-ricochet-vault/",
-    "art": "kit/art/ricochet-vault.svg",
-    "theme": "mint",
-    "icon": "spark",
-    "en": {"title": "Ricochet Neon Vault", "tag": "Synthwave Brick Breaker", "description": "Drag once to fire Pulse Orbs into an 80s neon vault. Hit Split Prisms, overcharge Piercing Laser Orbs, and clear the 15-Turn Daily Vault Raid."},
-    "ko": {"title": "리코셰 네온 볼트", "tag": "신스웨이브 벽돌 깨기", "description": "한 손 드래그로 네온 금고를 돌파하세요. 분열 프리즘 2배 연쇄, 과충전 관통 레이저 볼, 15턴 데일리 금고 기록 대결!"}
   }
 ]
