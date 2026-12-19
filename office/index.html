@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0b1428">
+<title>낭만 오피스</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:#0b1428;color:#fff;font:17px/1.6 system-ui,"Malgun Gothic",sans-serif;word-break:keep-all}
+main{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;max-width:460px;margin:auto}
+img{width:132px;height:132px;border-radius:30px}h1{font-size:27px;margin:0}p{margin:0;color:#c3cfea}
+a,button{display:flex;align-items:center;justify-content:center;width:100%;min-height:60px;border:0;border-radius:16px;font:inherit;font-size:20px;font-weight:700;text-decoration:none;cursor:pointer}
+a{background:#ffb066;color:#23140a}button{background:#243a69;color:#fff}a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px}[hidden]{display:none!important}ol{margin:0;padding-left:24px;text-align:left;color:#e6ecfa}
+</style></head><body><main>
+<img src="icon-192.png" alt=""><h1>낭만 오피스</h1>
+<a id="open" hidden>사무실 열기</a>
+<button id="add" hidden>바탕화면에 추가</button>
+<ol id="how" hidden><li>오른쪽 위 점 세 개(⋮)를 누릅니다.</li><li>"홈 화면에 추가"를 누릅니다.</li><li>"설치" 또는 "추가"를 누릅니다.</li></ol>
+<p id="msg" role="status"></p>
+</main><script>
+(()=>{const $=i=>document.getElementById(i),ok=s=>/^[A-Za-z0-9]{16,40}$/.test(s||'');let id='';
+/* which office to open is remembered on this phone only; it is never part of this public page */
+const h=location.hash.slice(1);try{if(ok(h)){localStorage.setItem('office',h);history.replaceState(null,'',location.pathname)}id=localStorage.getItem('office')||''}catch(e){if(ok(h))id=h}
+if(!ok(id)){$('msg').textContent='등록된 휴대폰에서만 열립니다. 처음 받은 링크를 다시 눌러 주세요.';return}
+$('open').href='https://claude.ai/artifact/'+id;$('open').hidden=false;
+const app=matchMedia('(display-mode: standalone)').matches;if(app)return;
+$('how').hidden=false;let ask=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('add').hidden=false;$('how').hidden=true});
+$('add').onclick=async()=>{if(!ask)return;ask.prompt();const r=await ask.userChoice;ask=null;$('add').hidden=true;if(r.outcome!=='accepted')$('how').hidden=false};
+addEventListener('appinstalled',()=>{$('add').hidden=true;$('how').hidden=true;$('msg').textContent='바탕화면에 추가했습니다. 이제 아이콘을 눌러 여세요.'});
+})();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>

@@ -1,0 +1,37 @@
+{
+ "id": "/apps/office/",
+ "name": "낭만 오피스",
+ "short_name": "낭만 오피스",
+ "lang": "ko",
+ "start_url": "/apps/office/",
+ "scope": "/apps/office/",
+ "display": "standalone",
+ "background_color": "#0b1428",
+ "theme_color": "#0b1428",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
