@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>PayLog KR — Korea Minimum Wage (2026/2027), Overtime &amp; Severance Calculator</title>
+  <meta name="description" content="Free 8-language Korea pay, weekly holiday allowance (Juhyu), 5+ vs under-5 overtime/night shift calendar, CSV backup, and severance calculator for foreign workers and students. No sign-up.">
+  <meta name="theme-color" content="#0d7a5f">
+  <link rel="canonical" href="https://nangman-center.github.io/apps/09-korea-pay-log/">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon-512.png">
+  <link rel="manifest" href="./manifest.json">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mini Apps by NANGMAN">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ko_KR">
+  <meta property="og:locale:alternate" content="vi_VN">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:locale:alternate" content="th_TH">
+  <meta property="og:locale:alternate" content="uz_UZ">
+  <meta property="og:locale:alternate" content="id_ID">
+  <meta property="og:locale:alternate" content="ne_NP">
+  <meta property="og:title" content="PayLog KR — Korea Pay, Overtime &amp; Severance Log (8 Languages)">
+  <meta property="og:description" content="Check 2026/2027 Korea minimum wage, weekly holiday pay, 5+ vs under-5 overtime &amp; night shift hours, free CSV export, and statutory severance pay in 8 languages.">
+  <meta property="og:url" content="https://nangman-center.github.io/apps/09-korea-pay-log/">
+  <meta property="og:image" content="https://nangman-center.github.io/apps/09-korea-pay-log/og-en.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="PayLog KR — 8-Language Korea Pay, Overtime Calendar &amp; Severance Calculator">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="PayLog KR — Korea Pay, Overtime &amp; Severance Log">
+  <meta name="twitter:description" content="Free 8-language Korea minimum wage (2026/2027), weekly holiday pay, shift calendar with night-hour auto-calc, CSV export, and severance calculator.">
+  <meta name="twitter:image" content="https://nangman-center.github.io/apps/09-korea-pay-log/og-en.png">
+  <meta name="twitter:image:alt" content="PayLog KR — Mini Apps by NANGMAN">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "PayLog KR: Korea Pay, Overtime & Severance Log",
+    "alternateName": ["PayLog KR", "Korea Pay & Overtime Log", "한국 근무시간 월급 퇴직금 계산기"],
+    "url": "https://nangman-center.github.io/apps/09-korea-pay-log/",
+    "image": "https://nangman-center.github.io/apps/09-korea-pay-log/og-en.png",
+    "description": "Free 8-language static browser calculator and shift calendar for workers in South Korea: 2026 and 2027 statutory minimum wage, 5+ vs under-5 employee overtime and night pay, weekly holiday allowance, free CSV/JSON backup, and severance pay estimation.",
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "Any",
+    "browserRequirements": "Requires JavaScript",
+    "inLanguage": ["en", "ko", "vi", "zh", "th", "uz", "id", "ne"],
+    "isAccessibleForFree": true,
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "NANGMAN",
+      "url": "https://nangman-center.github.io/apps/"
+    }
+  }
+  </script>
+  <script async src="https://cloud.umami.is/script.js" data-website-id="999217b4-0245-44da-be90-8ab205a20f4a" data-domains="nangman-center.github.io" data-exclude-search="true" data-exclude-hash="true"></script>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <img src="./icon.svg" alt="" class="brand-icon" width="40" height="40">
+        <div class="brand-text">
+          <h1 id="ui-brand-title" class="brand-title">PayLog KR</h1>
+          <p id="ui-brand-sub" class="brand-sub">Korea Pay · Overtime · Severance</p>
+        </div>
+      </div>
+      <div class="lang-box">
+        <label for="lang-select" class="sr-only" id="lbl-lang">Language</label>
+        <select id="lang-select" class="lang-select" aria-label="Language">
+          <option value="en">EN · English</option>
+          <option value="ko">KO · 한국어</option>
+          <option value="vi">VI · Tiếng Việt</option>
+          <option value="zh">ZH · 中文</option>
+          <option value="th">TH · ไทย</option>
+          <option value="uz">UZ · Oʻzbekcha</option>
+          <option value="id">ID · Indonesia</option>
+          <option value="ne">NE · नेपाली</option>
+        </select>
+      </div>
+    </header>
+
+    <!-- Statutory Reference Strip -->
+    <div class="notice-strip" role="note">
+      <span class="notice-badge" id="ui-notice-badge">REFERENCE</span>
+      <p id="ui-notice-text" class="notice-text">Estimate based on Korea Labor Standards Act (2026 ₩10,320 · 2027 ₩10,700). Not legal advice — official help: MOEL 1350.</p>
+    </div>
+
+    <!-- Primary Mode Tabs -->
+    <nav class="tab-bar" role="tablist" aria-label="Calculator sections">
+      <button type="button" class="tab-btn is-active" id="tab-btn-pay" role="tab" aria-selected="true" aria-controls="panel-pay" data-tab="pay">
+        <span class="tab-ico" aria-hidden="true">₩</span>
+        <span id="ui-tab-pay">Monthly Pay</span>
+      </button>
+      <button type="button" class="tab-btn" id="tab-btn-log" role="tab" aria-selected="false" aria-controls="panel-log" data-tab="log">
+        <span class="tab-ico" aria-hidden="true">◫</span>
+        <span id="ui-tab-log">Shift Log</span>
+      </button>
+      <button type="button" class="tab-btn" id="tab-btn-sev" role="tab" aria-selected="false" aria-controls="panel-sev" data-tab="sev">
+        <span class="tab-ico" aria-hidden="true">★</span>
+        <span id="ui-tab-sev">Severance</span>
+      </button>
+    </nav>
+
+    <!-- Shared Settings Bar (Wage Year + Workplace Size) -->
+    <section class="card settings-card" aria-label="Wage and workplace settings">
+      <div class="settings-row">
+        <div class="setting-block">
+          <span class="field-label" id="lbl-year-preset">Minimum Wage Preset</span>
+          <div class="seg-group" role="group" aria-label="Minimum wage year">
+            <button type="button" class="seg-btn is-active" id="btn-year-2026" data-year="2026">2026 · ₩10,320</button>
+            <button type="button" class="seg-btn" id="btn-year-2027" data-year="2027">2027 · ₩10,700</button>
+          </div>
+        </div>
+        <div class="setting-block">
+          <span class="field-label" id="lbl-workplace-size">Workplace Size (Art. 56)</span>
+          <div class="seg-group" role="group" aria-label="Workplace size">
+            <button type="button" class="seg-btn is-active" id="btn-size-5plus" data-size="5plus">5+ Staff (×1.5)</button>
+            <button type="button" class="seg-btn" id="btn-size-under5" data-size="under5">&lt;5 Staff (×1.0)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="wage-input-row">
+        <div class="input-wrap">
+          <label for="input-hourly" class="field-label" id="lbl-hourly-wage">Hourly Wage (KRW)</label>
+          <div class="num-unit">
+            <span class="unit-prefix" aria-hidden="true">₩</span>
+            <input type="number" id="input-hourly" inputmode="numeric" min="0" max="1000000" step="10" value="10320">
+          </div>
+        </div>
+        <div class="size-hint-box" id="size-hint-box">
+          <span class="hint-pill is-ok" id="ui-size-pill">Art. 56 Active</span>
+          <p class="hint-copy" id="ui-size-desc">Overtime ×1.5 · Night (22–06) +×0.5 · Holiday ×1.5 / ×2.0</p>
+        </div>
+      </div>
+
+      <div class="alert-banner is-warn" id="min-wage-alert" hidden role="alert">
+        <strong id="ui-min-alert-title">Below statutory minimum wage</strong>
+        <span id="ui-min-alert-body"></span>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PANEL 1: QUICK MONTHLY PAY CALCULATOR                     -->
+    <!-- ========================================================= -->
+    <main id="panel-pay" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-pay">
+      <section class="card form-card">
+        <h2 class="section-title" id="ui-pay-heading">Monthly Hours &amp; Allowances</h2>
+
+        <div class="grid-2">
+          <div class="input-wrap">
+            <label for="input-weekly-hours" class="field-label" id="lbl-weekly-hours">Contracted Weekly Hours</label>
+            <div class="num-unit">
+              <input type="number" id="input-weekly-hours" inputmode="decimal" min="0" max="68" step="0.5" value="40">
+              <span class="unit-suffix" id="unit-hr-1">h/wk</span>
+            </div>
+          </div>
+          <div class="check-wrap">
+            <span class="field-label" id="lbl-juhyu-title">Weekly Holiday Pay (Art. 55)</span>
+            <label class="toggle-line" for="check-full-attend">
+              <input type="checkbox" id="check-full-attend" checked>
+              <span id="lbl-full-attend">Full attendance (15h+ eligible)</span>
+            </label>
+            <span class="sub-badge" id="ui-juhyu-status">Eligible · 8.0h/wk paid holiday</span>
+          </div>
+        </div>
+
+        <div class="grid-2 extra-grid">
+          <div class="input-wrap">
+            <label for="input-ot-hours" class="field-label" id="lbl-ot-hours">Monthly Overtime Hours</label>
+            <div class="num-unit">
+              <input type="number" id="input-ot-hours" inputmode="decimal" min="0" max="200" step="0.5" value="12">
+              <span class="unit-suffix" id="unit-hr-2">h/mo</span>
+            </div>
+          </div>
+          <div class="input-wrap">
+            <label for="input-night-hours" class="field-label" id="lbl-night-hours">Monthly Night Hours (22:00–06:00)</label>
+            <div class="num-unit">
+              <input type="number" id="input-night-hours" inputmode="decimal" min="0" max="250" step="0.5" value="8">
+              <span class="unit-suffix" id="unit-hr-3">h/mo</span>
+            </div>
+          </div>
+          <div class="input-wrap">
+            <label for="input-hol8-hours" class="field-label" id="lbl-hol8-hours">Holiday Work (≤8h/day)</label>
+            <div class="num-unit">
+              <input type="number" id="input-hol8-hours" inputmode="decimal" min="0" max="120" step="0.5" value="0">
+              <span class="unit-suffix" id="unit-hr-4">h/mo</span>
+            </div>
+          </div>
+          <div class="input-wrap">
+            <label for="input-holover-hours" class="field-label" id="lbl-holover-hours">Holiday Work (&gt;8h/day)</label>
+            <div class="num-unit">
+              <input type="number" id="input-holover-hours" inputmode="decimal" min="0" max="120" step="0.5" value="0">
+              <span class="unit-suffix" id="unit-hr-5">h/mo</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="deduct-box">
+          <div class="deduct-head">
+            <label for="input-deduct-pct" class="field-label" id="lbl-deduct">Optional Custom Deduction Estimate (%)</label>
+            <div class="preset-pills" role="group" aria-label="Deduction presets">
+              <button type="button" class="pill-btn is-active" data-deduct="0" id="btn-ded-0">0% Gross</button>
+              <button type="button" class="pill-btn" data-deduct="3.3" id="btn-ded-33">3.3%</button>
+              <button type="button" class="pill-btn" data-deduct="9.7" id="btn-ded-97">~9.7% (2026)</button>
+            </div>
+          </div>
+          <div class="deduct-row">
+            <div class="num-unit compact">
+              <input type="number" id="input-deduct-pct" inputmode="decimal" min="0" max="50" step="0.1" value="0">
+              <span class="unit-suffix">%</span>
+            </div>
+            <p class="deduct-note" id="ui-deduct-note">~9.7% reflects 2026 employee 4-insurance total (~9.72%). Adjust for 2027 or visa rules, or keep 0% for statutory gross.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Pay Result Breakdown -->
+      <section class="card result-card" aria-live="polite">
+        <div class="result-top">
+          <div>
+            <span class="result-kicker" id="ui-res-kicker">ESTIMATED GROSS MONTHLY PAY</span>
+            <div class="result-amount" id="out-pay-gross">₩2,383,920</div>
+            <div class="result-net-line" id="out-pay-net-line" hidden></div>
+          </div>
+          <div class="result-chips">
+            <span class="chip" id="out-pay-hours-chip">221.0h</span>
+            <span class="chip is-accent" id="out-pay-year-chip">2026</span>
+          </div>
+        </div>
+
+        <dl class="breakdown-list" id="out-pay-breakdown">
+          <div class="bd-row">
+            <dt id="bd-lbl-base">Base Monthly Pay (174h)</dt>
+            <dd id="bd-val-base">₩1,795,680</dd>
+          </div>
+          <div class="bd-row">
+            <dt id="bd-lbl-juhyu">Weekly Holiday Allowance (35h)</dt>
+            <dd id="bd-val-juhyu">₩361,200</dd>
+          </div>
+          <div class="bd-row">
+            <dt id="bd-lbl-ot">Overtime Pay (12h · ×1.5)</dt>
+            <dd id="bd-val-ot">₩185,760</dd>
+          </div>
+          <div class="bd-row">
+            <dt id="bd-lbl-night">Night Shift Bonus (+×0.5)</dt>
+            <dd id="bd-val-night">₩41,280</dd>
+          </div>
+          <div class="bd-row">
+            <dt id="bd-lbl-holiday">Holiday Work Pay</dt>
+            <dd id="bd-val-holiday">₩0</dd>
+          </div>
+        </dl>
+
+        <div class="ratio-bar-wrap" aria-label="Pay share breakdown">
+          <div class="ratio-bar" id="out-pay-bar">
+            <span class="bar-seg seg-base" id="seg-base" style="width:75%"></span>
+            <span class="bar-seg seg-juhyu" id="seg-juhyu" style="width:15%"></span>
+            <span class="bar-seg seg-extra" id="seg-extra" style="width:10%"></span>
+          </div>
+          <div class="ratio-legend">
+            <span id="leg-base"><i class="dot dot-base"></i>Base 75%</span>
+            <span id="leg-juhyu"><i class="dot dot-juhyu"></i>Holiday 15%</span>
+            <span id="leg-extra"><i class="dot dot-extra"></i>OT/Night 10%</span>
+          </div>
+        </div>
+
+        <p class="formula-line" id="out-pay-formula"></p>
+        <p class="formula-line" id="ui-weekly-ot-note" hidden></p>
+      </section>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- PANEL 2: SHIFT CALENDAR & OVERTIME LOG                    -->
+    <!-- ========================================================= -->
+    <section id="panel-log" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-log" hidden>
+      <!-- Month Header & Totals -->
+      <section class="card log-summary-card" aria-live="polite">
+        <div class="month-nav">
+          <button type="button" class="icon-btn" id="btn-prev-month" aria-label="Previous month">◀</button>
+          <div class="month-title-box">
+            <h2 class="month-title" id="ui-month-title">2026-12</h2>
+            <span class="month-sub" id="ui-month-sub">0 shifts logged</span>
+          </div>
+          <button type="button" class="icon-btn" id="btn-next-month" aria-label="Next month">▶</button>
+        </div>
+
+        <div class="log-kpis">
+          <div class="kpi-box">
+            <span class="kpi-lbl" id="lbl-log-gross">Month Gross Est.</span>
+            <strong class="kpi-val is-primary" id="out-log-gross">₩0</strong>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-lbl" id="lbl-log-hours">Worked / OT / Night</span>
+            <strong class="kpi-val" id="out-log-hours">0h / 0h / 0h</strong>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-lbl" id="lbl-log-juhyu">Est. Weekly Holiday</span>
+            <strong class="kpi-val" id="out-log-juhyu">₩0</strong>
+          </div>
+        </div>
+
+        <!-- Calendar Grid -->
+        <div class="cal-weekdays" id="cal-weekdays" aria-hidden="true">
+          <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+        </div>
+        <div class="cal-grid" id="cal-grid" role="grid" aria-label="Monthly shift calendar"></div>
+
+        <div class="cal-legend">
+          <span><i class="c-dot is-reg"></i><em id="leg-cal-reg">Regular</em></span>
+          <span><i class="c-dot is-ot"></i><em id="leg-cal-ot">OT / Night</em></span>
+          <span><i class="c-dot is-hol"></i><em id="leg-cal-hol">Holiday</em></span>
+        </div>
+      </section>
+
+      <!-- Selected Day Shift Editor -->
+      <section class="card shift-editor-card">
+        <div class="editor-head">
+          <h3 class="section-title" id="ui-editor-date">Log Shift · 2026-12-19</h3>
+          <button type="button" class="text-danger-btn" id="btn-delete-shift" hidden>Delete Shift</button>
+        </div>
+
+        <div class="preset-strip" role="group" aria-label="Quick shift presets">
+          <button type="button" class="pill-btn" data-preset="day" id="btn-pre-day">Day 09–18</button>
+          <button type="button" class="pill-btn" data-preset="ot" id="btn-pre-ot">OT 09–21</button>
+          <button type="button" class="pill-btn" data-preset="night" id="btn-pre-night">Night 22–06</button>
+          <button type="button" class="pill-btn" data-preset="holiday" id="btn-pre-hol">Holiday 8h</button>
+        </div>
+
+        <div class="grid-3">
+          <div class="input-wrap">
+            <label for="shift-start" class="field-label" id="lbl-shift-start">Start Time</label>
+            <input type="time" id="shift-start" value="09:00">
+          </div>
+          <div class="input-wrap">
+            <label for="shift-end" class="field-label" id="lbl-shift-end">End Time</label>
+            <input type="time" id="shift-end" value="18:00">
+          </div>
+          <div class="input-wrap">
+            <label for="shift-break" class="field-label" id="lbl-shift-break">Break (min)</label>
+            <input type="number" id="shift-break" inputmode="numeric" min="0" max="480" step="15" value="60">
+          </div>
+        </div>
+
+        <div class="editor-opts">
+          <label class="toggle-line" for="shift-holiday">
+            <input type="checkbox" id="shift-holiday">
+            <span id="lbl-shift-holiday">Holiday / Sunday shift</span>
+          </label>
+          <div class="input-wrap note-wrap">
+            <label for="shift-note" class="field-label" id="lbl-shift-note">Note (local only)</label>
+            <input type="text" id="shift-note" maxlength="60" placeholder="e.g. Line A / Evening shift">
+          </div>
+        </div>
+
+        <div class="shift-preview-bar" id="shift-preview-bar">
+          <span id="ui-shift-preview">Net 8.0h · Regular 8.0h · OT 0.0h · Night 0.0h → ₩82,560</span>
+        </div>
+
+        <div class="action-row">
+          <button type="button" class="btn-primary" id="btn-save-shift">Save Shift</button>
+          <button type="button" class="btn-secondary" id="btn-load-demo">Load Demo Month</button>
+        </div>
+      </section>
+
+      <!-- Free CSV & JSON Backup Bar -->
+      <section class="card export-card">
+        <div class="export-head">
+          <h3 class="section-title" id="ui-export-title">Free Export &amp; Local Backup</h3>
+          <span class="free-tag" id="ui-free-tag">Free · No Pro Paywall</span>
+        </div>
+        <div class="export-actions">
+          <button type="button" class="btn-outline" id="btn-export-csv">Export CSV</button>
+          <button type="button" class="btn-outline" id="btn-export-json">Backup JSON</button>
+          <button type="button" class="btn-outline" id="btn-import-json">Restore JSON</button>
+          <button type="button" class="btn-ghost-danger" id="btn-clear-month">Clear Month</button>
+          <input type="file" id="file-import-json" accept="application/json,.json" hidden>
+        </div>
+        <ul class="shift-list" id="shift-list" aria-label="Logged shifts this month"></ul>
+      </section>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PANEL 3: SEVERANCE PAY CALCULATOR                         -->
+    <!-- ========================================================= -->
+    <section id="panel-sev" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-sev" hidden>
+      <section class="card form-card">
+        <h2 class="section-title" id="ui-sev-heading">Statutory Severance Pay (퇴직금)</h2>
+
+        <div class="grid-2">
+          <div class="input-wrap">
+            <label for="sev-start" class="field-label" id="lbl-sev-start">Start Date (Hire Date)</label>
+            <input type="date" id="sev-start" value="2025-01-01">
+          </div>
+          <div class="input-wrap">
+            <label for="sev-end" class="field-label" id="lbl-sev-end">Last Working Day (Inclusive)</label>
+            <input type="date" id="sev-end" value="2026-12-31">
+          </div>
+        </div>
+
+        <div class="grid-2 extra-grid">
+          <div class="input-wrap">
+            <label for="sev-3m-pay" class="field-label" id="lbl-sev-3m">Last 3 Months Gross Wages (KRW)</label>
+            <div class="num-unit">
+              <span class="unit-prefix" aria-hidden="true">₩</span>
+              <input type="number" id="sev-3m-pay" inputmode="numeric" min="0" max="500000000" step="10000" value="7200000">
+            </div>
+          </div>
+          <div class="input-wrap">
+            <label for="sev-weekly-hrs" class="field-label" id="lbl-sev-weekly">Avg Weekly Contractual Hours</label>
+            <div class="num-unit">
+              <input type="number" id="sev-weekly-hrs" inputmode="decimal" min="0" max="68" step="0.5" value="40">
+              <span class="unit-suffix" id="unit-hr-6">h/wk</span>
+            </div>
+          </div>
+          <div class="input-wrap">
+            <label for="sev-bonus" class="field-label" id="lbl-sev-bonus">Annual Bonus (Last 12m, optional)</label>
+            <div class="num-unit">
+              <span class="unit-prefix" aria-hidden="true">₩</span>
+              <input type="number" id="sev-bonus" inputmode="numeric" min="0" max="200000000" step="10000" value="0">
+            </div>
+          </div>
+          <div class="input-wrap">
+            <label for="sev-leave" class="field-label" id="lbl-sev-leave">Unused Leave Pay (12m, optional)</label>
+            <div class="num-unit">
+              <span class="unit-prefix" aria-hidden="true">₩</span>
+              <input type="number" id="sev-leave" inputmode="numeric" min="0" max="50000000" step="10000" value="0">
+            </div>
+          </div>
+        </div>
+
+        <div class="input-wrap extra-grid">
+          <label for="sev-ordinary" class="field-label" id="lbl-sev-ordinary">Daily Ordinary Wage Fallback (optional, Art. 2)</label>
+          <div class="num-unit">
+            <span class="unit-prefix" aria-hidden="true">₩</span>
+            <input type="number" id="sev-ordinary" inputmode="numeric" min="0" max="5000000" step="1000" value="0">
+          </div>
+        </div>
+      </section>
+
+      <section class="card result-card" aria-live="polite">
+        <div class="result-top">
+          <div>
+            <span class="result-kicker" id="ui-sev-kicker">ESTIMATED GROSS SEVERANCE PAY</span>
+            <div class="result-amount" id="out-sev-total">₩4,695,652</div>
+          </div>
+          <span class="status-pill is-ok" id="out-sev-status">Eligible</span>
+        </div>
+
+        <dl class="breakdown-list">
+          <div class="bd-row">
+            <dt id="sev-bd-days-lbl">Continuous Service Days</dt>
+            <dd id="sev-bd-days-val">730 days (2.00 yrs)</dd>
+          </div>
+          <div class="bd-row">
+            <dt id="sev-bd-3m-lbl">Last 3 Months Calendar Days</dt>
+            <dd id="sev-bd-3m-val">92 days</dd>
+          </div>
+          <div class="bd-row">
+            <dt id="sev-bd-avg-lbl">Applied Daily Wage (Avg vs Ordinary)</dt>
+            <dd id="sev-bd-avg-val">₩78,261 / day</dd>
+          </div>
+        </dl>
+
+        <p class="formula-line" id="out-sev-formula"></p>
+      </section>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SHAREABLE 1080x1350 SUMMARY CARD SECTION                  -->
+    <!-- ========================================================= -->
+    <section class="card share-card" aria-labelledby="ui-share-heading">
+      <div class="share-head">
+        <div>
+          <h2 class="section-title" id="ui-share-heading">Shareable Pay Summary Card (1080×1350)</h2>
+          <p class="share-sub" id="ui-share-sub">Save a clean image for your own records or mask exact KRW before sharing with coworkers.</p>
+        </div>
+      </div>
+
+      <label class="toggle-line mask-toggle" for="check-mask-card">
+        <input type="checkbox" id="check-mask-card" checked>
+        <span id="lbl-mask-card">Privacy Mask: Hide exact KRW amounts on PNG card (recommended for group chats)</span>
+      </label>
+
+      <div class="card-preview-box">
+        <img id="card-preview-img" class="card-preview-img" alt="PayLog KR 1080x1350 summary card preview" width="270" height="338">
+      </div>
+
+      <div class="share-actions">
+        <button type="button" class="btn-primary" id="btn-save-card">Save PNG Card</button>
+        <button type="button" class="btn-secondary" id="btn-share-card">Share Card</button>
+        <button type="button" class="btn-outline" id="btn-share-link">Share Tool Link</button>
+      </div>
+      <p class="toast-msg" id="toast-msg" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- Reserved Non-Intrusive Ad Slot (hidden until domain AdSense/AdMob approval) -->
+    <aside class="ad-slot" id="ad-slot-banner" hidden aria-hidden="true" aria-label="Advertisement"></aside>
+
+    <!-- ========================================================= -->
+    <!-- STATIC MULTILINGUAL GUIDE & FAQ (SEO + AdSense Quality)   -->
+    <!-- ========================================================= -->
+    <section class="card guide-card" id="guide-section" aria-labelledby="guide-title">
+      <h2 id="guide-title" class="guide-title">How Korea Minimum Wage, Overtime &amp; Severance Pay Work</h2>
+      <p id="guide-intro" class="guide-intro">PayLog KR is a free, browser-only payroll reference and shift calendar built for foreign workers, E-9/E-7/H-2 visa holders, and international students in South Korea. Calculate 2026 and 2027 statutory minimum wages, check whether Labor Standards Act Article 56 surcharges apply to your workplace size, log daily and overnight shifts with automatic 22:00–06:00 night-hour detection, export CSV/JSON backups at no cost, and estimate statutory severance pay—all in 8 languages with zero login.</p>
+
+      <ol class="guide-steps">
+        <li id="guide-step-1"><strong>2026 &amp; 2027 Minimum Wage (209h Monthly Standard):</strong> South Korea's statutory minimum hourly wage is ₩10,320 in 2026 (₩2,156,880/month for 40h/week including paid weekly holiday hours, 209h) and ₩10,700 in 2027 (₩2,236,300/month for 209h). It applies equally across all industries and workplace sizes.</li>
+        <li id="guide-step-2"><strong>5+ Employees vs. Under 5 Employees (Art. 56):</strong> Workplaces with 5 or more regular employees must pay ×1.5 for overtime (over 8h/day or 40h/week), an additional +×0.5 for night work (22:00–06:00), and ×1.5 (≤8h) or ×2.0 (&gt;8h) for holiday work. Workplaces with fewer than 5 regular employees are exempt from Art. 56 surcharges (paying ×1.0 base hourly wage for extra hours), but still must pay weekly holiday allowance and severance pay when eligible.</li>
+        <li id="guide-step-3"><strong>Weekly Holiday Allowance (Juhyu-sudang, Art. 55):</strong> If your contracted weekly hours average 15 hours or more and you attend all scheduled workdays that week, you earn paid weekly holiday hours equal to (weekly contracted hours ÷ 40) × 8 × hourly wage (capped at 8 hours/week), even at workplaces with fewer than 5 staff.</li>
+        <li id="guide-step-4"><strong>Statutory Severance Pay (Toejikgeum):</strong> Employees who work continuously for at least 1 year (365 days) with a 4-week average of 15+ contractual hours/week are entitled to at least 30 days of average daily wage per year of service: Daily Average Wage × 30 × (Total Service Days ÷ 365).</li>
+      </ol>
+
+      <div class="helpline-box">
+        <strong id="ui-help-title">Official Multilingual Helplines in Korea</strong>
+        <p id="ui-help-body">Ministry of Employment and Labor (MOEL) Consultation: <strong>1350</strong> · Immigration Contact Center: <strong>1345</strong></p>
+      </div>
+
+      <h3 id="faq-title" class="faq-title">Frequently Asked Questions</h3>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary id="faq-1-q">Does PayLog KR upload my salary, shift notes, or dates to a server?</summary>
+          <p id="faq-1-a">No. All wages, shift calendar entries, notes, and severance dates stay strictly inside your browser's localStorage on this device. Nothing you type is sent to any server, URL parameter, or analytics service. Anonymous page visits and non-personal button clicks (language, tab, workplace size mode) are collected via cookieless Umami analytics.</p>
+        </details>
+        <details class="faq-item">
+          <summary id="faq-2-q">Why does PayLog KR show Gross Pay instead of exact Take-Home Net Pay?</summary>
+          <p id="faq-2-a">In Korea, National Pension reciprocity, Employment Insurance eligibility (e.g., optional vs. mandatory for E-9/H-2 visas), Health Insurance, and income tax deductions vary by visa type, nationality, and dependents. Showing gross statutory pay first—with an optional custom deduction % estimate—prevents misleading net-pay claims.</p>
+        </details>
+        <details class="faq-item">
+          <summary id="faq-3-q">How does the Shift Log calculate overnight night-shift hours (22:00–06:00)?</summary>
+          <p id="faq-3-a">If your end time is earlier than your start time (such as 22:00 to 06:00), PayLog KR treats it as an overnight shift ending the next morning and counts the exact overlap between your shift and the 22:00–06:00 night window, proportionally adjusting for unpaid break minutes.</p>
+        </details>
+        <details class="faq-item">
+          <summary id="faq-4-q">Are CSV export, JSON backup, and 1080×1350 PNG cards really free?</summary>
+          <p id="faq-4-a">Yes. Every export feature is free with no account or paywall. Downloaded CSV, JSON, and PNG files are generated directly inside your browser and saved to your device's Downloads folder, where you can delete them anytime.</p>
+        </details>
+        <details class="faq-item">
+          <summary id="faq-5-q">How do I clear all saved shifts and calculator inputs?</summary>
+          <p id="faq-5-a">Use Clear Month in the Shift Log tab to remove only the currently displayed month, or click Reset All Local Data in the footer below to erase saved shifts, wage settings, and calculator inputs from this browser (language preference can be switched anytime from the top selector).</p>
+        </details>
+        <details class="faq-item">
+          <summary id="faq-6-q">How does E-9 Departure Guarantee Insurance relate to statutory severance pay?</summary>
+          <p id="faq-6-a">For E-9 and H-2 workers, employer-enrolled Departure Guarantee Insurance counts toward statutory severance pay. If statutory severance pay exceeds the insurance payout, the employer must pay you the remaining difference (confirm with MOEL 1350).</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- Trust Footer -->
+    <footer class="app-footer">
+      <div class="signature">
+        <img src="./assets/nangman_logo_bk_2.png" alt="" class="sig-logo" width="32" height="32">
+        <span>by <strong>NANGMAN</strong></span>
+      </div>
+      <p class="footer-privacy" id="footer-privacy">Your inputs and shifts stay on this device in localStorage. Anonymous visit statistics and non-personal button clicks are collected.</p>
+      <nav class="footer-links" aria-label="Links">
+        <a href="../" id="link-hub">More Mini Apps</a>
+        <span aria-hidden="true">·</span>
+        <a href="../about/" id="link-about">About</a>
+        <span aria-hidden="true">·</span>
+        <a href="../privacy/" id="link-privacy">Privacy</a>
+        <span aria-hidden="true">·</span>
+        <a href="../contact/" id="link-contact">Contact</a>
+      </nav>
+      <div class="footer-reset-row">
+        <button type="button" class="reset-btn" id="btn-reset-all">Reset All Local Data</button>
+      </div>
+    </footer>
+  </div>
+
+  <canvas id="card-canvas" width="1080" height="1350" hidden></canvas>
+
+  <script src="./i18n.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

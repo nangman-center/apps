@@ -1,0 +1,23 @@
+{
+  "name": "PayLog KR — Korea Pay, Overtime & Severance Log",
+  "short_name": "PayLog KR",
+  "description": "Free 8-language Korea minimum wage (2026/2027), weekly holiday pay, overtime/night shift calendar, CSV backup, and severance calculator.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f8fa",
+  "theme_color": "#0d7a5f",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

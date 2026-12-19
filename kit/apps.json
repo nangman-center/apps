@@ -30,5 +30,21 @@
       "tag": "60초 두뇌 체크",
       "description": "가입 없이 60초 만에 반응속도·순서기억·색집중을 측정하고 결과 카드로 친구와 기록을 겨뤄 보세요."
     }
+  },
+  {
+    "path": "09-korea-pay-log/",
+    "art": "kit/art/korea-pay-log.svg",
+    "theme": "mint",
+    "icon": "receipt",
+    "en": {
+      "title": "PayLog KR",
+      "tag": "Korea Pay & Overtime",
+      "description": "Free 8-language Korea minimum wage (2026/2027), 5+ vs <5 overtime & night calendar, CSV backup, and severance calculator."
+    },
+    "ko": {
+      "title": "PayLog KR 급여·근무 달력",
+      "tag": "외국인 급여·퇴직금",
+      "description": "2026·2027 최저임금, 5인 이상/미만 연장·야간 자동 계산 달력, 무료 CSV 백업, 퇴직금 계산기(8개 언어)."
+    }
   }
 ]
