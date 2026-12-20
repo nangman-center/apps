@@ -877,6 +877,18 @@ input[type="text"],
   gap: 8px;
 }
 
+.shift-wage-box {
+  margin-top: 12px;
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+.shift-wage-line {
+  margin: 0;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
 .shift-preview-bar {
   margin: 12px 0;
   padding: 9px 11px;

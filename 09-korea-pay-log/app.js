@@ -762,7 +762,43 @@
       $('shift-note').value = '';
       $('btn-delete-shift').hidden = true;
     }
+    // Every time another shift is opened, changing its wage must be chosen again
+    if ($('shift-use-current')) $('shift-use-current').checked = false;
     renderShiftPreview();
+  }
+
+  /* A logged shift keeps the wage and workplace size it was saved with.
+     Current settings apply only to new shifts, or when the user ticks the box on that shift. */
+  function getEditorRate() {
+    var current = {
+      hourly: parseNum(state.hourly, 0, 1000000, MIN_WAGES[state.year] || 10320),
+      size: state.size === 'under5' ? 'under5' : '5plus'
+    };
+    var existing = state.shifts[state.selectedDate];
+    if (!existing) return { current: current, saved: null, differs: false, applied: current };
+    var kept = computeSingleShift(existing, current.hourly, current.size);
+    var saved = { hourly: kept.hourly, size: kept.size };
+    var differs = saved.hourly !== current.hourly || saved.size !== current.size;
+    var box = $('shift-use-current');
+    var useCurrent = differs && Boolean(box && box.checked);
+    return { current: current, saved: saved, differs: differs, applied: useCurrent ? current : saved };
+  }
+
+  function rateVars(rate) {
+    return {
+      wage: fmtKrw(rate.hourly),
+      size: t(rate.size === 'under5' ? 'btnSizeUnder5' : 'btnSize5plus')
+    };
+  }
+
+  function renderShiftWage(rate) {
+    var line = $('ui-shift-wage');
+    var row = $('row-shift-use-current');
+    if (!line || !row) return;
+    line.textContent = t(rate.saved ? 'shiftWageSaved' : 'shiftWageNew', rateVars(rate.saved || rate.current));
+    row.hidden = !rate.differs;
+    if (!rate.differs) $('shift-use-current').checked = false;
+    $('lbl-shift-use-current').textContent = t('lblShiftUseCurrent', rateVars(rate.current));
   }
 
   function renderShiftPreview() {
@@ -772,8 +808,9 @@
       breakMin: parseNum($('shift-break').value, 0, 480, 0),
       isHoliday: $('shift-holiday').checked
     };
-    var hourly = parseNum(state.hourly, 0, 1000000, 0);
-    var calc = computeSingleShift(draft, hourly, state.size);
+    var rate = getEditorRate();
+    renderShiftWage(rate);
+    var calc = computeSingleShift(draft, rate.applied.hourly, rate.applied.size);
     if (calc.isHoliday) {
       $('ui-shift-preview').textContent = t('shiftPreviewHol', {
         net: fmtHrs(calc.netH),
@@ -1735,20 +1772,22 @@
       });
     });
 
-    ['shift-start', 'shift-end', 'shift-break', 'shift-holiday'].forEach(function (id) {
+    ['shift-start', 'shift-end', 'shift-break', 'shift-holiday', 'shift-use-current'].forEach(function (id) {
+      if (!$(id)) return;
       $(id).addEventListener('input', renderShiftPreview);
       $(id).addEventListener('change', renderShiftPreview);
     });
 
     $('btn-save-shift').addEventListener('click', function () {
+      var rate = getEditorRate().applied;
       var clean = sanitizeShift(state.selectedDate, {
         start: $('shift-start').value || '09:00',
         end: $('shift-end').value || '18:00',
         breakMin: parseNum($('shift-break').value, 0, 480, 0),
         isHoliday: $('shift-holiday').checked,
         note: $('shift-note').value || '',
-        hourly: parseNum(state.hourly, 0, 1000000, MIN_WAGES[state.year] || 10320),
-        size: state.size
+        hourly: rate.hourly,
+        size: rate.size
       });
       if (!clean) return;
       state.shifts[state.selectedDate] = clean;
