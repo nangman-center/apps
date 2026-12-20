@@ -13,6 +13,7 @@
   const REVIVE_SHIELD = 1.6;
   const COLS = 9;
   const START_COL = 4;
+  const BUS_SPAN = COLS + 6.5; // a long bus must leave and enter fully outside the board
   const STORAGE_KEY_V1 = 'nango-night-crossing-v1';
   const STORAGE_KEY_V2 = 'nango-night-crossing-v2';
   const SAVE_VERSION = 2;
@@ -1061,7 +1062,7 @@
 
   function createVehiclesForRoad(row, dir, speed, kind, customOpts) {
     const vehicles = [];
-    const span = COLS + 5;
+    const span = customOpts && customOpts.bus ? BUS_SPAN : COLS + 5;
     const zone = getZone(row);
     const len = customOpts && customOpts.bus ? 3.1 : kind === 'cart' ? 1.85 : 1.05;
     const useRng = (customOpts && customOpts.rng) ? customOpts.rng : rng;
@@ -2590,7 +2591,6 @@
   // Update simulation
   function updateLanes(dt) {
     const speedScale = state.slowTimer > 0 ? SLOW_FACTOR : 1.0;
-    const span = COLS + 5;
 
     state.lanes.forEach(function (lane) {
       if (lane.type === 'road') {
@@ -2601,6 +2601,7 @@
         const move = lane.dir * lane.speed * (lane.surge ? lane.surgeFactor : 1) * speedScale * dt;
         for (let i = 0; i < lane.vehicles.length; i += 1) {
           const v = lane.vehicles[i];
+          const span = v.style === 'bus' ? BUS_SPAN : COLS + 5;
           v.x += move;
           if (lane.dir > 0 && v.x > COLS + 2.5) {
             v.x -= span;
