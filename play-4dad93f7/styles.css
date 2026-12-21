@@ -1,3 +1,4 @@
+/*! Nango Night Crossing | Copyright (c) 2026 NANGMAN. All rights reserved. | Build NNC-3.5-20261221-08b2bd06 | No copying or redistribution without written permission. */
 :root {
   --bg: #080b16;
   --bg-card: #11172a;
@@ -853,7 +854,7 @@ body {
   background: rgba(255, 192, 32, 0.3);
 }
 
-/* Non-blocking start hint (Daily / Endless) */
+/* Non-blocking start hint (Endless) */
 .start-hint {
   position: absolute;
   left: 10px;
@@ -1715,17 +1716,10 @@ button.coin-pill { font-family: inherit; cursor: pointer; line-height: 1.35; }
 .home-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .home-txt b { font-size: 18px; font-weight: 900; line-height: 1.2; }
 .home-txt small { font-size: 13px; font-weight: 700; line-height: 1.25; opacity: 0.88; }
-.home-btn-stage { padding: 15px 18px; border-color: #fff3b0; background: linear-gradient(180deg, #ffd04d, #f59e0b); color: #1a1204; box-shadow: 0 5px 0 #92400e, 0 8px 26px rgba(255, 192, 32, 0.35); }
-.home-btn-stage:active { box-shadow: 0 2px 0 #92400e; }
-.home-btn-stage .home-ico { font-size: 34px; }
-.home-btn-stage .home-txt b { font-size: 23px; }
-.home-btn-stage .home-txt small { font-size: 15px; font-weight: 800; }
-.home-btn-endless { padding: 11px 18px; border-color: rgba(167, 139, 250, 0.75); background: linear-gradient(180deg, #5b3fb5, #37257a); }
-.home-btn-endless.is-locked { background: linear-gradient(180deg, #383a5e, #24263f); border-color: rgba(167, 139, 250, 0.4); }
 .home-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .home-btn-sm { flex-direction: column; justify-content: center; gap: 5px; padding: 10px 3px 9px; text-align: center; }
 .home-btn-sm b { font-size: 14px; font-weight: 800; line-height: 1.2; max-width: 100%; overflow-wrap: anywhere; }
-.home-daily { appearance: none; font-family: inherit; align-self: center; min-height: 40px; padding: 6px 18px; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 999px; background: rgba(10, 14, 32, 0.6); color: #dbeafe; font-size: 13px; font-weight: 800; cursor: pointer; }
+.home-foot-btn { appearance: none; font-family: inherit; align-self: center; min-height: 40px; padding: 6px 18px; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 999px; background: rgba(10, 14, 32, 0.6); color: #dbeafe; font-size: 13px; font-weight: 800; cursor: pointer; }
 /* settings opened from home: a centered card instead of the thin bar used during play */
 .home-dim { position: absolute; inset: 0; z-index: 27; background: rgba(6, 9, 20, 0.78); }
 .is-home .settings-popover:not([hidden]) { position: absolute; z-index: 28; left: 16px; right: 16px; top: 50%; transform: translateY(-50%); max-width: 400px; max-height: calc(100% - 12px); overflow-y: auto; margin: 0 auto; display: flex; flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 14px; padding: 18px; border: 1px solid rgba(255, 192, 32, 0.45); border-radius: 18px; }
@@ -1740,8 +1734,6 @@ button.coin-pill { font-family: inherit; cursor: pointer; line-height: 1.35; }
   .home-lights { top: 53px; }
   .home-title { font-size: 21px; }
   .home-menu { gap: 8px; }
-  .home-btn-stage { padding: 11px 16px; }
-  .home-btn-endless { padding: 8px 16px; }
   .home-btn-sm { padding: 8px 3px 7px; }
 }
 @media (max-height: 500px) and (min-width: 520px) {
@@ -1751,17 +1743,12 @@ button.coin-pill { font-family: inherit; cursor: pointer; line-height: 1.35; }
   .home-hero { grid-column: 1; grid-row: 2; }
   .home-title { font-size: 17px; }
   .home-menu { grid-column: 2; grid-row: 2; align-self: center; gap: 6px; }
-  .home-btn-stage { padding: 7px 14px; }
-  .home-btn-stage .home-ico { font-size: 26px; }
-  .home-btn-stage .home-txt b { font-size: 18px; }
-  .home-btn-stage .home-txt small { font-size: 12.5px; }
-  .home-btn-endless { padding: 5px 14px; }
   .home-ico { font-size: 20px; }
   .home-txt b { font-size: 15.5px; }
   .home-txt small { font-size: 12px; }
   .home-btn-sm { flex-direction: row; gap: 6px; min-height: 42px; padding: 4px; }
   .home-btn-sm b { font-size: 12.5px; }
-  .home-daily { padding: 4px 16px; font-size: 12px; }
+  .home-foot-btn { padding: 4px 16px; font-size: 12px; }
   .hud-home { width: 40px; height: 30px; font-size: 15px; }
   .is-home .settings-popover:not([hidden]) { gap: 8px; padding: 10px 16px; }
   .rank-dots { font-size: 13px; padding-bottom: 4px; }
@@ -1790,7 +1777,7 @@ button.coin-pill { font-family: inherit; cursor: pointer; line-height: 1.35; }
 }
 @media (max-height: 340px) and (min-width: 520px) {
   .result-overlay { padding: 2px 6px; }
-  .result-sheet { padding: 3px 10px; gap: 4px; }
+  .result-sheet { padding: 1px 10px; gap: 2px; }
   .result-kicker { display: none; }
   .result-nango { width: 26px; height: 26px; }
   .stage-stars-box { flex-direction: row; justify-content: center; gap: 10px; }
@@ -1830,3 +1817,196 @@ button.coin-pill { font-family: inherit; cursor: pointer; line-height: 1.35; }
   .rev-stars button, .rev-levels button { min-height: 34px; }
   .rev-text { height: 44px; }
 }
+
+/* ===== v3.3: two equal modes on the first screen, pause, shop with kinds ===== */
+.home-modes { display: flex; flex-direction: column; gap: 10px; }
+.home-btn-big { padding: 11px 16px; min-height: 82px; }
+.home-btn-big .home-ico { font-size: 34px; }
+.home-btn-big .home-txt b { font-size: 22px; }
+.home-btn-big .home-txt small { font-size: 14px; font-weight: 800; opacity: 1; }
+.home-btn-endless { border-color: #d8b4fe; background: linear-gradient(180deg, #7c4dff, #4527a0); box-shadow: 0 5px 0 #241257, 0 8px 26px rgba(124, 77, 255, 0.5); }
+.home-btn-endless:active { box-shadow: 0 2px 0 #241257; }
+.home-btn-endless .home-race { color: #fde68a; overflow-wrap: anywhere; }
+.home-btn-stage { border-color: #fff3b0; background: linear-gradient(180deg, #ffd04d, #f59e0b); color: #1a1204; box-shadow: 0 5px 0 #92400e, 0 8px 22px rgba(255, 192, 32, 0.3); }
+.home-btn-stage:active { box-shadow: 0 2px 0 #92400e; }
+.has-new { position: relative; }
+.has-new::after { content: ''; position: absolute; top: 5px; right: 6px; width: 10px; height: 10px; border-radius: 50%; background: #ef4444; border: 2px solid #fff; }
+
+.map-jump-btn { font-size: 12px; min-height: 30px; padding: 4px 11px; }
+.stage-close { appearance: none; border: 0; border-radius: 9px; width: 34px; height: 30px; font-size: 20px; line-height: 1; color: #fff; background: rgba(255, 255, 255, 0.16); cursor: pointer; }
+.stage-close[hidden], .stage-ready-cue[hidden], .pause-panel[hidden] { display: none; }
+.stage-ready-cue { font-size: 12px; min-height: 32px; padding: 4px 12px; background: var(--gold); color: #0b0f1d; }
+.stage-ready-cue:hover, .stage-ready-cue:active { background: #ffd04d; }
+.stage-ready-cue.is-again { margin-left: auto; background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.3); color: #f8fafc; }
+.pause-panel { position: absolute; inset: 0; z-index: 12; display: flex; align-items: center; justify-content: center; padding: 10px; background: rgba(6, 9, 20, 0.72); }
+.pause-card { width: 100%; max-width: 290px; max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 18px; text-align: center; border: 1px solid rgba(255, 192, 32, 0.45); border-radius: 18px; background: linear-gradient(180deg, #18223f, #0f1629); }
+.pause-card .sheet-title { flex: none; font-size: 21px; }
+.pause-sub { margin: 0; font-size: 14px; font-weight: 800; color: #fde68a; }
+.pause-card .btn-primary { min-height: 52px; font-size: 17px; }
+.pause-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pause-row .btn-secondary { min-height: 46px; font-size: 13.5px; }
+
+.shop-preview { position: relative; }
+.shop-plate { position: absolute; left: 0; width: 50%; top: 7px; text-align: center; font-size: 13.5px; font-weight: 900; color: #f8fafc; pointer-events: none; }
+.shop-side { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 7px; }
+.shop-tabs { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; flex-shrink: 0; }
+.shop-tab { appearance: none; min-height: 42px; padding: 0; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 11px; background: rgba(255, 255, 255, 0.07); font-size: 20px; line-height: 1; cursor: pointer; }
+.shop-tab.is-active { border: 2px solid var(--gold); background: rgba(255, 192, 32, 0.22); }
+.shop-tab.has-new::after { top: 2px; right: 2px; width: 7px; height: 7px; }
+.shop-kind { flex-shrink: 0; font-size: 13px; color: #fde68a; }
+.shop-item { position: relative; }
+.shop-item canvas, .shop-thumb { width: 70px; height: 70px; }
+.shop-item.is-poor { opacity: 1; }
+.shop-item.is-poor .shop-tag { color: #94a3b8; }
+.shop-thumb { display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900; }
+.shop-emoji { font-size: 36px; }
+.shop-name { font-size: 11.5px; white-space: normal; line-height: 1.2; min-height: 2.4em; display: flex; align-items: center; text-align: center; overflow-wrap: anywhere; }
+.shop-item.is-new::before { content: attr(data-mark); position: absolute; top: 4px; right: 4px; padding: 1px 5px; border-radius: 6px; background: #ef4444; color: #fff; font-size: 9px; font-weight: 900; }
+
+/* name styles: shop, preview and world ranking */
+.taglamp::before { content: '🏮 '; } .taglamp { color: #fdba74; }
+.tagflower::before { content: '🌸 '; } .tagflower { color: #fbcfe8; }
+.tagstar::before { content: '⭐ '; } .tagstar { color: #fde047; }
+.tagbolt::before { content: '⚡ '; } .tagbolt { color: #7dd3fc; text-shadow: 0 0 7px #38bdf8; }
+.tagrainbow { background: linear-gradient(90deg, #f87171, #fbbf24, #4ade80, #38bdf8, #c084fc); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.taggold { padding: 1px 9px; border: 2px solid #ffc020; border-radius: 999px; background: linear-gradient(180deg, #5b4208, #2a1e04); color: #ffe9a8; }
+
+@media (max-height: 700px) {
+  .home-modes { gap: 9px; }
+  .home-btn-big { padding: 7px 14px; min-height: 74px; }
+  .home-btn-big .home-txt b { font-size: 20px; }
+  .home-btn-big .home-txt small { font-size: 13px; }
+  #sheet-shop .sheet-card { gap: 7px; padding: 10px; }
+  #sheet-shop .shop-preview canvas { height: 118px; object-fit: cover; }
+}
+@media (max-height: 500px) and (min-width: 520px) {
+  .home-modes { gap: 7px; }
+  .home-btn-big { padding: 4px 14px; min-height: 64px; }
+  .home-btn-big .home-ico { font-size: 27px; }
+  .home-btn-big .home-txt { gap: 0; }
+  .home-btn-big .home-txt b { font-size: 17px; }
+  .home-btn-big .home-txt small { font-size: 12.5px; }
+  .map-jump-btn { min-height: 26px; padding: 2px 11px; }
+  .stage-close { height: 26px; }
+  .stage-ready-cue { min-height: 28px; }
+  .pause-card { padding: 10px 16px; gap: 7px; }
+  .pause-card .btn-primary { min-height: 42px; }
+  .pause-row .btn-secondary { min-height: 38px; }
+  #sheet-shop .sheet-card { max-width: 700px; padding: 7px 10px; gap: 5px 12px; grid-template-rows: auto minmax(0, 1fr); }
+  #sheet-shop .sheet-note { display: none; }
+  .shop-tab { min-height: 34px; font-size: 17px; }
+  #sheet-shop .shop-preview canvas { height: auto; max-height: calc(100vh - 130px); object-fit: cover; }
+  #sheet-shop .shop-grid { height: auto; }
+}
+
+/* v3.3: while Nango runs the top bar keeps home, coins and one pause button; the rest comes back on pause */
+.is-running .hud-mode-pills, .is-running .hud-controls > :not(#btn-open-map), .is-running .footer-right-links { display: none; }
+#btn-open-map { position: relative; min-height: 40px; min-width: 84px; padding: 4px 14px; font-size: 14px; }
+.is-running .coin-pill { pointer-events: none; }
+.home-modes { display: grid; grid-auto-rows: 1fr; }
+.home-foot-btn, .home-btn-sm, .shop-tab, .shop-act, .stage-ready-cue, .world-tab, .panel-link, .pause-row .btn-secondary { min-height: 44px; }
+.shop-tabs { gap: 2px; }
+.sheet-close, .stage-close { width: 44px; height: 44px; flex-shrink: 0; }
+.panel-link, .stage-ready-cue { font-size: 13px; }
+.hud-home, .mode-pill, .icon-btn, .coin-pill, .map-jump-btn { position: relative; }
+.hud-home::before, .mode-pill::before, .icon-btn::before, .coin-pill::before, .map-jump-btn::before { content: ''; position: absolute; inset: -7px -2px; }
+.coin-pill::before { inset: -8px -3px -2px; }
+.mode-pill::before { inset: -2px -2px -8px; }
+.icon-btn::before { inset: -10px -2px; }
+@media (max-height: 500px) and (min-width: 520px) {
+  .stage-start-panel { gap: 3px; }
+  #btn-open-map { min-height: 30px; }
+  .stage-node { min-height: 44px; }
+  .mode-pill::before, .coin-pill::before { inset: -9px -2px; }
+}
+/* very low screens: the map itself comes first, shop and ranking stay on the home screen */
+@media (max-height: 340px) and (min-width: 520px) {
+  .stage-start-panel .panel-links { display: none; }
+  .world-tab { min-height: 34px; }
+  .stage-close { height: 34px; }
+}
+@media (min-height: 501px) {
+  .result-sheet button { min-height: 44px; }
+}
+@media (max-height: 500px) and (min-width: 520px) {
+  .pause-card .btn-primary { min-height: 44px; }
+}
+
+/* ===== v3.4 (T20261220-046): every touch target in the play screen is at least 44 x 44 =====
+   One top row: home, title, coins | sound, settings. Mode switching lives on the first screen,
+   the language list moved into Settings (it is also on the first screen). */
+.hud-top { min-height: 56px; padding: 6px max(9px, env(safe-area-inset-right)) 6px max(9px, env(safe-area-inset-left)); }
+.hud-title-wrap { flex-direction: row; align-items: center; }
+.hud-mode-pills { display: none !important; }
+.hud-home { width: 44px; height: 44px; font-size: 19px; }
+.coin-pill { min-height: 44px; padding: 0 11px; font-size: 13px; gap: 5px; }
+.coin-dot { width: 10px; height: 10px; }
+.icon-btn { min-height: 44px; min-width: 44px; padding: 4px 9px; font-size: 12px; border-radius: 10px; }
+.icon-btn-gear { min-width: 44px; font-size: 17px; }
+#btn-open-map, .map-jump-btn { min-height: 44px; min-width: 44px; }
+.hud-home::before, .mode-pill::before, .icon-btn::before, .coin-pill::before, .map-jump-btn::before { inset: 0; }
+.settings-lang { gap: 8px; }
+.settings-popover .lang-select { min-height: 44px; max-width: 170px; padding: 6px 10px; font-size: 13px; }
+.home-lang { min-height: 44px; }
+.toggle-btn, .settings-close { min-height: 44px; min-width: 44px; }
+.guide-jump { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 8px; }
+.music-credit { white-space: normal; }
+@media (max-height: 500px) and (min-width: 520px) {
+  .hud-top { min-height: 52px; padding-top: 4px; padding-bottom: 4px; }
+  .hud-home { width: 44px; height: 44px; font-size: 17px; }
+  #btn-open-map { min-height: 44px; }
+  .mode-pill::before, .coin-pill::before { inset: 0; }
+  .stage-close, .world-tab { min-height: 44px; height: 44px; }
+}
+@media (max-height: 340px) and (min-width: 520px) {
+  .world-tab { min-height: 44px; }
+  .stage-close { height: 44px; }
+}
+@media (max-height: 500px) and (min-width: 520px) {
+  .result-sheet button { min-height: 44px; padding-top: 4px; padding-bottom: 4px; }
+  .result-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+}
+/* v3.4 test-only ad slots and decoration pack (hidden unless ?adtest=1 or a store adapter) */
+.ad-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px; }
+.ad-row[hidden], .btn-ad[hidden], .pack-card[hidden], .ad-test[hidden] { display: none; }
+.btn-ad { appearance: none; font-family: inherit; min-height: 44px; padding: 6px 10px; border: 1.5px dashed #a78bfa; border-radius: 12px; background: rgba(124, 77, 255, 0.18); color: #ede9fe; font-size: 13px; font-weight: 800; line-height: 1.2; cursor: pointer; }
+.btn-ad:disabled { opacity: 0.6; cursor: default; }
+.ad-test { position: absolute; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(6, 9, 20, 0.9); }
+.ad-test-card { max-width: 320px; display: flex; flex-direction: column; gap: 12px; padding: 18px; border: 2px dashed #a78bfa; border-radius: 16px; background: #141a33; color: #f8fafc; text-align: center; }
+.ad-test-card b { font-size: 16px; color: #c4b5fd; }
+.ad-test-card p { margin: 0; font-size: 13.5px; line-height: 1.45; color: #cbd5e1; }
+.ad-test-card .btn-primary { min-height: 48px; }
+.pack-card { flex-shrink: 0; display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 12px; border: 1.5px solid #f0abfc; border-radius: 12px; background: linear-gradient(90deg, rgba(217, 70, 239, 0.22), rgba(56, 189, 248, 0.18)); }
+.pack-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pack-txt b { font-size: 14px; color: #fdf4ff; }
+.pack-txt small { font-size: 11.5px; line-height: 1.3; color: #e9d5ff; }
+.pack-msg:empty { display: none; }
+.pack-buy { flex: 0 0 auto; width: auto; min-height: 44px; min-width: 88px; padding: 6px 12px; font-size: 14px; }
+/* v3.4: short screens held sideways: record on the left, every button on the right, so 44px buttons fit without scrolling */
+@media (max-height: 500px) and (min-width: 520px) {
+  .result-sheet { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-flow: row dense; column-gap: 12px; row-gap: 5px; align-items: start; max-width: 720px; width: 100%; }
+  .result-sheet > * { grid-column: 1; min-width: 0; }
+  .result-sheet > .btn-rank-line, .result-sheet > .btn-revive, .result-sheet > .ad-row, .result-sheet > .result-main-row, .result-sheet > .result-actions, .result-sheet > .toast-msg { grid-column: 2; }
+  .result-sheet .result-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .result-sheet .stat-cell { padding: 2px 4px; }
+}
+@media (max-width: 380px) {
+  .shop-tabs { gap: 0; }
+}
+@media (max-height: 500px) and (min-width: 520px) {
+  .result-sheet .result-actions button { white-space: normal; overflow-wrap: anywhere; line-height: 1.15; font-size: 12px; padding-left: 4px; padding-right: 4px; }
+}
+
+/* ===== v3.5: while playing the numbers stand without boxes, the row count is the big one, and the title gives way ===== */
+.hud-title { white-space: normal; word-break: keep-all; line-height: 1.12; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.is-running .hud-title { display: none; }
+.hud-metrics { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.15fr) minmax(0, 0.8fr) minmax(74px, 1fr); }
+.metric-box, .dash-meter { background: none; border-color: transparent; padding: 1px 4px; }
+#hud-val-1 { font-size: 19px; line-height: 1; color: var(--gold); }
+@media (max-width: 380px) { .shop-tab { font-size: 18px; } }
+/* eight kinds: each tab keeps 44px, so on narrow screens the row slides sideways and the last tab peeks in */
+.shop-tabs { grid-template-columns: repeat(8, minmax(44px, 1fr)); gap: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.shop-tabs::-webkit-scrollbar { display: none; }
+/* ranking sheet and the small links under the game: 44px touch areas as well */
+#btn-rank-week, #btn-rank-all, #btn-rank-name, #btn-rank-play, #btn-reset-stats { min-height: 44px; }
+#link-about, #link-privacy, #link-contact { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; }

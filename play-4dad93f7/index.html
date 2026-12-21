@@ -1,15 +1,16 @@
 <!doctype html>
+<!-- Nango Night Crossing | Copyright (c) 2026 NANGMAN. All rights reserved. | Build NNC-3.5-20261221-08b2bd06 | No copying or redistribution without written permission. -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
   <title>Nango Night Crossing — Neon Night Market 2D Arcade Game</title>
-  <meta name="description" content="Invited test build.">
+  <meta name="description" content="Cross the neon night market with Nango, a cat in a hoodie. 20 stages, an Endless mode with a world ranking, and a shop of outfits. Free 2D arcade game in 7 languages.">
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Mini Apps by NANGMAN">
-  <meta property="og:title" content="낭고 야시장 건너기 (지인 시험판)">
-  <meta property="og:description" content="해 보고 첫 화면의 후기 버튼으로 느낀 점을 알려 주세요. Please play and send feedback.">
+  <meta property="og:title" content="Nango Night Crossing">
+  <meta property="og:description" content="Cross the neon night market. 20 stages, Endless mode and a world ranking.">
   <meta property="og:image" content="https://nangman-center.github.io/apps/play-4dad93f7/og-ko.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -17,7 +18,10 @@
   <meta name="theme-color" content="#0b0f1d">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <script async src="https://cloud.umami.is/script.js" data-website-id="999217b4-0245-44da-be90-8ab205a20f4a" data-domains="nangman-center.github.io" data-exclude-search="true" data-exclude-hash="true"></script>
-  <link rel="stylesheet" href="./styles.css?v=3.2.1">
+  <link rel="stylesheet" href="./styles.css?v=3.5.0">
+<meta name="copyright" content="Copyright (c) 2026 NANGMAN. All rights reserved.">
+<meta name="build" content="NNC-3.5-20261221-08b2bd06">
+<style>.nm-home{position:absolute;left:0;right:0;bottom:1px;margin:0;text-align:center;font:700 9px/10px system-ui,sans-serif;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 1px 2px #000;pointer-events:none;z-index:1}.nm-legal{flex-basis:100%;margin:0;text-align:center;font:600 10px/1.35 system-ui,sans-serif;opacity:.75;overflow-wrap:anywhere}:root{--nm-r:#a0f758}</style>
 </head>
 <body>
   <div class="app-shell">
@@ -31,36 +35,26 @@
             <div class="hud-title-wrap">
               <div class="hud-title-row">
                 <h1 class="hud-title" id="ui-game-title">Nango Night Crossing</h1>
-                <button type="button" class="coin-pill" id="hud-coin-bank" aria-label="Coins and wardrobe">
+                <button type="button" class="coin-pill" id="hud-coin-bank" aria-label="Coins and shop">
                   <i class="coin-dot" aria-hidden="true"></i>
                   <strong id="hud-coins-total">0</strong>
                 </button>
               </div>
-              <div class="hud-mode-pills" role="group" aria-label="Game Mode">
-                <button type="button" class="mode-pill is-active" id="btn-mode-stage" data-mode="stage">Stage</button>
-                <button type="button" class="mode-pill" id="btn-mode-daily" data-mode="daily">Daily</button>
-                <button type="button" class="mode-pill" id="btn-mode-endless" data-mode="endless">Endless</button>
+              <div class="hud-mode-pills" id="hud-mode-pills" role="group" aria-label="Game Mode">
+                <button type="button" class="mode-pill is-active" id="btn-mode-endless" data-mode="endless">Endless</button>
+                <button type="button" class="mode-pill" id="btn-mode-stage" data-mode="stage">Stage</button>
               </div>
             </div>
           </div>
 
           <div class="hud-controls">
+            <button type="button" class="map-jump-btn" id="btn-open-map" hidden>Pause</button>
             <button type="button" class="icon-btn" id="btn-sound" aria-label="Toggle sound" aria-pressed="true" title="Sound">
               <span id="icon-sound-label" aria-hidden="true">SFX</span>
             </button>
             <button type="button" class="icon-btn icon-btn-gear" id="btn-settings" aria-label="Settings" aria-expanded="false" aria-controls="settings-popover" title="Settings">
               <span aria-hidden="true">⚙</span>
             </button>
-            <label class="sr-only" for="lang-select">Language</label>
-            <select id="lang-select" class="lang-select" aria-label="Language">
-              <option value="en">EN</option>
-              <option value="ko">한국어</option>
-              <option value="ja">日本語</option>
-              <option value="es">ES</option>
-              <option value="pt">PT</option>
-              <option value="id">ID</option>
-              <option value="vi">VI</option>
-            </select>
           </div>
         </header>
 
@@ -79,9 +73,22 @@
             <span class="settings-label" id="ui-setting-music">Music</span>
             <button type="button" class="toggle-btn" id="btn-music" role="switch" aria-checked="true">ON</button>
             <span class="music-title" id="ui-music-title"></span>
-            <span class="music-credit">Original tracks made for this game with AI (Google Gemini)</span>
+            <span class="music-credit" id="ui-music-credit">Original tracks made for this game with AI (Google Gemini)</span>
           </div>
-          <button type="button" class="settings-close" id="btn-settings-close" aria-label="Close settings">×</button>
+          <div class="settings-row settings-lang">
+            <label class="settings-label" id="ui-setting-lang" for="lang-select">Language</label>
+            <select id="lang-select" class="lang-select" aria-label="Language">
+              <option value="en">English</option>
+              <option value="ko">한국어</option>
+              <option value="ja">日本語</option>
+              <option value="es">Español</option>
+              <option value="pt">Português</option>
+              <option value="id">Bahasa Indonesia</option>
+              <option value="vi">Tiếng Việt</option>
+            </select>
+          </div>
+          <p class="nm-legal">© 2026 NANGMAN. All rights reserved.<br>Build NNC-3.5-20261221-08b2bd06</p>
+<button type="button" class="settings-close" id="btn-settings-close" aria-label="Close settings">×</button>
         </div>
 
         <!-- Challenge banner (shown only when #c= link is active) -->
@@ -128,37 +135,52 @@
           <div class="canvas-wrap" id="canvas-wrap">
             <canvas id="game-canvas" width="420" height="540" aria-label="Nango Night Crossing arcade board"></canvas>
 
-            <!-- Stage Start Overlay: 4 worlds x 5 stages, wardrobe and ranking -->
+            <!-- Stage Start Overlay: 4 worlds x 5 stages, shop and ranking. Also opens while a stage is paused -->
             <div class="stage-start-panel" id="stage-start-panel">
               <div class="stage-panel-head">
                 <span class="stage-zone-tag" id="ui-stage-zone-tag">NIGHT MARKET · 1–5</span>
                 <div class="stage-panel-badges">
                   <span class="stage-stat-badge" id="ui-total-stars-badge">★ 0/60</span>
                   <span class="stage-stat-badge coin-badge" id="ui-start-coins-badge">● 0</span>
+                  <button type="button" class="stage-close" id="btn-stage-close" aria-label="Continue" hidden>×</button>
                 </div>
               </div>
               <div class="world-tabs" id="stage-world-tabs" role="group" aria-label="Worlds"></div>
               <div class="stage-map-grid" id="stage-map-grid" role="group" aria-label="Stage Map"></div>
               <div class="stage-selected-bar">
                 <span class="stage-selected-name" id="ui-selected-stage-info">Stage 1 · 15 rows · Goal 9s</span>
+                <button type="button" class="stage-ready-cue is-again" id="btn-stage-again" hidden>↺ Restart</button>
                 <button type="button" class="stage-ready-cue" id="ui-stage-ready-cue">Press ▲ to start</button>
               </div>
               <div class="panel-links">
-                <button type="button" class="panel-link" id="btn-panel-shop">👕 Wardrobe</button>
+                <button type="button" class="panel-link" id="btn-panel-shop">🛍️ Shop</button>
                 <button type="button" class="panel-link" id="btn-panel-rank">🏆 World Ranking</button>
               </div>
             </div>
 
-            <!-- Minimal non-blocking start prompt for Daily / Endless -->
+            <!-- Minimal non-blocking start prompt for Endless -->
             <div class="start-hint" id="start-hint" hidden>
               <div class="start-hint-chip" id="ui-start-hint">Left ◀▶ to steer · Right ▲ to hop · Hold ▲ when gold for Dash</div>
               <div class="start-sub-row">
-                <span class="seed-tag" id="ui-seed-tag">Daily Alley</span>
+                <span class="seed-tag" id="ui-seed-tag">Endless Alley</span>
                 <span class="streak-tag" id="ui-streak-tag" hidden></span>
               </div>
               <div class="start-sub-row">
-                <button type="button" class="panel-link" id="btn-hint-shop">👕 Wardrobe</button>
+                <button type="button" class="panel-link" id="btn-hint-shop">🛍️ Shop</button>
                 <button type="button" class="panel-link" id="btn-hint-rank">🏆 World Ranking</button>
+              </div>
+            </div>
+
+            <!-- Pause (Endless). The run waits behind it -->
+            <div class="pause-panel" id="pause-panel" role="dialog" aria-modal="true" aria-labelledby="ui-pause-title" hidden>
+              <div class="pause-card">
+                <h2 class="sheet-title" id="ui-pause-title">Paused</h2>
+                <p class="pause-sub" id="ui-pause-sub"></p>
+                <button type="button" class="btn-primary" id="btn-pause-go">▶ Continue</button>
+                <div class="pause-row">
+                  <button type="button" class="btn-secondary" id="btn-pause-again">↺ Restart</button>
+                  <button type="button" class="btn-secondary" id="btn-pause-home">🏠 Home</button>
+                </div>
               </div>
             </div>
 
@@ -185,13 +207,13 @@
                   </div>
                 </div>
 
-                <!-- Endless + ranking introduction (shown on Stage 10 clear) -->
+                <!-- Endless and ranking, suggested after Stage 10 -->
                 <div class="endless-rec-box" id="result-endless-rec" hidden>
-                  <span id="ui-endless-rec-text">Endless Mode is open! Race for the World Ranking.</span>
+                  <span id="ui-endless-rec-text">Ten stages done! Now try Endless and the World Ranking.</span>
                   <button type="button" class="btn-mini-gold" id="btn-try-endless">Try Endless</button>
                 </div>
 
-                <!-- Next rank motivation pill (Daily / Endless) -->
+                <!-- Endless: the player right above, my best or the next title -->
                 <div class="next-rank-goal" id="result-next-goal" hidden></div>
 
                 <!-- Challenge comparison (shown when playing against #c= friend) -->
@@ -221,6 +243,11 @@
 
                 <button type="button" class="btn-rank-line" id="btn-result-rank" hidden>🏆 World Ranking</button>
                 <button type="button" class="btn-revive" id="btn-revive" hidden>Continue here</button>
+                <!-- v3.4 ad slots: test only (?adtest=1) until the store account and ad IDs exist -->
+                <div class="ad-row" id="ad-row" hidden>
+                  <button type="button" class="btn-ad" id="btn-ad-revive" hidden></button>
+                  <button type="button" class="btn-ad" id="btn-ad-double" hidden></button>
+                </div>
 
                 <!-- Primary 1-tap instant action (Next Stage / Retry / Play Again) -->
                 <div class="result-main-row">
@@ -273,12 +300,15 @@
           </div>
           <div class="footer-right-links">
             <button type="button" class="map-jump-btn" id="btn-open-rank" aria-label="World Ranking">🏆</button>
-            <button type="button" class="map-jump-btn" id="btn-open-map" hidden>Map</button>
             <a href="#guide" class="guide-jump" id="ui-guide-jump">Guide</a>
           </div>
         </div>
 
-        <!-- Home: the first screen. Every mode, the ranking, the wardrobe and the settings are visible at once -->
+        <div class="ad-test" id="ad-test" hidden role="dialog" aria-modal="true" aria-labelledby="ui-ad-test-title">
+          <div class="ad-test-card"><b id="ui-ad-test-title"></b><p id="ui-ad-test-text"></p><button type="button" class="btn-primary" id="btn-ad-test-done"></button></div>
+        </div>
+
+        <!-- Home: the first screen. Every mode, the ranking, the shop and the settings are visible at once -->
         <div class="home-screen" id="home-screen" role="region" aria-label="Home">
           <div class="home-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <div class="home-top">
@@ -287,29 +317,31 @@
             <select id="home-lang" class="lang-select home-lang" aria-label="Language"></select>
           </div>
           <div class="home-hero">
-            <canvas class="home-nango" id="home-nango" width="320" height="400" aria-hidden="true"></canvas>
+            <canvas class="home-nango" id="home-nango" width="420" height="400" aria-hidden="true"></canvas>
             <h2 class="home-title" id="ui-home-title">Nango Night Crossing</h2>
           </div>
           <div class="home-menu">
-            <button type="button" class="home-btn home-btn-stage" id="btn-home-stage">
-              <span class="home-ico" aria-hidden="true">🏮</span>
-              <span class="home-txt"><b id="ui-home-stage">Stage Mode</b><small id="ui-home-stage-sub">Continue: Stage 1</small></span>
-            </button>
-            <button type="button" class="home-btn home-btn-endless" id="btn-home-endless">
-              <span class="home-ico" id="ui-home-endless-ico" aria-hidden="true">🔒</span>
-              <span class="home-txt"><b id="ui-home-endless">Endless Mode</b><small id="ui-home-endless-sub">Clear Stage 10 to open</small></span>
-            </button>
+            <div class="home-modes">
+              <button type="button" class="home-btn home-btn-big home-btn-endless" id="btn-home-endless">
+                <span class="home-ico" aria-hidden="true">🌙</span>
+                <span class="home-txt"><b id="ui-home-endless">Endless Mode</b><small id="ui-home-endless-sub"></small><small class="home-race" id="ui-home-endless-race"></small></span>
+              </button>
+              <button type="button" class="home-btn home-btn-big home-btn-stage" id="btn-home-stage">
+                <span class="home-ico" aria-hidden="true">🏮</span>
+                <span class="home-txt"><b id="ui-home-stage">Stage Mode</b><small id="ui-home-stage-sub">Continue: Stage 1</small></span>
+              </button>
+            </div>
             <div class="home-row">
               <button type="button" class="home-btn home-btn-sm" id="btn-home-rank"><span class="home-ico" aria-hidden="true">🏆</span><b id="ui-home-rank">Ranking</b></button>
-              <button type="button" class="home-btn home-btn-sm" id="btn-home-shop"><span class="home-ico" aria-hidden="true">👕</span><b id="ui-home-shop">Wardrobe</b></button>
+              <button type="button" class="home-btn home-btn-sm" id="btn-home-shop"><span class="home-ico" aria-hidden="true">🛍️</span><b id="ui-home-shop">Shop</b></button>
               <button type="button" class="home-btn home-btn-sm" id="btn-home-settings"><span class="home-ico" aria-hidden="true">⚙️</span><b id="ui-home-settings">Settings</b></button>
             </div>
             <div class="home-foot">
-              <button type="button" class="home-daily" id="btn-home-daily">📅 Daily Alley</button>
-              <button type="button" class="home-daily home-review" id="btn-home-review">💬 Feedback</button>
+              <button type="button" class="home-foot-btn home-review" id="btn-home-review">💬 Feedback</button>
             </div>
           </div>
-        </div>
+        <p class="nm-home">© 2026 NANGMAN</p>
+</div>
         <div class="home-dim" id="home-dim" hidden></div>
 
         <div class="game-toast" id="game-toast" role="status" hidden></div>
@@ -329,7 +361,7 @@
           </div>
         </div>
 
-        <!-- Feedback from invited testers -->
+        <!-- Player feedback -->
         <div class="sheet" id="sheet-review" role="dialog" aria-modal="true" aria-labelledby="ui-rev-title" hidden>
           <div class="sheet-card">
             <div class="sheet-head">
@@ -347,23 +379,33 @@
           </div>
         </div>
 
-        <!-- Wardrobe -->
+        <!-- Shop -->
         <div class="sheet" id="sheet-shop" role="dialog" aria-modal="true" aria-labelledby="ui-shop-title" hidden>
           <div class="sheet-card is-tall">
             <div class="sheet-head">
-              <h2 class="sheet-title" id="ui-shop-title">Wardrobe</h2>
+              <h2 class="sheet-title" id="ui-shop-title">Shop</h2>
               <span class="stage-stat-badge coin-badge" id="shop-coins">● 0</span>
               <button type="button" class="sheet-close" id="btn-shop-close" aria-label="Close">×</button>
             </div>
             <p class="sheet-note" id="ui-shop-note" aria-live="polite">Coins come only from playing.</p>
+            <!-- v3.4 decoration pack: test only until store payment is connected -->
+            <div class="pack-card" id="pack-card" hidden>
+              <div class="pack-txt"><b id="ui-pack-title"></b><small id="ui-pack-items"></small><small class="pack-msg" id="ui-pack-msg" aria-live="polite"></small></div>
+              <button type="button" class="btn-primary pack-buy" id="btn-pack-buy"></button>
+            </div>
             <div class="shop-preview">
               <canvas id="shop-canvas" width="680" height="300" role="img" aria-label="Nango wearing the chosen item"></canvas>
+              <span class="shop-plate"><span id="shop-name-tag">Player</span></span>
               <div class="shop-preview-bar">
                 <strong id="shop-pick" aria-live="polite"></strong>
                 <button type="button" class="btn-primary shop-act" id="btn-shop-act" hidden>Buy</button>
               </div>
             </div>
-            <div class="shop-grid" id="shop-grid"></div>
+            <div class="shop-side">
+              <div class="shop-tabs" id="shop-tabs" role="group" aria-labelledby="ui-shop-title"></div>
+              <strong class="shop-kind" id="ui-shop-kind"></strong>
+              <div class="shop-grid" id="shop-grid"></div>
+            </div>
           </div>
         </div>
 
@@ -371,7 +413,7 @@
         <div class="sheet" id="sheet-rank" role="dialog" aria-modal="true" aria-labelledby="ui-rank-title" hidden>
           <div class="sheet-card is-tall">
             <div class="sheet-head">
-              <h2 class="sheet-title" id="ui-rank-title" lang="en">WORLD RANKING</h2>
+              <h2 class="sheet-title" id="ui-rank-title">WORLD RANKING</h2>
               <button type="button" class="sheet-close" id="btn-rank-close" aria-label="Close">×</button>
             </div>
             <div class="rank-tabs" lang="en">
@@ -410,8 +452,8 @@
             <p id="ui-rule-3-p">Hop forward 3 times in rhythm to charge the 3-pip Golden Dash gauge—the ▲ button lights up gold. Hold ▲ while stepping forward to surge into a 2-row Golden Dash right over traffic or stalls, or tap quickly to save your charge.</p>
           </article>
           <article class="guide-item">
-            <h3 id="ui-rule-4-t">Coins, Wardrobe &amp; World Ranking</h3>
-            <p id="ui-rule-4-p">Coins buy hats and step trails in the wardrobe, or one continue per stage try (30 coins). Coins come only from playing, never from real money. Clear Stage 10 to open Endless Mode: your best run goes to the World Ranking under your player name.</p>
+            <h3 id="ui-rule-4-t">Coins, Shop &amp; World Ranking</h3>
+            <p id="ui-rule-4-p">Coins buy hats, glasses, hoodies, things to carry, steps, jump sounds and name styles, or one continue per stage try (30 coins). They change only the look, never speed or score. Coins come only from playing. Endless Mode is open from the start, and your best run goes to the World Ranking under your player name.</p>
           </article>
         </div>
 
@@ -422,8 +464,8 @@
             <p id="ui-faq-1-a">Yes. The game runs in your browser with no account and no payment. Stages, stars, coins and outfits stay on this device. Your player name and best Endless record are stored on a ranking server (Google) and shown publicly. Anonymous visit statistics and button clicks are collected.</p>
           </details>
           <details class="faq-item">
-            <summary id="ui-faq-2-q">How do Stage, Daily, and Endless modes differ?</summary>
-            <p id="ui-faq-2-a">Stage mode has 20 stages that get harder step by step. Daily gives everyone the same alley for today. Endless builds a new alley every run, never ends, and counts for the World Ranking.</p>
+            <summary id="ui-faq-2-q">How do Stage and Endless modes differ?</summary>
+            <p id="ui-faq-2-a">Endless builds a new alley every run, gets harder the farther you go, and counts for the World Ranking. Stage mode has 20 stages that get harder step by step.</p>
           </details>
           <details class="faq-item">
             <summary id="ui-faq-3-q">How do I use Golden Dash with the two-thumb buttons?</summary>
@@ -447,9 +489,8 @@
           <span>by <strong>NANGMAN</strong></span>
         </div>
         <p class="footer-note" id="ui-footer-note">Original 2D arcade game · Player name and best Endless record are shown on the World Ranking; everything else stays on this device. Anonymous visit statistics and button clicks are collected.</p>
-        <p class="footer-note"><b>지인 시험판 (정식 출시 전)</b> · 초대받은 분만 해 보는 판입니다. 별명은 이 기기에 저장됩니다. 무한 모드를 하면 별명, 줄 수, 점수, 플레이 시간, 의상, 무작위 기기 번호가 순위 서버(구글)로 가고 별명과 기록은 공개됩니다. 순위판을 열 때도 기기 번호를 보냅니다. 방문, 스테이지 시작과 통과, 게임 동전으로 산 물건, 후기의 별점과 난이도는 이름 없이 집계합니다.</p>
-        <p class="footer-note" lang="en"><b>Test build for invited players (not released yet)</b> · Your player name is saved on this device. Endless sends your name, rows, score, run time, outfit and a random device key to our ranking server (Google); name and record are public. Opening the ranking also sends the device key. Visits, stage starts and clears, items bought with game coins, and the stars and difficulty in your feedback are counted anonymously.</p>
-        <nav aria-label="Site info" style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px 10px;margin-top:8px;font-size:12px;color:#94a3b8;">
+        <p class="footer-note" id="ui-data-note"></p>
+        <nav id="site-info-nav" aria-label="Site info" style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px 10px;margin-top:8px;font-size:12px;color:#94a3b8;">
           <a href="../about/" id="link-about" style="color:#cbd5e1;text-decoration:underline;text-underline-offset:3px;">About</a>
           <span aria-hidden="true">·</span>
           <a href="../privacy/" id="link-privacy" style="color:#cbd5e1;text-decoration:underline;text-underline-offset:3px;">Privacy</a>
@@ -463,8 +504,9 @@
   <!-- Hidden offscreen canvas for 1080x1350 shareable result card PNG -->
   <canvas id="card-canvas" width="1080" height="1350" hidden></canvas>
 
-  <script src="./i18n.js?v=3.2.1"></script>
-  <script src="./extras.js?v=3.2.1"></script>
-  <script src="./app.js?v=3.2.1"></script>
+  <script src="./i18n.js?v=3.5.0"></script>
+  <script src="./outfit.js?v=3.5.0"></script>
+  <script src="./extras.js?v=3.5.0"></script>
+  <script src="./app.js?v=3.5.0"></script>
 </body>
 </html>

@@ -1,12 +1,16 @@
+/*! Nango Night Crossing | Copyright (c) 2026 NANGMAN. All rights reserved. | Build NNC-3.5-20261221-08b2bd06 | No copying or redistribution without written permission. */
 /* Nango Night Crossing v2 — 2D Top-Down Neon Night Market Arcade Engine
  * v3: 20 stages in 4 districts, wardrobe, music, nickname ranking (see extras.js)
  * v3.1: home screen, result screen closes only by a new press, ranking 1-100 plus the player's own rank
+ * v3.5: friends that follow behind, every painted word translated, stages 1-20 tuned again
+ * v3.3: Endless comes first and is always open, pause and stage choice without losing the run, no Daily mode, shop with 56 goods (outfit.js)
  */
 (function (global) {
   'use strict';
 
   const I18N = global.NangoI18n;
   const X = global.NangoExtras;
+  const O = global.NangoOutfit;
   const BGM = X.BGM;
   const WORLD_ICONS = ['🏮', '🚆', '🏖️', '❄️'];
   const REVIVE_COST = 30;
@@ -31,25 +35,25 @@
   // scroll: rows per second of the sweeper (0 = none) / density: average cars per lane / surge: speed swing
   const STAGES = [
     { id: 1, district: 0, length: 15, speedMult: 1.46, mix: 0.1, maxConsecRoad: 1, rest: 1.0, obstacles: false, stalls: [0, 0], slowSwitches: false, puddles: false, bus: 0, rails: 0, targetTime: 7, bpm: 100, coinCount: 6, density: 1.0, gap: 2.9, scroll: 0, surge: 0, seed: 5 },
-    { id: 2, district: 0, length: 20, speedMult: 2.02, mix: 0.2, maxConsecRoad: 2, rest: 0.36, obstacles: true, stalls: [1, 2], slowSwitches: false, puddles: false, bus: 0, rails: 0, targetTime: 10, bpm: 106, coinCount: 8, density: 1.4, gap: 2.9, scroll: 0, surge: 0, seed: 6 },
-    { id: 3, district: 0, length: 24, speedMult: 2.52, mix: 0.28, maxConsecRoad: 2, rest: 0.3, obstacles: true, stalls: [1, 3], slowSwitches: true, puddles: false, bus: 0, rails: 0, targetTime: 13, bpm: 112, coinCount: 10, density: 1.7, gap: 2.9, scroll: 0, surge: 0, seed: 5 },
-    { id: 4, district: 0, length: 28, speedMult: 2.65, mix: 0.32, maxConsecRoad: 3, rest: 0.28, obstacles: true, stalls: [2, 3], slowSwitches: true, puddles: true, bus: 0.1, rails: 0, targetTime: 16, bpm: 118, coinCount: 12, density: 1.9, gap: 2.8, scroll: 0, surge: 0, seed: 3 },
-    { id: 5, district: 0, length: 32, speedMult: 3.09, mix: 0.34, maxConsecRoad: 3, rest: 0.26, obstacles: true, stalls: [2, 4], slowSwitches: true, puddles: true, bus: 0.15, rails: 1, targetTime: 19, bpm: 126, coinCount: 14, density: 2.0, gap: 2.8, scroll: 0, surge: 0, seed: 5 },
-    { id: 6, district: 1, length: 34, speedMult: 3.3, mix: 0.36, maxConsecRoad: 3, rest: 0.25, obstacles: true, stalls: [2, 4], slowSwitches: true, puddles: true, bus: 0.15, rails: 1, targetTime: 20, bpm: 120, coinCount: 14, density: 2.0, gap: 2.8, scroll: 0.3, surge: 0, seed: 6 },
-    { id: 7, district: 1, length: 37, speedMult: 3.7, mix: 0.38, maxConsecRoad: 3, rest: 0.25, obstacles: true, stalls: [2, 4], slowSwitches: true, puddles: true, bus: 0.18, rails: 2, targetTime: 21, bpm: 126, coinCount: 14, density: 2.1, gap: 2.8, scroll: 0.36, surge: 0, seed: 2 },
-    { id: 8, district: 1, length: 40, speedMult: 4.37, mix: 0.4, maxConsecRoad: 4, rest: 0.25, obstacles: true, stalls: [3, 4], slowSwitches: true, puddles: true, bus: 0.2, rails: 2, targetTime: 22, bpm: 132, coinCount: 16, density: 2.1, gap: 2.7, scroll: 0.42, surge: 0, seed: 2 },
-    { id: 9, district: 1, length: 43, speedMult: 4.61, mix: 0.42, maxConsecRoad: 4, rest: 0.25, obstacles: true, stalls: [3, 4], slowSwitches: true, puddles: true, bus: 0.22, rails: 3, targetTime: 24, bpm: 138, coinCount: 16, density: 2.2, gap: 2.7, scroll: 0.48, surge: 0, seed: 7 },
-    { id: 10, district: 1, length: 46, speedMult: 4.85, mix: 0.44, maxConsecRoad: 4, rest: 0.25, obstacles: true, stalls: [3, 4], slowSwitches: true, puddles: true, bus: 0.24, rails: 3, targetTime: 25, bpm: 144, coinCount: 18, density: 2.2, gap: 2.7, scroll: 0.54, surge: 0, seed: 2 },
-    { id: 11, district: 2, length: 46, speedMult: 4.97, mix: 0.4, maxConsecRoad: 4, rest: 0.25, obstacles: true, stalls: [3, 4], slowSwitches: true, puddles: false, bus: 0.22, rails: 2, targetTime: 26, bpm: 122, coinCount: 18, density: 2.2, gap: 2.7, scroll: 0.56, surge: 0.35, seed: 4 },
-    { id: 12, district: 2, length: 48, speedMult: 5.15, mix: 0.4, maxConsecRoad: 4, rest: 0.25, obstacles: true, stalls: [3, 4], slowSwitches: true, puddles: false, bus: 0.22, rails: 2, targetTime: 27, bpm: 126, coinCount: 18, density: 2.2, gap: 2.7, scroll: 0.58, surge: 0.4, seed: 8 },
-    { id: 13, district: 2, length: 50, speedMult: 5.33, mix: 0.42, maxConsecRoad: 4, rest: 0.25, obstacles: true, stalls: [3, 5], slowSwitches: true, puddles: false, bus: 0.24, rails: 2, targetTime: 28, bpm: 130, coinCount: 20, density: 2.3, gap: 2.7, scroll: 0.6, surge: 0.45, seed: 7 },
-    { id: 14, district: 2, length: 52, speedMult: 5.52, mix: 0.42, maxConsecRoad: 4, rest: 0.24, obstacles: true, stalls: [3, 5], slowSwitches: true, puddles: false, bus: 0.24, rails: 3, targetTime: 30, bpm: 136, coinCount: 20, density: 2.3, gap: 2.7, scroll: 0.62, surge: 0.48, seed: 6 },
-    { id: 15, district: 2, length: 54, speedMult: 5.94, mix: 0.44, maxConsecRoad: 5, rest: 0.24, obstacles: true, stalls: [3, 5], slowSwitches: true, puddles: false, bus: 0.26, rails: 3, targetTime: 31, bpm: 142, coinCount: 22, density: 2.3, gap: 2.7, scroll: 0.64, surge: 0.5, seed: 1 },
-    { id: 16, district: 3, length: 54, speedMult: 6.19, mix: 0.44, maxConsecRoad: 5, rest: 0.24, obstacles: true, stalls: [3, 5], slowSwitches: true, puddles: true, bus: 0.26, rails: 2, targetTime: 32, bpm: 126, coinCount: 20, density: 2.3, gap: 2.7, scroll: 0.66, surge: 0, seed: 6 },
-    { id: 17, district: 3, length: 56, speedMult: 6.44, mix: 0.46, maxConsecRoad: 5, rest: 0.23, obstacles: true, stalls: [4, 5], slowSwitches: true, puddles: true, bus: 0.26, rails: 3, targetTime: 33, bpm: 132, coinCount: 22, density: 2.3, gap: 2.7, scroll: 0.68, surge: 0, seed: 8 },
-    { id: 18, district: 3, length: 58, speedMult: 6.69, mix: 0.46, maxConsecRoad: 5, rest: 0.23, obstacles: true, stalls: [4, 5], slowSwitches: true, puddles: true, bus: 0.28, rails: 3, targetTime: 34, bpm: 138, coinCount: 22, density: 2.4, gap: 2.7, scroll: 0.7, surge: 0, seed: 6 },
-    { id: 19, district: 3, length: 60, speedMult: 7, mix: 0.48, maxConsecRoad: 5, rest: 0.22, obstacles: true, stalls: [4, 5], slowSwitches: true, puddles: true, bus: 0.28, rails: 4, targetTime: 35, bpm: 144, coinCount: 24, density: 2.4, gap: 2.6, scroll: 0.72, surge: 0, seed: 3 },
-    { id: 20, district: 3, length: 62, speedMult: 7.38, mix: 0.48, maxConsecRoad: 5, rest: 0.22, obstacles: true, stalls: [4, 5], slowSwitches: true, puddles: true, bus: 0.3, rails: 4, targetTime: 36, bpm: 150, coinCount: 26, density: 2.5, gap: 2.6, scroll: 0.75, surge: 0, seed: 4 }
+    { id: 2, district: 0, length: 20, speedMult: 1.87, mix: 0.2, maxConsecRoad: 2, rest: 0.45, obstacles: true, stalls: [1, 2], slowSwitches: false, puddles: false, bus: 0, rails: 0, targetTime: 10, bpm: 106, coinCount: 8, density: 1.25, gap: 2.9, scroll: 0, surge: 0, seed: 9 },
+    { id: 3, district: 0, length: 24, speedMult: 2.04, mix: 0.28, maxConsecRoad: 1, rest: 0.48, obstacles: true, stalls: [1, 3], slowSwitches: true, puddles: false, bus: 0, rails: 0, targetTime: 13, bpm: 112, coinCount: 10, density: 1.34, gap: 2.9, scroll: 0, surge: 0, seed: 2 },
+    { id: 4, district: 0, length: 28, speedMult: 2.12, mix: 0.32, maxConsecRoad: 2, rest: 0.46, obstacles: true, stalls: [2, 3], slowSwitches: true, puddles: true, bus: 0.07, rails: 0, targetTime: 16, bpm: 118, coinCount: 12, density: 1.5, gap: 2.8, scroll: 0, surge: 0, seed: 6 },
+    { id: 5, district: 0, length: 32, speedMult: 2.25, mix: 0.34, maxConsecRoad: 2, rest: 0.44, obstacles: true, stalls: [2, 4], slowSwitches: true, puddles: true, bus: 0.1, rails: 1, targetTime: 19, bpm: 126, coinCount: 14, density: 1.58, gap: 2.8, scroll: 0, surge: 0, seed: 1 },
+    { id: 6, district: 1, length: 34, speedMult: 2.46, mix: 0.36, maxConsecRoad: 2, rest: 0.43, obstacles: true, stalls: [2, 4], slowSwitches: true, puddles: true, bus: 0.1, rails: 1, targetTime: 20, bpm: 120, coinCount: 14, density: 1.58, gap: 2.8, scroll: 0.21, surge: 0, seed: 5 },
+    { id: 7, district: 1, length: 37, speedMult: 2.59, mix: 0.38, maxConsecRoad: 2, rest: 0.43, obstacles: true, stalls: [2, 4], slowSwitches: true, puddles: true, bus: 0.13, rails: 2, targetTime: 21, bpm: 126, coinCount: 14, density: 1.66, gap: 2.8, scroll: 0.25, surge: 0, seed: 5 },
+    { id: 8, district: 1, length: 40, speedMult: 2.72, mix: 0.4, maxConsecRoad: 3, rest: 0.43, obstacles: true, stalls: [3, 4], slowSwitches: true, puddles: true, bus: 0.14, rails: 2, targetTime: 22, bpm: 132, coinCount: 16, density: 1.66, gap: 2.7, scroll: 0.29, surge: 0, seed: 8 },
+    { id: 9, district: 1, length: 43, speedMult: 2.8, mix: 0.42, maxConsecRoad: 3, rest: 0.43, obstacles: true, stalls: [3, 4], slowSwitches: true, puddles: true, bus: 0.15, rails: 3, targetTime: 24, bpm: 138, coinCount: 16, density: 1.74, gap: 2.7, scroll: 0.34, surge: 0, seed: 6 },
+    { id: 10, district: 1, length: 46, speedMult: 2.89, mix: 0.44, maxConsecRoad: 3, rest: 0.43, obstacles: true, stalls: [3, 4], slowSwitches: true, puddles: true, bus: 0.17, rails: 3, targetTime: 25, bpm: 144, coinCount: 18, density: 1.74, gap: 2.7, scroll: 0.38, surge: 0, seed: 5 },
+    { id: 11, district: 2, length: 46, speedMult: 3.05, mix: 0.4, maxConsecRoad: 4, rest: 0.34, obstacles: true, stalls: [3, 4], slowSwitches: true, puddles: false, bus: 0.19, rails: 2, targetTime: 26, bpm: 122, coinCount: 18, density: 1.97, gap: 2.7, scroll: 0.48, surge: 0.09, seed: 12 },
+    { id: 12, district: 2, length: 48, speedMult: 2.98, mix: 0.4, maxConsecRoad: 3, rest: 0.43, obstacles: true, stalls: [3, 4], slowSwitches: true, puddles: false, bus: 0.15, rails: 2, targetTime: 27, bpm: 126, coinCount: 18, density: 1.74, gap: 2.7, scroll: 0.41, surge: 0.22, seed: 1 },
+    { id: 13, district: 2, length: 50, speedMult: 2.98, mix: 0.42, maxConsecRoad: 3, rest: 0.43, obstacles: true, stalls: [3, 5], slowSwitches: true, puddles: false, bus: 0.17, rails: 2, targetTime: 28, bpm: 130, coinCount: 20, density: 1.74, gap: 2.7, scroll: 0.42, surge: 0.11, seed: 2 },
+    { id: 14, district: 2, length: 52, speedMult: 3.15, mix: 0.42, maxConsecRoad: 3, rest: 0.42, obstacles: true, stalls: [3, 5], slowSwitches: true, puddles: false, bus: 0.17, rails: 3, targetTime: 30, bpm: 136, coinCount: 20, density: 1.82, gap: 2.7, scroll: 0.43, surge: 0.26, seed: 6 },
+    { id: 15, district: 2, length: 54, speedMult: 3.06, mix: 0.44, maxConsecRoad: 4, rest: 0.42, obstacles: true, stalls: [3, 5], slowSwitches: true, puddles: false, bus: 0.18, rails: 3, targetTime: 31, bpm: 142, coinCount: 22, density: 1.74, gap: 2.7, scroll: 0.45, surge: 0.19, seed: 2 },
+    { id: 16, district: 3, length: 54, speedMult: 3.44, mix: 0.44, maxConsecRoad: 4, rest: 0.42, obstacles: true, stalls: [3, 5], slowSwitches: true, puddles: true, bus: 0.18, rails: 2, targetTime: 32, bpm: 126, coinCount: 20, density: 1.82, gap: 2.7, scroll: 0.46, surge: 0, seed: 3 },
+    { id: 17, district: 3, length: 56, speedMult: 3.44, mix: 0.46, maxConsecRoad: 4, rest: 0.41, obstacles: true, stalls: [4, 5], slowSwitches: true, puddles: true, bus: 0.18, rails: 3, targetTime: 33, bpm: 132, coinCount: 22, density: 1.82, gap: 2.7, scroll: 0.48, surge: 0, seed: 3 },
+    { id: 18, district: 3, length: 58, speedMult: 3.47, mix: 0.46, maxConsecRoad: 4, rest: 0.36, obstacles: true, stalls: [4, 5], slowSwitches: true, puddles: true, bus: 0.22, rails: 3, targetTime: 34, bpm: 138, coinCount: 22, density: 1.86, gap: 2.7, scroll: 0.55, surge: 0, seed: 7 },
+    { id: 19, district: 3, length: 60, speedMult: 3.87, mix: 0.48, maxConsecRoad: 4, rest: 0.35, obstacles: true, stalls: [4, 5], slowSwitches: true, puddles: true, bus: 0.22, rails: 4, targetTime: 35, bpm: 144, coinCount: 24, density: 2.03, gap: 2.6, scroll: 0.56, surge: 0, seed: 7 },
+    { id: 20, district: 3, length: 62, speedMult: 3.3, mix: 0.48, maxConsecRoad: 4, rest: 0.43, obstacles: true, stalls: [4, 5], slowSwitches: true, puddles: true, bus: 0.19, rails: 4, targetTime: 36, bpm: 150, coinCount: 26, density: 1.89, gap: 2.6, scroll: 0.49, surge: 0, seed: 4 }
   ];
 
   // Cookie-free Umami event helper (async-safe queue + allowlisted keys; fails silently if blocked; never sends #hash)
@@ -177,7 +181,6 @@
       bestScore: 0,
       bestDashes: 0,
       totalRuns: 0,
-      dailyBest: {},
       streakDays: 0,
       lastPlayedDate: '',
       coins: 0,
@@ -187,15 +190,16 @@
       stageBestTime: {},
       soundEnabled: keepPrefs ? keepPrefs.soundEnabled : true,
       leftHanded: keepPrefs ? keepPrefs.leftHanded : false,
-      preferredMode: keepPrefs ? keepPrefs.preferredMode : 'stage',
+      preferredMode: keepPrefs ? keepPrefs.preferredMode : 'endless',
       musicEnabled: keepPrefs ? keepPrefs.musicEnabled !== false : true,
       nick: keepPrefs ? keepPrefs.nick || '' : '',
       deviceKey: keepPrefs && keepPrefs.deviceKey ? keepPrefs.deviceKey : X.Board.newKey(),
       nickSynced: keepPrefs ? !!keepPrefs.nickSynced : false,
       ownedItems: [],
-      hat: '',
-      trail: '',
-      endlessOpen: false,
+      seenItems: [],
+      worn: {},
+      rankNote: null,
+      pendingRec: null,
       rankWeekId: 0,
       rankWeekBest: 0,
       history: []
@@ -226,6 +230,24 @@
     return out;
   }
 
+  function knownItems(list) {
+    return Array.isArray(list) ? list.filter(function (id, i) { return O.find(id) && list.indexOf(id) === i; }) : [];
+  }
+
+  // One thing of each kind is worn together. Saves before v3.3 had only a hat (glasses counted as one) and a trail.
+  function loadWorn(parsed) {
+    const out = {};
+    const from = parsed.worn && typeof parsed.worn === 'object' ? parsed.worn : { hat: parsed.hat, face: parsed.hat, trail: parsed.trail };
+    O.KINDS.forEach(function (k) { if (O.find(from[k], k)) out[k] = from[k]; });
+    return out;
+  }
+
+  // Last world rank that was received: { all, name, gap, tie }. It is shown again while the server does not answer.
+  function cleanRankNote(n) {
+    if (!n || typeof n !== 'object' || !(Number(n.all) > 0)) return null;
+    return { all: Math.floor(Number(n.all)), name: X.Board.validName(n.name) ? n.name : '', gap: Math.max(0, Math.floor(Number(n.gap) || 0)), tie: Math.max(0, Math.floor(Number(n.tie) || 0)) };
+  }
+
   function loadPersisted() {
     const base = createDefaultPersisted(null);
     try {
@@ -250,10 +272,8 @@
       );
 
       const isMigratedFromV1 = !rawV2 && !!rawV1;
-      let preferredMode = 'stage';
-      if (!isMigratedFromV1 && (parsed.preferredMode === 'stage' || parsed.preferredMode === 'daily' || parsed.preferredMode === 'endless')) {
-        preferredMode = parsed.preferredMode;
-      }
+      // Daily mode was removed in v3.3: its players continue in Endless
+      const preferredMode = parsed.preferredMode === 'stage' ? 'stage' : 'endless';
 
       const stageStars = sanitizeStageStars(parsed.stageStars);
       const highestCleared = Object.keys(stageStars).reduce((m, k) => Math.max(m, Number(k) || 0), 0);
@@ -268,7 +288,6 @@
         bestScore,
         bestDashes: Number(parsed.bestDashes) || 0,
         totalRuns: Math.max(Number(parsed.totalRuns) || 0, history.length),
-        dailyBest: parsed.dailyBest && typeof parsed.dailyBest === 'object' ? parsed.dailyBest : {},
         streakDays: Number(parsed.streakDays) || 0,
         lastPlayedDate: typeof parsed.lastPlayedDate === 'string' ? parsed.lastPlayedDate : '',
         coins: Math.max(0, Math.floor(Number(parsed.coins) || 0)),
@@ -283,14 +302,14 @@
         nick: X.Board.validName(parsed.nick) ? parsed.nick : '',
         deviceKey: /^[a-z0-9]{16,40}$/.test(parsed.deviceKey) ? parsed.deviceKey : base.deviceKey,
         nickSynced: parsed.nickSynced === true,
-        ownedItems: Array.isArray(parsed.ownedItems) ? parsed.ownedItems.filter(function (id) { return X.ITEMS.some(function (it) { return it.id === id; }); }) : [],
-        hat: typeof parsed.hat === 'string' ? parsed.hat : '',
-        trail: typeof parsed.trail === 'string' ? parsed.trail : '',
-        // Players who already used Endless before v3 keep it; new players open it by clearing Stage 10
-        endlessOpen: parsed.endlessOpen === true || highestCleared >= 10
-          || (parsed.endlessOpen === undefined && (parsed.preferredMode === 'endless' || nonStageHistory.some(function (r) { return r.mode === 'endless'; }))),
+        ownedItems: knownItems(parsed.ownedItems),
+        seenItems: knownItems(parsed.seenItems),
+        worn: loadWorn(parsed),
+        rankNote: cleanRankNote(parsed.rankNote),
+        pendingRec: parsed.pendingRec && Number(parsed.pendingRec.rows) > 0 ? parsed.pendingRec : null,
         rankWeekId: Number(parsed.rankWeekId) || 0,
         rankWeekBest: Number(parsed.rankWeekBest) || 0,
+        packOwned: parsed.packOwned === true, // set only by the store adapter after a verified purchase
         history
       };
 
@@ -463,9 +482,14 @@
       },
       getBeatBpm: function () { return beatBpm; },
       isBeatRunning: function () { return beatRunning && enabled; },
-      hop: function (comboStep) {
+      hop: function (comboStep, tryId) {
         const notes = [440, 523.25, 659.25, 783.99];
         const f = notes[Math.min(comboStep, notes.length - 1)];
+        const kind = tryId || persisted.worn.sound;
+        if (kind === 'pop') { tone(f * 0.6, 0.11, 'sine', 0.16, f * 2.2); return; }
+        if (kind === 'bell') { tone(f * 4, 0.22, 'sine', 0.05, f * 3.98); tone(f * 5.4, 0.14, 'sine', 0.03, f * 5.38, 0.02); return; }
+        if (kind === 'drop') { tone(f * 2.4, 0.07, 'sine', 0.1, f * 1.1); tone(f * 1.2, 0.12, 'sine', 0.08, f * 2.6, 0.06); return; }
+        if (kind === 'piano') { tone(f, 0.34, 'triangle', 0.11, f); tone(f * 2, 0.2, 'sine', 0.045, f * 2); return; }
         tone(f, 0.085, 'triangle', 0.085, f * 1.28);
       },
       dashCharged: function () {
@@ -485,6 +509,7 @@
         tone(340, 0.15, 'sine', 0.08, 680, 0);
         tone(510, 0.12, 'triangle', 0.05, 860, 0.05);
       },
+      count: function () { tone(660, 0.1, 'triangle', 0.09, 660); },
       coin: function () {
         tone(987.77, 0.07, 'sine', 0.08, 1318.51, 0);
         tone(1318.51, 0.12, 'triangle', 0.07, 1760, 0.05);
@@ -539,20 +564,18 @@
     });
   }
 
-  // Parse #c= challenge hash: #c=<mode>-<rows>-<score>-<dashes>-<date>
+  // Parse #c= challenge hash: #c=<e|d>-<rows>-<score>-<dashes>-<date>. Old Daily links start with d and open Endless too
   function parseChallengeHash() {
     const h = global.location.hash || '';
     if (!h.startsWith('#c=')) return null;
     const raw = h.slice(3).trim();
     const parts = raw.split('-');
     if (parts.length < 4) return null;
-    const mode = parts[0] === 'e' ? 'endless' : 'daily';
     const rows = Math.max(0, Math.min(9999, parseInt(parts[1], 10) || 0));
     const score = Math.max(0, Math.min(999999, parseInt(parts[2], 10) || 0));
     const dashes = Math.max(0, Math.min(999, parseInt(parts[3], 10) || 0));
-    const date = parts.slice(4).join('-') || getTodayKey();
     if (rows === 0 && score === 0) return null;
-    return { mode, rows, score, dashes, date };
+    return { rows, score, dashes };
   }
 
   // Main Game Controller
@@ -560,20 +583,16 @@
   let lang = I18N.detectInitialLang();
   let persisted = loadPersisted();
   let activeChallenge = parseChallengeHash();
-  let gameMode = activeChallenge
-    ? (activeChallenge.mode === 'endless' ? 'endless' : 'daily')
-    : (persisted.preferredMode === 'daily' || persisted.preferredMode === 'endless' ? persisted.preferredMode : 'stage');
-  if (gameMode === 'endless' && !activeChallenge && !persisted.endlessOpen) gameMode = 'stage';
+  let gameMode = activeChallenge ? 'endless' : persisted.preferredMode;
   let currentStageId = Math.max(1, Math.min(STAGES.length, persisted.unlockedStage || 1));
-  let seedDate = activeChallenge && activeChallenge.mode === 'daily' ? activeChallenge.date : getTodayKey();
   let rng = mulberry32(1);
   let lastRunResult = null;
   let stageRunCounter = 0;
 
   // Game State
   const state = {
-    phase: 'idle', // 'idle' | 'playing' | 'clearing' | 'dying' | 'gameover'
-    runSeedDate: seedDate,
+    phase: 'idle', // 'idle' | 'playing' | 'paused' | 'resuming' | 'clearing' | 'dying' | 'gameover'
+    resumeTimer: 0,
     stageId: currentStageId,
     stageConfig: getStageConfig(currentStageId),
     stageTotalCoins: 6,
@@ -679,7 +698,7 @@
     const ids = [
       'game-frame', 'play-workspace', 'game-canvas', 'canvas-wrap', 'card-canvas',
       'ui-game-title', 'hud-coins-total',
-      'btn-mode-stage', 'btn-mode-daily', 'btn-mode-endless',
+      'btn-mode-stage', 'btn-mode-endless',
       'btn-sound', 'icon-sound-label', 'btn-settings', 'settings-popover', 'ui-setting-left', 'btn-left-handed', 'btn-settings-close',
       'lang-select',
       'challenge-banner', 'ui-challenge-badge', 'ui-challenge-text', 'btn-clear-challenge',
@@ -711,8 +730,10 @@
       'shop-canvas', 'shop-pick', 'btn-shop-act', 'btn-home-review', 'sheet-review', 'ui-rev-title', 'ui-rev-fun', 'rev-stars', 'ui-rev-level', 'rev-levels', 'rev-text', 'ui-rev-note', 'rev-msg', 'btn-rev-send', 'btn-rev-close', 'nick-input', 'btn-nick-dice', 'nick-error', 'btn-nick-ok',
       'sheet-shop', 'ui-shop-title', 'ui-shop-note', 'shop-coins', 'shop-grid', 'btn-shop-close',
       'home-screen', 'home-dim', 'home-coins', 'home-stars', 'home-lang', 'home-nango', 'ui-home-title',
-      'btn-home-stage', 'ui-home-stage', 'ui-home-stage-sub', 'btn-home-endless', 'ui-home-endless', 'ui-home-endless-sub', 'ui-home-endless-ico',
-      'btn-home-rank', 'ui-home-rank', 'btn-home-shop', 'ui-home-shop', 'btn-home-settings', 'ui-home-settings', 'btn-home-daily',
+      'btn-home-stage', 'ui-home-stage', 'ui-home-stage-sub', 'btn-home-endless', 'ui-home-endless', 'ui-home-endless-sub', 
+      'btn-home-rank', 'ui-home-rank', 'btn-home-shop', 'ui-home-shop', 'btn-home-settings', 'ui-home-settings', 'ui-home-endless-race',
+      'pause-panel', 'ui-pause-title', 'ui-pause-sub', 'btn-pause-go', 'btn-pause-again', 'btn-pause-home', 'btn-stage-close', 'btn-stage-again',
+      'shop-tabs', 'ui-shop-kind', 'shop-name-tag',
       'btn-home', 'btn-result-home', 'ui-settings-title', 'ui-setting-sound', 'btn-set-sound', 'rank-mine',
       'sheet-rank', 'btn-rank-week', 'btn-rank-all', 'rank-list', 'rank-status', 'btn-rank-name', 'btn-rank-play', 'btn-rank-close'
     ];
@@ -768,12 +789,27 @@
     ].filter(Boolean);
   }
 
+  // While a run is paused the map only marks a stage (pickStage). The run ends only when the player starts another one.
+  let pickStage = 0;
   function renderStageMap() {
     const grid = dom['stage-map-grid'];
     if (!grid) return;
     grid.innerHTML = '';
 
-    const selectedCfg = getStageConfig(currentStageId);
+    const paused = state.phase === 'paused' && gameMode === 'stage';
+    const selectedId = paused && pickStage ? pickStage : currentStageId;
+    const choose = function (id) {
+      if (paused) {
+        pickStage = id;
+        renderStageMap();
+      } else {
+        currentStageId = id;
+        resetRun();
+      }
+    };
+    dom['btn-stage-close'].hidden = !paused;
+    dom['btn-stage-again'].hidden = !paused || selectedId !== state.stageId;
+    const selectedCfg = getStageConfig(selectedId);
     const world = selectedCfg.district;
     dom['ui-stage-zone-tag'].textContent = t('district' + world);
     const tabs = dom['stage-world-tabs'];
@@ -788,8 +824,7 @@
       tab.disabled = !open;
       tab.setAttribute('aria-label', t('district' + w));
       tab.addEventListener('click', function () {
-        currentStageId = Math.min(persisted.unlockedStage, first + 4);
-        resetRun();
+        choose(Math.min(persisted.unlockedStage, first + 4));
       });
       tabs.appendChild(tab);
     });
@@ -800,7 +835,7 @@
       len: selectedCfg.length,
       time: selectedCfg.targetTime
     }) + `\n${'🔥'.repeat(Math.ceil(selectedCfg.id / 4))} ${stageHazards(selectedCfg).join('')}`;
-    dom['ui-stage-ready-cue'].textContent = t('stageReadyCue');
+    dom['ui-stage-ready-cue'].textContent = !paused ? t('stageReadyCue') : selectedId === state.stageId ? `▶ ${t('resumeBtn')}` : t('stageGo', { id: selectedId });
 
     STAGES.filter(function (stg) { return stg.district === world; }).forEach(function (stg) {
       const btn = document.createElement('button');
@@ -815,10 +850,10 @@
         btn.disabled = true;
       } else {
         if (stars > 0) btn.classList.add('is-cleared');
-        if (stg.id === currentStageId) btn.classList.add('is-selected');
+        if (stg.id === selectedId) btn.classList.add('is-selected');
       }
       btn.dataset.stageId = String(stg.id);
-      btn.setAttribute('aria-label', `Stage ${stg.id}`);
+      btn.setAttribute('aria-label', t('aStageN', { n: stg.id }));
 
       const numSpan = document.createElement('span');
       numSpan.className = 'stage-num';
@@ -834,8 +869,7 @@
       if (unlocked) {
         btn.addEventListener('click', function (e) {
           if (e && e.detail > 0) e.currentTarget.blur();
-          currentStageId = stg.id;
-          resetRun();
+          choose(stg.id);
         });
       }
       grid.appendChild(btn);
@@ -849,7 +883,6 @@
 
     dom['ui-game-title'].textContent = t('gameTitle');
     dom['btn-mode-stage'].textContent = t('modeStage');
-    dom['btn-mode-daily'].textContent = t('modeDaily');
     dom['btn-mode-endless'].textContent = t('modeEndless');
     dom['ui-setting-left'].textContent = t('settingLeftHanded');
     dom['ui-slow-active'].textContent = t('slowActive');
@@ -857,7 +890,6 @@
     dom['ui-leg-slow'].textContent = t('legSlow');
     dom['ui-leg-dash'].textContent = t('legDash');
     dom['ui-leg-rain'].textContent = t('legRain');
-    dom['btn-open-map'].textContent = t('mapBtn');
     dom['ui-guide-jump'].textContent = t('guideJump');
     dom['ui-endless-rec-text'].textContent = t('endlessRecText');
     dom['btn-try-endless'].textContent = t('tryEndlessBtn');
@@ -888,31 +920,41 @@
     dom['ui-setting-music'].textContent = t('musicLabel');
     dom['ui-shop-title'].textContent = t('shopTitle');
     dom['ui-shop-note'].textContent = t('shopNote');
-    dom['btn-panel-shop'].textContent = dom['btn-hint-shop'].textContent = `👕 ${t('shopTitle')}`;
+    dom['btn-panel-shop'].textContent = dom['btn-hint-shop'].textContent = `🛍️ ${t('shopTitle')}`;
+    dom['btn-panel-rank'].textContent = dom['btn-hint-rank'].textContent = `🏆 ${t('homeRank')}`;
+    dom['btn-open-rank'].setAttribute('aria-label', t('homeRank'));
     dom['ui-nick-hint'].textContent = t('nickHint');
     dom['ui-nick-title'].textContent = t('nickTitle');
     dom['btn-nick-ok'].textContent = t('nickOk');
     applyReviewWords();
     updateMusicUI();
+    dom['ui-pause-title'].textContent = t('pauseTitle');
+    dom['btn-pause-go'].textContent = `▶ ${t('resumeBtn')}`;
+    dom['btn-pause-again'].textContent = `↺ ${t('restartBtn')}`;
+    dom['btn-stage-again'].textContent = `↺ ${t('restartBtn')}`;
+    dom['btn-pause-home'].textContent = `🏠 ${t('homeBtn')}`;
+    dom['btn-stage-close'].setAttribute('aria-label', t('resumeBtn'));
     dom['btn-home'].setAttribute('aria-label', t('homeBtn'));
     dom['btn-home'].title = t('homeBtn');
     dom['btn-result-home'].textContent = `🏠 ${t('homeBtn')}`;
     dom['ui-settings-title'].textContent = t('homeSettings');
+    if (openSheetId === 'sheet-shop') renderShop();
     dom['ui-setting-sound'].textContent = t('settingSound');
+    applyV34Words();
     renderHome();
 
     const isKo = lang === 'ko';
     const trustSuffix = isKo ? 'ko/' : '';
     if (dom['link-about']) {
-      dom['link-about'].textContent = isKo ? '소개' : 'About';
+      dom['link-about'].textContent = t('linkAbout');
       dom['link-about'].href = '../about/' + trustSuffix;
     }
     if (dom['link-privacy']) {
-      dom['link-privacy'].textContent = isKo ? '개인정보' : 'Privacy';
+      dom['link-privacy'].textContent = t('linkPrivacy');
       dom['link-privacy'].href = '../privacy/' + trustSuffix;
     }
     if (dom['link-contact']) {
-      dom['link-contact'].textContent = isKo ? '문의' : 'Contact';
+      dom['link-contact'].textContent = t('linkContact');
       dom['link-contact'].href = '../contact/' + trustSuffix;
     }
 
@@ -928,6 +970,46 @@
     }
   }
 
+  // v3.4: the last English words (screen-reader names, ranking sheet, settings, data note) follow the language too
+  function applyV34Words() {
+    const $ = function (id) { return document.getElementById(id); };
+    const text = function (id, key) { const e = $(id); if (e) e.textContent = t(key); };
+    const aria = function (sel, key, alsoTitle) {
+      document.querySelectorAll(sel).forEach(function (e) { e.setAttribute('aria-label', t(key)); if (alsoTitle) e.title = t(alsoTitle); });
+    };
+    text('ui-setting-lang', 'settingLang');
+    text('ui-music-credit', 'musicCredit');
+    text('ui-rank-title', 'rankTitle');
+    text('btn-rank-week', 'rankWeek');
+    text('btn-rank-all', 'rankAll');
+    text('btn-rank-play', 'rankPlay');
+    text('ui-data-note', 'dataNote');
+    text('link-about', 'linkAbout');
+    text('link-privacy', 'linkPrivacy');
+    text('link-contact', 'linkContact');
+    aria('.stage-section', 'aGame');
+    aria('#hud-coin-bank', 'aCoins');
+    aria('#btn-sound', 'aSound', 'aSoundT');
+    aria('#btn-settings, #settings-popover', 'homeSettings', 'homeSettings');
+    $('settings-popover').removeAttribute('title');
+    aria('#hud-dash-meter', 'aDash');
+    aria('#control-deck', 'aControls');
+    aria('#btn-ctrl-left', 'aLeft');
+    aria('#btn-ctrl-right', 'aRight');
+    aria('#btn-ctrl-up', 'aUp');
+    aria('#home-screen', 'aHomeScreen');
+    aria('#home-lang, #lang-select', 'settingLang');
+    aria('#btn-settings-close, #btn-shop-close, #btn-rank-close, #btn-rev-close, .sheet-close', 'aClose');
+    aria('#btn-nick-dice', 'aDice');
+    aria('#stage-world-tabs', 'aWorlds');
+    aria('#stage-map-grid', 'aMap');
+    aria('#result-stars-display', 'aStars');
+    aria('#hud-mode-pills', 'aModes');
+    aria('#site-info-nav', 'aSite');
+    aria('#btn-clear-challenge', 'aDismiss');
+    if (dom['btn-revive']) dom['btn-revive'].textContent = t('reviveBtn', { n: REVIVE_COST });
+  }
+
   function updateSoundButton() {
     const on = SFX.isEnabled();
     dom['btn-sound'].setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -938,18 +1020,10 @@
 
   function updateModeUI() {
     dom['btn-mode-stage'].classList.toggle('is-active', gameMode === 'stage');
-    dom['btn-mode-daily'].classList.toggle('is-active', gameMode === 'daily');
     dom['btn-mode-endless'].classList.toggle('is-active', gameMode === 'endless');
-    dom['btn-mode-endless'].classList.toggle('is-recommended', persisted.endlessOpen);
-    dom['btn-mode-endless'].textContent = (persisted.endlessOpen ? '' : '🔒') + t('modeEndless');
-
-    dom['btn-open-map'].hidden = gameMode !== 'stage';
-
-    if (gameMode === 'daily') {
-      dom['ui-seed-tag'].textContent = `${t('seedDaily')} · ${seedDate}`;
-    } else if (gameMode === 'endless') {
-      dom['ui-seed-tag'].textContent = t('seedEndless');
-    }
+    dom['btn-mode-endless'].textContent = t('modeEndless');
+    dom['ui-seed-tag'].textContent = persisted.bestDistance > 0 ? t('homeBest', { n: persisted.bestDistance }) : t('seedEndless');
+    syncPauseButton();
 
     if (persisted.streakDays > 0) {
       dom['ui-streak-tag'].hidden = false;
@@ -1004,11 +1078,7 @@
       dom['metric-box-2'].classList.remove('is-overtime');
 
       dom['ui-label-col3'].textContent = t('labelBest');
-      const dailyKey = state.runSeedDate || seedDate;
-      const bestDisplay = gameMode === 'daily'
-        ? Math.max(Number(persisted.dailyBest[dailyKey]) || 0, state.maxRow)
-        : Math.max(persisted.bestDistance, state.maxRow);
-      dom['hud-val-3'].textContent = String(bestDisplay);
+      dom['hud-val-3'].textContent = String(Math.max(persisted.bestDistance, state.maxRow));
     }
 
     const pipsLit = state.dashReady ? 3 : Math.min(3, state.comboStreak);
@@ -1034,7 +1104,7 @@
     }
   }
 
-  // Difficulty zone (also drives the shared daily layout, so its rules must not change)
+  // Difficulty zone of Endless, district of a stage
   function getZone(row) {
     if (gameMode === 'stage') return Math.min(3, state.stageConfig.district);
     if (row < 20) return 0;
@@ -1075,28 +1145,13 @@
       count = Math.floor(want) + (useRng() < want - Math.floor(want) ? 1 : 0);
       minGap = 2.7;
     } else {
+      // Endless: one or two cars for the first 80 rows, a third fades in until row 130, a fourth scooter after that
       minGap = row < 20 ? 5.4 : row < 45 ? 5.1 : row < 75 ? 4.6 : 3.4;
-      if (row <= 4) {
-        count = 1;
-      } else if (kind === 'cart') {
-        count = row < 18
-          ? 1
-          : row < 35
-            ? (useRng() < 0.42 ? 2 : 1)
-            : row < 80
-              ? 2
-              : row < 105
-                ? (useRng() < 0.35 ? 3 : 2)
-                : (useRng() < 0.6 ? 3 : 2);
-      } else {
-        count = row < 15
-          ? (useRng() < 0.48 ? 2 : 1)
-          : row < 80
-            ? 2
-            : row < 98
-              ? (useRng() < 0.35 ? 3 : 2)
-              : (useRng() < 0.35 ? 4 : 3);
-      }
+      const third = Math.max(0, Math.min(1, (row - 80) / 50));
+      if (row < 20) count = 1;
+      else if (kind === 'cart') count = row < 32 ? 1 : row < 45 ? (useRng() < 0.5 ? 2 : 1) : useRng() < third * 0.75 ? 3 : 2;
+      else if (row < 36) count = useRng() < 0.2 + (row - 20) * 0.04 ? 2 : 1;
+      else count = row >= 130 && useRng() < Math.min(0.5, (row - 130) / 120) ? 4 : useRng() < third ? 3 : 2;
     }
 
     if (customOpts && customOpts.stage) {
@@ -1420,7 +1475,7 @@
     state.maxGeneratedRow = len + 12;
   }
 
-  // Procedural Daily / Endless Lane Generator (preserved from v1)
+  // Procedural Endless lane generator
   function generateLane(row) {
     if (state.lanes.has(row)) return state.lanes.get(row);
 
@@ -1485,12 +1540,12 @@
         if (l && l.type !== 'sidewalk') runRoad += 1;
         else break;
       }
-      const maxRoadStreak = zone === 0 ? 2 : zone <= 2 ? 3 : (row < 95 ? 4 : 5);
+      const maxRoadStreak = row < 30 ? 2 : zone <= 2 ? 3 : (row < 95 ? 4 : 5);
       if (runRoad >= maxRoadStreak) {
         type = 'sidewalk';
-      } else if (row === 22 || (row >= 20 && prevLane && prevLane.type !== 'rail' && rng() < (zone === 1 ? 0.13 : zone === 2 ? 0.17 : 0.22))) {
+      } else if (row === 36 || (row > 36 && prevLane && prevLane.type !== 'rail' && rng() < (zone === 1 ? 0.13 : zone === 2 ? 0.17 : 0.22))) {
         type = 'rail';
-      } else if (prevLane && prevLane.type !== 'sidewalk' && rng() < (zone === 0 ? 0.42 : zone === 1 ? 0.34 : zone === 2 ? 0.26 : 0.18)) {
+      } else if (prevLane && prevLane.type !== 'sidewalk' && rng() < (row < 30 ? 0.62 : zone === 0 ? 0.42 : zone === 1 ? 0.34 : zone === 2 ? 0.26 : 0.18)) {
         type = 'sidewalk';
       } else {
         type = 'road';
@@ -1555,20 +1610,20 @@
     let baseSpeed;
     if (zone === 0) {
       baseSpeed = kind === 'cart'
-        ? (0.52 + row * 0.004 + rng() * 0.10)
-        : (0.62 + row * 0.007 + rng() * 0.12);
+        ? (0.42 + row * 0.006 + rng() * 0.08)
+        : (0.50 + row * 0.008 + rng() * 0.10);
     } else if (zone === 1) {
       baseSpeed = kind === 'cart'
-        ? (0.58 + (row - 20) * 0.008 + rng() * 0.12)
-        : (0.72 + (row - 20) * 0.009 + rng() * 0.14);
+        ? (0.54 + (row - 20) * 0.010 + rng() * 0.12)
+        : (0.66 + (row - 20) * 0.011 + rng() * 0.14);
     } else if (zone === 2) {
       baseSpeed = kind === 'cart'
         ? (0.74 + (row - 40) * 0.011 + rng() * 0.15)
         : (0.88 + (row - 40) * 0.013 + rng() * 0.18);
     } else {
       baseSpeed = kind === 'cart'
-        ? (1.12 + Math.min(2.4, (row - 70) * 0.036) + rng() * 0.30)
-        : (1.32 + Math.min(3.0, (row - 70) * 0.046) + rng() * 0.38);
+        ? (1.07 + Math.min(2.4, (row - 70) * 0.029) + rng() * 0.30)
+        : (1.27 + Math.min(3.0, (row - 70) * 0.037) + rng() * 0.38);
     }
     const speed = row <= 4 ? Math.min(baseSpeed, 0.88) : baseSpeed;
 
@@ -1588,7 +1643,7 @@
     }
 
     let charmCol = -1;
-    if (row >= 3 && rng() < 0.26) {
+    if (row >= 3 && rng() < 0.4) {
       const cc = 1 + Math.floor(rng() * (COLS - 2));
       if (!puddles.includes(cc)) charmCol = cc;
     }
@@ -1668,8 +1723,81 @@
     return zoneBpms[state.currentZone] || 110;
   }
 
+  // ----- pause: the run stays as it is, and goes on after a 3 second count -----
+  function pauseRun() {
+    if (atHome || (state.phase !== 'playing' && state.phase !== 'resuming')) return false;
+    state.phase = 'paused';
+    state.inputQueue = [];
+    clearCanvasHoldTimer();
+    canvasPointer.active = false;
+    canvasPointer.id = null;
+    activeCtrlPointers.forEach(function (info) { if (info.btn) info.btn.classList.remove('is-pressed'); });
+    activeCtrlPointers.clear();
+    clearFwdHold();
+    SFX.stopBeat();
+    BGM.duck(true);
+    if (gameMode === 'stage') {
+      pickStage = state.stageId;
+      renderStageMap();
+      dom['stage-start-panel'].hidden = false;
+    } else {
+      dom['ui-pause-sub'].textContent = `${t('labelRows')} ${state.maxRow} · ${t('homeBest', { n: Math.max(persisted.bestDistance, state.maxRow) })}`;
+      dom['pause-panel'].hidden = false;
+    }
+    syncPauseButton();
+    return true;
+  }
+
+  function resumeRun() {
+    if (state.phase !== 'paused') return;
+    closeSheet();
+    pickStage = 0;
+    dom['stage-start-panel'].hidden = true;
+    dom['pause-panel'].hidden = true;
+    state.phase = 'resuming';
+    state.resumeTimer = 3;
+    SFX.count();
+    syncPauseButton();
+  }
+
+  function stageCue() {
+    SFX.unlock();
+    if (state.phase === 'paused') {
+      if (!pickStage || pickStage === state.stageId) {
+        resumeRun();
+      } else {
+        currentStageId = pickStage;
+        resetRun({ autoStart: true });
+      }
+    } else if (gameMode === 'stage' && state.phase === 'idle') {
+      beginPlayingPhase();
+    }
+  }
+
+  function syncPauseButton() {
+    const btn = dom['btn-open-map'];
+    const busy = state.phase === 'playing' || state.phase === 'resuming';
+    btn.hidden = !busy;
+    // While Nango runs, only the pause button stays in the top bar
+    dom['game-frame'].classList.toggle('is-running', state.phase !== 'idle' && state.phase !== 'paused' && state.phase !== 'gameover');
+    btn.textContent = gameMode === 'stage' ? `▦ ${t('mapBtn')}` : `⏸ ${t('pauseBtn')}`;
+  }
+
+  // A run left before its end (other stage, other mode, home) still pays its coins and counts as a record
+  function keepUnfinishedRun() {
+    if (state.phase === 'idle' || state.phase === 'gameover') return;
+    persisted.coins += bankRunCoins();
+    if (gameMode === 'endless' && state.maxRow >= 3) {
+      persisted.bestDistance = Math.max(persisted.bestDistance, state.maxRow);
+      persisted.bestScore = Math.max(persisted.bestScore, state.score);
+      sendRecord({ rows: state.maxRow, score: state.score }, state.runTime);
+    }
+    savePersisted(persisted);
+  }
+
   // Reset / Start new run (< 50ms instant restart!)
   function resetRun(opts) {
+    keepUnfinishedRun();
     clearCanvasHoldTimer();
     clearFwdHold();
     SFX.stopBeat();
@@ -1677,7 +1805,9 @@
     BGM.duck(false);
 
     state.phase = 'idle';
-    state.runSeedDate = seedDate;
+    state.resumeTimer = 0;
+    pickStage = 0;
+    dom['pause-panel'].hidden = true;
     state.stageId = currentStageId;
     state.stageConfig = getStageConfig(currentStageId);
     state.runCoins = 0;
@@ -1738,10 +1868,7 @@
     if (gameMode === 'stage') {
       generateStageBoard(state.stageConfig);
     } else {
-      const seedStr = gameMode === 'daily'
-        ? `nango-daily-${seedDate}`
-        : `nango-endless-${Date.now()}-${Math.floor(Math.random() * 1e9)}`;
-      rng = mulberry32(hashString(seedStr));
+      rng = mulberry32(hashString(`nango-endless-${Date.now()}-${Math.floor(Math.random() * 1e9)}`));
       ensureLanesUpTo(26);
     }
 
@@ -1774,6 +1901,7 @@
   function beginPlayingPhase() {
     if (atHome || state.phase !== 'idle') return;
     state.phase = 'playing';
+    syncPauseButton();
     dom['stage-start-panel'].hidden = true;
     dom['start-hint'].hidden = true;
     SFX.setBeatTempo(getActiveBpm(), false);
@@ -1924,7 +2052,7 @@
 
   // Attempt player move ('up' | 'down' | 'left' | 'right' | 'dash')
   function queueOrDoAction(action, opts) {
-    if (atHome || state.phase === 'dying' || state.phase === 'gameover' || state.phase === 'clearing') return;
+    if (atHome || (state.phase !== 'idle' && state.phase !== 'playing')) return;
     SFX.unlock();
     state.lastInputFrame = state.frameCount;
 
@@ -2133,7 +2261,7 @@
     const wasDash = p.moveKind === 'dash';
     const wasProbe = p.moveKind === 'dashProbe';
 
-    if (persisted.trail && !wasProbe) {
+    if (persisted.worn.trail && !wasProbe) {
       state.trail.push({ x: p.fromCol, y: p.fromRow, life: 1 });
       if (state.trail.length > 12) state.trail.shift();
     }
@@ -2162,6 +2290,13 @@
       state.score += gained * 10;
 
       if (gameMode !== 'stage') {
+        // Every 10 rows pay a few coins, so a run that went far is worth more than many short ones
+        for (let m = Math.floor((state.maxRow - gained) / 10) + 1; m * 10 <= state.maxRow; m += 1) {
+          const bonus = Math.min(5, 2 + m);
+          state.runCoins += bonus;
+          addPopup(p.col + 0.5, p.row + 1.1, `${m * 10} · ● +${bonus}`, '#fde047');
+          SFX.coin();
+        }
         const newTheme = getTheme(state.maxRow);
         if (newTheme !== state.currentTheme) {
           state.currentTheme = newTheme;
@@ -2292,6 +2427,7 @@
 
     const prevStars = Number(persisted.stageStars[String(stg.id)]) || 0;
     const isNewBest = stars > prevStars;
+    const starCoins = Math.max(0, stars - prevStars) * 10; // each new star pays 10 coins, once
     persisted.stageStars[String(stg.id)] = Math.max(prevStars, stars);
 
     const roundedTime = Math.round(state.runTime * 10) / 10;
@@ -2303,10 +2439,9 @@
     if (stg.id < STAGES.length && persisted.unlockedStage <= stg.id) {
       persisted.unlockedStage = stg.id + 1;
     }
-    if (stg.id >= 10) persisted.endlessOpen = true;
 
     persisted.totalRuns += 1;
-    persisted.coins += bankRunCoins();
+    persisted.coins += bankRunCoins() + starCoins;
     if (state.dashesUsed > persisted.bestDashes) persisted.bestDashes = state.dashesUsed;
     updateStreak();
 
@@ -2335,6 +2470,7 @@
       metCoins: metCoins,
       metTime: metTime,
       coinsGot: state.runCoins,
+      starCoins: starCoins,
       coinsTotal: state.stageTotalCoins,
       coinNeed: coinNeed,
       timeSec: roundedTime,
@@ -2396,13 +2532,9 @@
       return;
     }
 
-    // Daily / Endless Game Over (preserves v1 exact record attribution)
-    const runDate = state.runSeedDate || seedDate;
-    const prevBestDist = persisted.bestDistance;
-    const prevDailyBest = Number(persisted.dailyBest[runDate]) || 0;
-    const isNewBest = gameMode === 'daily'
-      ? (state.maxRow > prevDailyBest && state.maxRow > 0)
-      : (state.maxRow > prevBestDist && state.maxRow > 0);
+    // Endless game over
+    const prevBest = persisted.bestDistance;
+    const isNewBest = state.maxRow > prevBest;
     state.isNewBest = isNewBest;
 
     persisted.totalRuns += 1;
@@ -2410,15 +2542,11 @@
     if (state.maxRow > persisted.bestDistance) persisted.bestDistance = state.maxRow;
     if (state.score > persisted.bestScore) persisted.bestScore = state.score;
     if (state.dashesUsed > persisted.bestDashes) persisted.bestDashes = state.dashesUsed;
-
-    if (gameMode === 'daily') {
-      persisted.dailyBest[runDate] = Math.max(prevDailyBest, state.maxRow);
-    }
     updateStreak();
 
     const entry = {
       mode: gameMode,
-      date: runDate,
+      date: getTodayKey(),
       rows: state.maxRow,
       score: state.score,
       coins: state.runCoins,
@@ -2432,13 +2560,14 @@
     lastRunResult = {
       outcome: 'run_over',
       mode: gameMode,
-      date: runDate,
+      date: getTodayKey(),
       rows: state.maxRow,
       score: state.score,
       coinsGot: state.runCoins,
       dashes: state.dashesUsed,
       slows: state.slowsTriggered,
       cause: state.deathCause,
+      prevBest: prevBest,
       isNewBest: isNewBest
     };
 
@@ -2446,17 +2575,20 @@
     updateHud();
     updateLifetimeSummary();
     dom['result-overlay'].hidden = false;
+    syncPauseButton();
     track('result', { mode: gameMode });
-    if (gameMode === 'endless') sendRecord(lastRunResult, state.runTime);
+    sendRecord(lastRunResult, state.runTime);
   }
 
   function populateResultOverlay(res) {
+    syncPauseButton();
     dom['stage-stars-box'].hidden = true;
     dom['result-endless-rec'].hidden = true;
     dom['result-next-goal'].hidden = true;
     dom['result-vs-box'].hidden = true;
     dom['btn-revive'].hidden = true;
     dom['btn-result-rank'].hidden = true;
+    syncAdSlots(res);
     dom['result-overlay'].classList.toggle('is-clear', res.outcome === 'stage_clear');
 
     const causeMap = {
@@ -2478,7 +2610,7 @@
       dom['result-nango-img'].src = ASSET_PATHS.excited;
 
       dom['stage-stars-box'].hidden = false;
-      dom['result-stars-display'].textContent = formatStarsStr(res.stars);
+      dom['result-stars-display'].textContent = formatStarsStr(res.stars) + (res.starCoins ? `  ● +${res.starCoins}` : '');
       dom['crit-goal'].textContent = `✓ ${t('critGoal')}`;
       dom['crit-goal'].className = 'crit-pill is-met';
       dom['crit-coins'].textContent = `${res.metCoins ? '✓' : '○'} ${t('critCoins', { got: res.coinsGot, need: res.coinNeed })}`;
@@ -2486,7 +2618,7 @@
       dom['crit-time'].textContent = `${res.metTime ? '✓' : '○'} ${t('critTime', { sec: res.timeSec.toFixed(1), goal: res.targetTime })}`;
       dom['crit-time'].className = `crit-pill${res.metTime ? ' is-met' : ''}`;
 
-      // Stage 10 cleared -> Endless Mode and its world ranking open
+      // Stage 10 cleared -> a good moment for Endless and its world ranking
       if (res.stageId === 10) {
         dom['result-endless-rec'].hidden = false;
       }
@@ -2536,10 +2668,8 @@
       return;
     }
 
-    // Daily / Endless result
-    dom['result-kicker'].textContent = res.mode === 'daily'
-      ? `${t('kickerDaily')} · ${res.date}`
-      : t('kickerEndless');
+    // Endless result
+    dom['result-kicker'].textContent = t('kickerEndless');
     dom['result-title'].textContent = getRankTitle(res.rows);
     dom['result-cause'].textContent = t(causeMap[res.cause] || 'causeScooter');
     dom['result-new-best'].hidden = !res.isNewBest;
@@ -2553,14 +2683,14 @@
     dom['res-val-2'].textContent = String(res.score);
     dom['ui-res-3'].textContent = t('resCoins');
     dom['res-val-3'].textContent = `+${res.coinsGot || 0}`;
-    dom['ui-res-4'].textContent = t('resDashes');
-    dom['res-val-4'].textContent = String(res.dashes);
+    dom['ui-res-4'].textContent = t('resBest');
+    dom['res-val-4'].textContent = String(persisted.bestDistance);
 
     const nextRank = getNextRankInfo(res.rows);
     dom['result-next-goal'].hidden = false;
-    dom['result-next-goal'].textContent = nextRank
-      ? t('nextRankGoal', { n: nextRank.remaining, title: nextRank.title })
-      : t('maxRankGoal');
+    const toBest = persisted.bestDistance - res.rows;
+    dom['result-next-goal'].textContent = res.raceText
+      || (toBest > 0 ? t('toBest', { n: toBest }) : nextRank ? t('nextRankGoal', { n: nextRank.remaining, title: nextRank.title }) : t('maxRankGoal'));
 
     if (activeChallenge) {
       dom['result-vs-box'].hidden = false;
@@ -2579,10 +2709,8 @@
       });
     }
 
-    if (res.mode === 'endless') {
-      dom['btn-result-rank'].hidden = false;
-      dom['btn-result-rank'].textContent = `🏆 ${res.rankText || 'World Ranking'}`;
-    }
+    dom['btn-result-rank'].hidden = false;
+    dom['btn-result-rank'].textContent = `🏆 ${res.rankText || worldRankText() || t('homeRank')}`;
     dom['btn-play-again'].textContent = t('playAgain');
     dom['btn-secondary-1'].textContent = t('shareCard');
     dom['btn-secondary-3'].textContent = t('challengeBtn');
@@ -2647,7 +2775,7 @@
     const p = state.player;
     if (p.invulnMidAir || p.dashShieldTimer > 0) return;
 
-    // Back-scroll curfew sweep check (Daily / Endless, and stages from 6 on)
+    // Back-scroll curfew sweep check (Endless, and stages from 6 on)
     if ((gameMode !== 'stage' || state.stageConfig.scroll > 0) && p.y < state.cameraRow - 0.15) {
       triggerDeath('scroll');
       return;
@@ -2686,9 +2814,9 @@
 
   function update(dt) {
     state.frameCount += 1;
-    state.time += dt;
+    if (state.phase !== 'paused') state.time += dt;
 
-    if (state.shakeTime > 0) {
+    if (state.phase !== 'paused' && state.shakeTime > 0) {
       state.shakeTime = Math.max(0, state.shakeTime - dt);
     }
     if (state.zoneBannerTimer > 0) {
@@ -2732,6 +2860,23 @@
 
     if (state.phase === 'idle') {
       updateLanes(dt);
+      return;
+    }
+
+    if (state.phase === 'paused') return;
+
+    if (state.phase === 'resuming') {
+      const before = Math.ceil(state.resumeTimer);
+      state.resumeTimer -= dt;
+      if (state.resumeTimer <= 0) {
+        state.phase = 'playing';
+        BGM.duck(false);
+        SFX.setBeatTempo(getActiveBpm(), state.slowTimer > 0);
+        SFX.startBeat(getActiveBpm());
+        syncPauseButton();
+      } else if (Math.ceil(state.resumeTimer) < before) {
+        SFX.count();
+      }
       return;
     }
 
@@ -2947,7 +3092,7 @@
       ctx.font = `900 ${Math.max(11, Math.round(tileSize * 0.28))}px system-ui, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('★ GOAL ★', viewW / 2, by + bh / 2 + 0.5);
+      ctx.fillText(`★ ${t('goalSign')} ★`, viewW / 2, by + bh / 2 + 0.5);
       return;
     }
 
@@ -3045,7 +3190,7 @@
           ctx.font = `900 ${Math.round(tileSize * 0.23)}px system-ui, sans-serif`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText('SLOW', cx, cy);
+          fitText(t('padSlow'), cx, cy, tileSize * 0.52, Math.round(tileSize * 0.23));
         } else {
           ctx.fillStyle = 'rgba(74, 222, 128, 0.25)';
           ctx.beginPath();
@@ -3055,7 +3200,7 @@
           ctx.font = `900 ${Math.round(tileSize * 0.24)}px system-ui, sans-serif`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText('OK', cx, cy);
+          ctx.fillText('✓', cx, cy);
         }
       }
 
@@ -3414,7 +3559,60 @@
     ctx.stroke();
   }
 
+  // One word that must fit inside the pad: the letters shrink until the word is narrow enough
+  function fitText(text, x, y, maxW, size) {
+    let s = size;
+    ctx.font = `900 ${s}px system-ui, sans-serif`;
+    while (s > 6 && ctx.measureText(text).width > maxW) { s -= 0.5; ctx.font = `900 ${s}px system-ui, sans-serif`; }
+    ctx.fillText(text, x, y);
+  }
+
+  // The friend stands on the tile Nango has just left. It has no hit area, and it fades out
+  // before a car or train comes near its tile, so it never covers one.
+  const friend = { fx: START_COL, fy: -1, tx: START_COL, ty: -1, pose: 'back' };
+  function friendSpot() {
+    const p = state.player;
+    if (Math.abs(friend.ty - p.row) > 3 || Math.abs(friend.tx - p.col) > 3 || (p.row === 0 && !p.moving && state.maxRow === 0 && p.col === START_COL)) {
+      friend.fx = friend.tx = p.col;
+      friend.fy = friend.ty = p.row - 1;
+      friend.pose = 'back';
+    }
+    const stays = p.toCol === p.fromCol && p.toRow === p.fromRow;
+    if (p.moving && !stays && (friend.tx !== p.fromCol || friend.ty !== p.fromRow)) {
+      friend.fx = friend.tx;
+      friend.fy = friend.ty;
+      friend.tx = p.fromCol;
+      friend.ty = p.fromRow;
+      friend.pose = friend.tx > friend.fx ? 'right' : friend.tx < friend.fx ? 'left' : friend.ty < friend.fy ? 'front' : 'back';
+    }
+    const u = p.moving && !stays ? Math.min(1, p.moveT) : 1;
+    const e = 1 - Math.pow(1 - u, 2);
+    return { x: friend.fx + (friend.tx - friend.fx) * e, y: friend.fy + (friend.ty - friend.fy) * e, z: Math.sin(u * Math.PI) * 0.22 };
+  }
+  function friendAlpha(s) {
+    let a = 1;
+    [Math.floor(s.y), Math.ceil(s.y), Math.ceil(s.y) + 1].forEach(function (r) {
+      const lane = state.lanes.get(r);
+      if (!lane) return;
+      if (lane.type === 'rail' && lane.railState !== 'idle') a = 0;
+      if (lane.type !== 'road') return;
+      lane.vehicles.forEach(function (v) {
+        const gap = Math.max(v.x - (s.x + 0.78), (s.x + 0.22) - (v.x + v.len));
+        a = Math.min(a, (gap - 0.2) / 0.7);
+      });
+    });
+    return Math.max(0, a);
+  }
+  function renderFriend() {
+    const id = persisted.worn.friend;
+    if (!id) return;
+    const s = friendSpot();
+    const bob = Math.sin(state.time * 5) * tileSize * 0.02;
+    O.drawFriend(ctx, id, friend.pose, (s.x + 0.5) * tileSize, rowToScreenY(s.y) + tileSize * 0.86 - s.z * tileSize + bob, tileSize * 0.66, friendAlpha(s));
+  }
+
   function renderPlayer() {
+    renderFriend();
     const p = state.player;
     const cx = (p.x + 0.5) * tileSize;
     const groundY = rowToScreenY(p.y) + tileSize * 0.52;
@@ -3434,9 +3632,10 @@
       ctx.fillText('▲', cx, targetY);
     }
 
-    if (persisted.trail) {
+    const worn = persisted.worn;
+    if (worn.trail) {
       state.trail.forEach(function (d) {
-        X.drawTrailDot(ctx, persisted.trail, (d.x + 0.5) * tileSize, rowToScreenY(d.y) + tileSize * 0.66, tileSize * 0.2, d.life, state.time * 2);
+        O.drawTrailDot(ctx, worn.trail, (d.x + 0.5) * tileSize, rowToScreenY(d.y) + tileSize * 0.66, tileSize * 0.2, d.life, state.time * 2);
       });
     }
 
@@ -3514,8 +3713,7 @@
         ctx.rotate(Math.sin(state.time * 35) * 0.28);
       }
       ctx.scale(squashX, squashY);
-      ctx.drawImage(sprite, -drawW / 2, -drawH * 0.62, drawW, drawH);
-      if (persisted.hat) X.drawHat(ctx, persisted.hat, pose, -drawW / 2, -drawH * 0.62, drawW, drawH);
+      O.drawNango(ctx, sprite, pose, -drawW / 2, -drawH * 0.62, drawW, drawH, worn);
       ctx.restore();
     } else {
       ctx.fillStyle = '#ffffff';
@@ -3608,6 +3806,22 @@
       ctx.restore();
     }
 
+    if (state.phase === 'resuming') {
+      ctx.fillStyle = 'rgba(8, 11, 22, 0.45)';
+      ctx.fillRect(0, 0, viewW, viewH);
+      const left = Math.ceil(state.resumeTimer);
+      const size = Math.min(viewH * 0.4, 130) * (0.8 + 0.2 * (1 - (left - state.resumeTimer)));
+      ctx.font = `900 ${Math.round(size)}px system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineWidth = 10;
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#0b1020';
+      ctx.strokeText(String(left), viewW / 2, viewH * 0.38);
+      ctx.fillStyle = '#ffc020';
+      ctx.fillText(String(left), viewW / 2, viewH * 0.38);
+    }
+
     if (state.slowTimer > 0) {
       ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
       ctx.lineWidth = 6;
@@ -3679,8 +3893,6 @@
     let badgeText;
     if (res.mode === 'stage') {
       badgeText = t('cardModeStage', { id: res.stageId || 1, stars: formatStarsStr(res.stars || 0) });
-    } else if (res.mode === 'daily') {
-      badgeText = `${t('cardModeDaily')} · ${res.date}`;
     } else {
       badgeText = t('cardModeEndless');
     }
@@ -3801,9 +4013,9 @@
   }
 
   function buildChallengeUrl(res) {
-    const modeFlag = res.mode === 'endless' ? 'e' : 'd';
-    const hash = `#c=${modeFlag}-${res.rows}-${res.score}-${res.dashes || 0}-${res.date || getTodayKey()}`;
     const base = `${global.location.origin}${global.location.pathname}`;
+    if (res.mode === 'stage') return base; // a duel needs an Endless record
+    const hash = `#c=e-${res.rows}-${res.score}-${res.dashes || 0}-${res.date || getTodayKey()}`;
     return `${base}${hash}`;
   }
 
@@ -3964,16 +4176,11 @@
 
   function switchMode(newMode) {
     if (gameMode === newMode) return;
-    if (newMode === 'endless' && !persisted.endlessOpen) {
-      showGameToast(t('endlessLocked'));
-      return;
-    }
+    keepUnfinishedRun(); // before the mode changes: it reads the old one
+    state.phase = 'idle';
     gameMode = newMode;
     persisted.preferredMode = newMode;
     savePersisted(persisted);
-    if (newMode === 'daily') {
-      seedDate = activeChallenge && activeChallenge.mode === 'daily' ? activeChallenge.date : getTodayKey();
-    }
     resetRun();
   }
 
@@ -4003,7 +4210,7 @@
           }
           return;
         }
-        if (state.phase === 'dying' || state.phase === 'clearing') return;
+        if (state.phase !== 'idle' && state.phase !== 'playing') return;
         e.preventDefault();
         SFX.unlock();
 
@@ -4054,7 +4261,7 @@
 
     // Existing Canvas Tap / Swipe / 0.2s Hold preserved 100%
     canvas.addEventListener('pointerdown', function (e) {
-      if (state.phase === 'gameover' || state.phase === 'dying' || state.phase === 'clearing') return;
+      if (state.phase !== 'idle' && state.phase !== 'playing') return;
       e.preventDefault();
       SFX.unlock();
       canvasPointer.active = true;
@@ -4096,7 +4303,7 @@
       const shouldHop = !canvasPointer.swipeFired && !canvasPointer.holdFired;
       canvasPointer.active = false;
       canvasPointer.id = null;
-      if (shouldHop && state.phase !== 'gameover' && state.phase !== 'dying' && state.phase !== 'clearing') {
+      if (shouldHop) {
         queueOrDoAction('up');
       }
     }
@@ -4144,6 +4351,11 @@
         }
         return;
       }
+      if (k === 'Escape' || k === 'p' || k === 'P') {
+        if (state.phase === 'paused') resumeRun();
+        else pauseRun();
+        return;
+      }
       if (interactive) return;
       if (k === 'ArrowUp' || k === 'w' || k === 'W') {
         e.preventDefault();
@@ -4168,10 +4380,6 @@
       if (e && e.detail > 0) e.currentTarget.blur();
       switchMode('stage');
     });
-    dom['btn-mode-daily'].addEventListener('click', function (e) {
-      if (e && e.detail > 0) e.currentTarget.blur();
-      switchMode('daily');
-    });
     dom['btn-mode-endless'].addEventListener('click', function (e) {
       if (e && e.detail > 0) e.currentTarget.blur();
       switchMode('endless');
@@ -4194,24 +4402,17 @@
       resizeCanvas();
     });
 
-    // Open Stage Map button in footer
+    // Footer button: choose a stage (stage mode) or pause (Endless). Both stop the run without ending it
     dom['btn-open-map'].addEventListener('click', function (e) {
       if (e && e.detail > 0) e.currentTarget.blur();
-      if (gameMode !== 'stage') {
-        switchMode('stage');
-      } else {
-        resetRun({ autoStart: false });
-      }
+      if (!pauseRun() && gameMode === 'stage' && state.phase === 'gameover') resetRun({ autoStart: false });
     });
 
     // Clickable "Press ▲ to start" cue button on Stage Map
     if (dom['ui-stage-ready-cue']) {
       dom['ui-stage-ready-cue'].addEventListener('click', function (e) {
         if (e && e.detail > 0) e.currentTarget.blur();
-        if (gameMode === 'stage' && state.phase === 'idle') {
-          SFX.unlock();
-          beginPlayingPhase();
-        }
+        stageCue();
       });
     }
 
@@ -4226,12 +4427,12 @@
       if (activeChallenge) {
         closeSheet();
         leaveHome(); // a friend's link goes straight to that duel
-        gameMode = activeChallenge.mode === 'endless' ? 'endless' : 'daily';
-        if (activeChallenge.mode === 'daily') seedDate = activeChallenge.date;
+        keepUnfinishedRun();
+        state.phase = 'idle';
+        gameMode = 'endless';
         updateChallengeBanner();
         resetRun();
       } else {
-        seedDate = getTodayKey();
         updateChallengeBanner();
         if (atHome) return;
         if (state.phase === 'gameover' && lastRunResult) {
@@ -4279,7 +4480,7 @@
     });
 
     dom['btn-play-again'].addEventListener('click', function (e) {
-      handlePrimaryResultAction();
+      adBetweenRounds(handlePrimaryResultAction);
     });
 
     // One gate for every button on the result screen (see resultLocked)
@@ -4325,13 +4526,13 @@
       persisted = createDefaultPersisted({
         soundEnabled: SFX.isEnabled(),
         leftHanded: persisted.leftHanded,
-        preferredMode: 'stage',
+        preferredMode: gameMode,
         musicEnabled: persisted.musicEnabled,
         nick: persisted.nick,
         deviceKey: persisted.deviceKey,
         nickSynced: persisted.nickSynced
       });
-      gameMode = 'stage';
+      state.phase = 'idle'; // the run on screen is cleared too, so its coins must not come back
       savePersisted(persisted);
       try {
         if (global.localStorage) global.localStorage.removeItem(STORAGE_KEY_V1);
@@ -4348,6 +4549,11 @@
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) {
         SFX.stopBeat();
+        pauseRun(); // a call or another app must not cost the run
+        if (state.runCoins > state.bankedCoins) {
+          persisted.coins += bankRunCoins();
+          savePersisted(persisted);
+        }
       } else if (state.phase === 'playing' && SFX.isEnabled()) {
         SFX.startBeat(getActiveBpm());
       }
@@ -4373,7 +4579,7 @@
   }
 
   function openSheet(id) {
-    if (state.phase === 'playing' || state.phase === 'dying' || state.phase === 'clearing') return false;
+    if (state.phase === 'playing' || state.phase === 'resuming' || state.phase === 'dying' || state.phase === 'clearing') return false;
     if (openSheetId) dom[openSheetId].hidden = true;
     openSheetId = id;
     dom[id].hidden = false;
@@ -4381,7 +4587,6 @@
       dom['nick-input'].value = persisted.nick || X.Board.suggest();
       dom['nick-error'].textContent = '';
     } else if (id === 'sheet-shop') {
-      dom['ui-shop-note'].textContent = t('shopNote');
       shopPick = null;
       renderShop();
       if (!shopFrame) shopFrame = global.requestAnimationFrame(drawShopPreview);
@@ -4397,6 +4602,10 @@
 
   function closeSheet() {
     if (!openSheetId) return;
+    if (openSheetId === 'sheet-shop') {
+      markSeen(shopKind);
+      dom['btn-home-shop'].classList.toggle('has-new', hasNewItems());
+    }
     dom[openSheetId].hidden = true;
     openSheetId = '';
   }
@@ -4411,7 +4620,6 @@
 
   function dropChallenge() {
     activeChallenge = null;
-    seedDate = getTodayKey();
     try {
       global.history.replaceState(null, '', global.location.pathname + global.location.search);
     } catch (_) {
@@ -4439,6 +4647,7 @@
     resetRun();
     setHomeShown(true);
     renderHome();
+    refreshRankNote();
   }
 
   function leaveHome() {
@@ -4455,19 +4664,20 @@
     dom['ui-home-stage'].textContent = t('homeStage');
     dom['ui-home-stage-sub'].textContent = firstTime ? t('homeStart') : t('homeContinue', { id: persisted.unlockedStage });
     dom['ui-home-endless'].textContent = t('homeEndless');
-    dom['ui-home-endless-sub'].textContent = persisted.endlessOpen ? t('homeEndlessSub') : t('endlessLocked');
-    dom['ui-home-endless-ico'].textContent = persisted.endlessOpen ? '🌙' : '🔒';
-    dom['btn-home-endless'].classList.toggle('is-locked', !persisted.endlessOpen);
+    dom['ui-home-endless-sub'].textContent = persisted.bestDistance > 0
+      ? [t('homeBest', { n: persisted.bestDistance }), worldRankText()].filter(Boolean).join(' · ')
+      : t('homeEndlessSub');
+    dom['ui-home-endless-race'].textContent = raceText() || (persisted.bestDistance > 0 ? localGoalText() : t('homeEndlessNew'));
     dom['ui-home-rank'].textContent = t('homeRank');
     dom['ui-home-shop'].textContent = t('shopTitle');
     dom['ui-home-settings'].textContent = t('homeSettings');
-    dom['btn-home-daily'].textContent = `📅 ${t('seedDaily')}`;
+    dom['btn-home-shop'].classList.toggle('has-new', hasNewItems());
     dom['btn-home-review'].textContent = `💬 ${t('revBtn')}`;
     dom['btn-home-review'].classList.toggle('is-ask', persisted.totalRuns >= 5 && !persisted.reviewed);
     drawHomeNango();
   }
 
-  // Nango wears the hat the player has on, so the wardrobe pays off on the first screen
+  // Nango wears everything the player has on, so the shop pays off on the first screen
   function drawHomeNango() {
     const img = IMAGES.front;
     if (!img) return;
@@ -4482,16 +4692,13 @@
     const x = (cv.width - w) / 2;
     const y = cv.height - h;
     c.clearRect(0, 0, cv.width, cv.height);
-    c.drawImage(img, x, y, w, h);
-    if (persisted.hat) X.drawHat(c, persisted.hat, 'front', x, y, w, h);
+    O.drawNango(c, img, 'front', x, y, w, h, persisted.worn);
+    if (persisted.worn.friend) O.drawFriend(c, persisted.worn.friend, 'front', Math.max(h * 0.2, x - h * 0.02), cv.height - 2, h * 0.42, 1);
   }
 
   function enterMode(mode) {
-    if (mode === 'endless' && !persisted.endlessOpen) {
-      showGameToast(t('endlessLocked'));
-      return;
-    }
     if (!persisted.nick) {
+      nickLocal = mode === 'stage';
       nickAfter = function () { enterMode(mode); };
       openSheet('sheet-nick');
       return;
@@ -4499,13 +4706,13 @@
     gameMode = mode;
     persisted.preferredMode = mode;
     savePersisted(persisted);
-    seedDate = getTodayKey();
     if (mode === 'stage') currentStageId = persisted.unlockedStage;
     leaveHome();
     resetRun();
   }
 
   // ----- nickname (English letters, numbers and _ only) -----
+  let nickLocal = false;
   async function confirmNick() {
     const name = dom['nick-input'].value.trim();
     const err = dom['nick-error'];
@@ -4519,8 +4726,9 @@
       finishNick();
       return;
     }
-    if (!persisted.endlessOpen) {
-      // Nothing is sent before Endless opens: the server reserves the name with the first Endless record
+    if (nickLocal) {
+      // Stage mode sends nothing: the server reserves the name with the first Endless record
+      nickLocal = false;
       persisted.nick = name;
       persisted.nickSynced = false;
       savePersisted(persisted);
@@ -4563,7 +4771,17 @@
       persisted.rankWeekId = week;
       persisted.rankWeekBest = 0;
     }
-    if (res.rows <= persisted.rankWeekBest) return;
+    if (res.rows <= persisted.rankWeekBest) {
+      if (persisted.pendingRec && persisted.pendingRec.rows <= persisted.rankWeekBest) persisted.pendingRec = null;
+      refreshRankNote(res); // no new week record: only show the distance to the next player
+      return;
+    }
+    const pend = persisted.pendingRec;
+    if (!pend || pend.week !== week || res.rows > pend.rows) {
+      // Kept until the server has it, so a run without a connection is sent later
+      persisted.pendingRec = { week: week, rows: res.rows, score: res.score, time: Math.max(1, Math.round(seconds * 10) / 10) };
+      savePersisted(persisted);
+    }
     const show = function (text) {
       res.rankText = text;
       if (lastRunResult === res && state.phase === 'gameover') dom['btn-result-rank'].textContent = `🏆 ${text}`;
@@ -4581,7 +4799,7 @@
       }
       persisted.nickSynced = !!c.ok;
     }
-    const rec = { rows: res.rows, score: res.score, time: Math.max(1, Math.round(seconds * 10) / 10), outfit: persisted.hat };
+    const rec = { rows: res.rows, score: res.score, time: Math.max(1, Math.round(seconds * 10) / 10), outfit: O.encode(persisted.worn) };
     let r = await X.Board.submit(persisted.deviceKey, rec);
     if (r.error === 'noname') {
       // The server no longer knows this device: reserve the name again and retry once
@@ -4595,11 +4813,83 @@
     }
     if (r.ok) {
       persisted.rankWeekBest = Math.max(persisted.rankWeekBest, res.rows);
+      if (persisted.pendingRec && persisted.pendingRec.rows <= res.rows) persisted.pendingRec = null;
       savePersisted(persisted);
-      rankData = r;
+      takeBoard(r);
       show(t('rankLine', { week: r.rankWeek || '-', all: r.rankAll || '-' }));
+      showRace(res);
     } else {
-      show(t('rankOffline'));
+      if (r.error === 'record') persisted.pendingRec = null; // refused for good: do not send it again and again
+      savePersisted(persisted);
+      show(t('rankLater'));
+    }
+  }
+
+  // ----- the race: my best, my world rank and the player right above me -----
+  let boardAt = 0;
+  let boardBusy = false;
+
+  function takeBoard(r) {
+    rankData = r;
+    rankNet = 'ok';
+    boardAt = Date.now();
+    const rank = Number(r.rankAll) || 0;
+    const list = Array.isArray(r.all) ? r.all : [];
+    if (!rank) {
+      persisted.rankNote = null;
+    } else {
+      const me = list[rank - 1] || r.meAll || { r: persisted.bestDistance, s: 0 };
+      // Below 100 the server does not send the player right above, so the goal is the 100th place
+      const above = rank > 1 ? list[Math.min(rank - 2, list.length - 1)] : null;
+      const gap = above ? above.r - me.r : 0;
+      persisted.rankNote = cleanRankNote({ all: rank, name: above ? above.n : '', gap: gap, tie: above && gap === 0 ? above.s - me.s : 0 });
+    }
+    savePersisted(persisted);
+  }
+
+  function worldRankText() {
+    return persisted.rankNote ? t('homeWorld', { n: persisted.rankNote.all }) : '';
+  }
+
+  function raceText() {
+    const n = persisted.rankNote;
+    const first = !n && rankData && rankData.all && rankData.all[0];
+    if (first) return t('raceFirst', { name: first.n, n: first.r });
+    if (!n) return '';
+    if (n.all === 1) return t('raceTop');
+    if (!n.name) return '';
+    return n.gap > 0 ? t('raceGap', { name: n.name, n: n.gap }) : t('raceTie', { name: n.name, n: n.tie });
+  }
+
+  // Without the server there is still something to beat: the next title
+  function localGoalText() {
+    const next = getNextRankInfo(persisted.bestDistance);
+    return next ? t('nextRankGoal', { n: next.remaining, title: next.title }) : t('maxRankGoal');
+  }
+
+  function showRace(res) {
+    res.raceText = raceText();
+    if (lastRunResult === res && state.phase === 'gameover' && res.raceText) dom['result-next-goal'].textContent = res.raceText;
+  }
+
+  /** First screen and result: ask the server at most once in 2 minutes. Players without a record send no device key. */
+  async function refreshRankNote(res) {
+    const sendsLater = !res && persisted.pendingRec && persisted.nick;
+    if (sendsLater && persisted.pendingRec.week === X.Board.week() && !boardBusy) {
+      boardBusy = true;
+      await sendRecord(Object.assign({}, persisted.pendingRec), persisted.pendingRec.time);
+      boardBusy = false;
+      renderHome();
+    } else if (!boardBusy && Date.now() - boardAt > 120000) {
+      boardBusy = true;
+      const r = await X.Board.top(persisted.nickSynced ? persisted.deviceKey : '');
+      boardBusy = false;
+      if (r.ok) takeBoard(r);
+      renderHome();
+    }
+    if (res) {
+      showRace(res);
+      if (lastRunResult === res && state.phase === 'gameover' && worldRankText()) dom['btn-result-rank'].textContent = `🏆 ${worldRankText()}`;
     }
   }
 
@@ -4608,15 +4898,15 @@
     renderRank();
     const r = await X.Board.top(persisted.deviceKey);
     rankNet = r.ok ? 'ok' : 'offline';
-    if (r.ok) rankData = r;
+    if (r.ok) takeBoard(r);
     renderRank();
   }
 
-  function drawFace(canvasEl, hat) {
+  function drawFace(canvasEl, worn) {
     const img = IMAGES.front;
     if (!img) return;
     if (!img.naturalWidth) {
-      img.addEventListener('load', function () { drawFace(canvasEl, hat); }, { once: true });
+      img.addEventListener('load', function () { drawFace(canvasEl, worn); }, { once: true });
       return;
     }
     const c = canvasEl.getContext('2d');
@@ -4627,8 +4917,7 @@
     const x = (w - dw) / 2 + dw * 0.05;
     const y = h * 0.16;
     c.clearRect(0, 0, w, h);
-    c.drawImage(img, x, y, dw, dh);
-    if (hat) X.drawHat(c, hat, 'front', x, y, dw, dh);
+    O.drawNango(c, img, 'front', x, y, dw, dh, worn);
   }
 
   function rankRow(tag, posText, r, mine) {
@@ -4641,13 +4930,17 @@
     face.width = 56;
     face.height = 56;
     face.className = 'rank-face';
-    drawFace(face, X.ITEMS.some(function (it) { return it.id === r.o && it.kind === 'hat'; }) ? r.o : '');
+    const worn = O.decode(r.o);
+    drawFace(face, worn);
     const name = document.createElement('span');
     name.className = 'rank-name';
-    name.textContent = r.n;
+    const plate = document.createElement('span');
+    plate.className = worn.tag || '';
+    plate.textContent = r.n;
+    name.appendChild(plate);
     const val = document.createElement('span');
     val.className = 'rank-val';
-    val.textContent = r.r ? `${r.r} rows` : '-';
+    val.textContent = r.r ? t('rowsN', { n: r.r }) : '-';
     row.append(pos, face, name, val);
     return row;
   }
@@ -4659,8 +4952,8 @@
     const rank = Number(week ? rankData.rankWeek : rankData.rankAll) || 0;
     const sent = week ? rankData.meWeek : rankData.meAll;
     const localWeek = persisted.rankWeekId === X.Board.week() ? persisted.rankWeekBest : 0;
-    const mine = { n: persisted.nick || 'Player', r: week ? localWeek : 0, o: persisted.hat };
-    if (rank) return { pos: String(rank), r: sent ? { n: sent.n || mine.n, r: sent.r, o: persisted.hat } : mine };
+    const mine = { n: persisted.nick || t('defaultName'), r: week ? localWeek : 0, o: O.encode(persisted.worn) };
+    if (rank) return { pos: String(rank), r: sent ? { n: sent.n || mine.n, r: sent.r, o: O.encode(persisted.worn) } : mine };
     // The old server (v1) keeps no one below 100: a sent record without a rank means "lower than 100"
     if (!(rankData.v >= 2) && localWeek > 0 && rows.length) return { pos: '100+', r: mine };
     return null;
@@ -4671,18 +4964,17 @@
     dom['btn-rank-all'].classList.toggle('is-active', rankTab === 'all');
     const list = dom['rank-list'];
     list.innerHTML = '';
-    dom['btn-rank-name'].textContent = `✏️ ${persisted.nick || 'Player'}`;
-    dom['btn-rank-play'].textContent = persisted.endlessOpen ? 'Play Endless' : '🔒 Clear Stage 10';
-    dom['btn-rank-play'].disabled = !persisted.endlessOpen;
+    dom['btn-rank-name'].textContent = `✏️ ${persisted.nick || t('defaultName')}`;
+    dom['btn-rank-play'].textContent = t('rankPlay');
     const box = dom['rank-mine'];
     box.innerHTML = '';
     box.hidden = true;
     const status = dom['rank-status'];
-    status.textContent = rankNet === 'loading' ? 'Loading...' : rankNet === 'offline' ? t('rankOffline') : '';
+    status.textContent = rankNet === 'loading' ? t('rankLoading') : rankNet === 'offline' ? t('rankOffline') : '';
     if (!rankData) return;
     const rows = (rankData[rankTab] || []).slice(0, 100);
     if (!rows.length) {
-      if (rankNet === 'ok') status.textContent = 'No records yet. Be the first!';
+      if (rankNet === 'ok') status.textContent = t('rankEmpty');
       return;
     }
     rows.forEach(function (r, i) {
@@ -4704,58 +4996,147 @@
     }
   }
 
-  // ----- wardrobe: coins earned in play buy hats and step trails -----
+  // ----- shop: coins earned in play buy looks. One thing of each kind is worn together -----
+  let shopKind = 'hat';
+  let shopPick = null; // the picked item is worn in the picture above before it is bought
+  let shopFrame = 0;
+
+  function isUnseen(it) {
+    return it.isNew && persisted.ownedItems.indexOf(it.id) < 0 && persisted.seenItems.indexOf(it.id) < 0;
+  }
+  function hasNewItems(kind) {
+    return O.ITEMS.some(function (it) { return (!kind || it.kind === kind) && isUnseen(it); });
+  }
+
+  // Looking at a kind once is enough: its NEW marks are gone the next time
+  function markSeen(kind) {
+    O.ITEMS.forEach(function (it) { if (it.kind === kind && isUnseen(it)) persisted.seenItems.push(it.id); });
+    savePersisted(persisted);
+  }
+
   function renderShop() {
     dom['shop-coins'].textContent = `● ${persisted.coins}`;
+    renderPack();
+    dom['ui-shop-note'].textContent = t('shopNote');
     renderShopPick();
+    const tabs = dom['shop-tabs'];
+    const slid = tabs.scrollLeft;
+    tabs.innerHTML = '';
+    O.KINDS.forEach(function (k) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'shop-tab' + (k === shopKind ? ' is-active' : '') + (k !== shopKind && hasNewItems(k) ? ' has-new' : '');
+      b.dataset.kind = k;
+      b.textContent = O.KIND_ICONS[k];
+      b.setAttribute('aria-label', t('kind_' + k));
+      b.setAttribute('aria-pressed', k === shopKind ? 'true' : 'false');
+      b.addEventListener('click', function () {
+        if (shopKind === k) return;
+        markSeen(shopKind);
+        shopKind = k;
+        shopPick = null;
+        renderShop();
+        dom['shop-grid'].scrollTop = 0;
+      });
+      tabs.appendChild(b);
+    });
+    // keep the picked tab fully in view when the row is wider than the screen
+    const on = tabs.children[O.KINDS.indexOf(shopKind)];
+    const left = on.offsetLeft - tabs.children[0].offsetLeft;
+    tabs.scrollLeft = Math.max(left + on.offsetWidth * 1.6 - tabs.clientWidth, Math.min(slid, Math.max(0, left - on.offsetWidth * 0.6)));
+    const list = O.ITEMS.filter(function (it) { return it.kind === shopKind; });
+    const have = list.filter(function (it) { return persisted.ownedItems.indexOf(it.id) >= 0; }).length;
+    dom['ui-shop-kind'].textContent = `${t('kind_' + shopKind)} ${have}/${list.length}`;
     const grid = dom['shop-grid'];
     const keepTop = grid.scrollTop;
     grid.innerHTML = '';
-    X.ITEMS.forEach(function (it) {
+    list.forEach(function (it) {
       const owned = persisted.ownedItems.indexOf(it.id) >= 0;
-      const worn = persisted[it.kind] === it.id;
+      const worn = persisted.worn[it.kind] === it.id;
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'shop-item' + (shopPick === it ? ' is-pick' : '') + (worn ? ' is-worn' : owned ? ' is-owned' : persisted.coins < it.price ? ' is-poor' : '');
+      b.className = 'shop-item' + (shopPick === it ? ' is-pick' : '') + (worn ? ' is-worn' : owned ? ' is-owned' : persisted.coins < it.price ? ' is-poor' : '') + (isUnseen(it) ? ' is-new' : '');
       b.dataset.item = it.id;
-      const cv = document.createElement('canvas');
-      cv.width = 120;
-      cv.height = 120;
-      if (it.kind === 'hat') {
-        drawFace(cv, it.id);
-      } else {
-        const c = cv.getContext('2d');
-        [[24, 92, 13, 0.45], [52, 68, 16, 0.7], [86, 38, 20, 1]].forEach(function (d) {
-          X.drawTrailDot(c, it.id, d[0], d[1], d[2], d[3], 0.3);
-        });
-      }
+      b.dataset.mark = t('newMark');
       const nm = document.createElement('span');
       nm.className = 'shop-name';
-      nm.textContent = it.name;
+      nm.textContent = O.nameOf(it, lang);
       const tag = document.createElement('span');
       tag.className = 'shop-tag';
-      tag.textContent = worn ? t('shopWorn') : owned ? t('shopWear') : `● ${it.price}`;
-      b.append(cv, nm, tag);
-      b.addEventListener('click', function () { SFX.unlock(); shopPick = it; renderShop(); });
+      tag.textContent = worn ? t(notClothes(it) ? 'shopUsing' : 'shopWorn') : owned ? t(notClothes(it) ? 'shopUse' : 'shopWear') : `● ${it.price}`;
+      b.append(shopThumb(it), nm, tag);
+      b.addEventListener('click', function () {
+        SFX.unlock();
+        shopPick = it;
+        if (it.kind === 'sound') SFX.hop(1, it.id);
+        renderShop();
+      });
       grid.appendChild(b);
     });
     grid.scrollTop = keepTop;
   }
 
-  // The picked item is worn in the picture above before it is bought
-  let shopPick = null;
-  let shopFrame = 0;
+  function shopThumb(it) {
+    if (it.kind === 'sound' || it.kind === 'tag') {
+      const box = document.createElement('span');
+      box.className = 'shop-thumb';
+      const inner = document.createElement('span');
+      inner.className = it.kind === 'tag' ? it.id : 'shop-emoji';
+      inner.textContent = it.kind === 'tag' ? 'Nango' : O.SOUND_ICONS[it.id];
+      box.appendChild(inner);
+      return box;
+    }
+    const cv = document.createElement('canvas');
+    cv.width = 140;
+    cv.height = 140;
+    const c = cv.getContext('2d');
+    if (it.kind === 'trail') {
+      [[30, 108, 15, 0.5], [62, 78, 19, 0.75], [100, 44, 24, 1]].forEach(function (d) { O.drawTrailDot(c, it.id, d[0], d[1], d[2], d[3], 0.3); });
+      return cv;
+    }
+    if (it.kind === 'friend') {
+      const fr = O.friendImage(it.id, 'front');
+      const put = function () { O.drawFriend(c, it.id, 'front', 70, 130, it.id === 'robot' ? 100 : 124, 1); };
+      if (fr.naturalWidth) put(); else fr.addEventListener('load', put, { once: true });
+      return cv;
+    }
+    const img = IMAGES.front;
+    const draw = function () {
+      const big = it.kind === 'hat' || it.kind === 'face';
+      const h = big ? 168 : 112;
+      const w = h * img.naturalWidth / img.naturalHeight;
+      const worn = {};
+      worn[it.kind] = it.id;
+      O.drawNango(c, img, 'front', (140 - w) / 2 + w * 0.05, big ? (it.kind === 'hat' ? 34 : 4) : 22, w, h, worn);
+    };
+    if (img.naturalWidth) draw(); else img.addEventListener('load', draw, { once: true });
+    return cv;
+  }
+
+  function wornWithPick() {
+    const worn = Object.assign({}, persisted.worn);
+    if (shopPick) worn[shopPick.kind] = shopPick.id;
+    return worn;
+  }
+
+  // footprints, hop sounds and name plates are switched on, not worn
+  function notClothes(it) { return it.kind === 'trail' || it.kind === 'friend' || it.kind === 'sound' || it.kind === 'tag'; }
+
   function renderShopPick() {
     const it = shopPick;
     const btn = dom['btn-shop-act'];
+    const plate = dom['shop-name-tag'];
+    plate.className = wornWithPick().tag || '';
+    plate.textContent = persisted.nick || t('defaultName');
     btn.hidden = !it;
-    dom['shop-pick'].textContent = it ? it.name : t('shopTry');
+    dom['shop-pick'].textContent = it ? O.nameOf(it, lang) : t('shopTry');
     if (!it) return;
     const owned = persisted.ownedItems.indexOf(it.id) >= 0;
     const short = !owned && persisted.coins < it.price;
     btn.disabled = short;
-    btn.textContent = owned ? t(persisted[it.kind] === it.id ? 'shopOff' : 'shopWear') : `● ${it.price} ${t('shopBuy')}`;
-    if (short) dom['shop-pick'].textContent = `${it.name} · ${t('shopNeed', { n: it.price - persisted.coins })}`;
+    const use = notClothes(it) ? ['shopStop', 'shopUse'] : ['shopOff', 'shopWear'];
+    btn.textContent = owned ? t(persisted.worn[it.kind] === it.id ? use[0] : use[1]) : `● ${it.price} ${t('shopBuy')}`;
+    if (short) dom['shop-pick'].textContent = `${O.nameOf(it, lang)} · ${t('shopNeed', { n: it.price - persisted.coins })}`;
   }
 
   function drawShopPreview(ts) {
@@ -4764,8 +5145,8 @@
     const cv = dom['shop-canvas'];
     const c = cv.getContext('2d');
     const s = ts / 1000;
-    const hat = shopPick && shopPick.kind === 'hat' ? shopPick.id : persisted.hat;
-    const trail = shopPick && shopPick.kind === 'trail' ? shopPick.id : persisted.trail;
+    const worn = wornWithPick();
+    const trail = worn.trail;
     const W = cv.width;
     const H = cv.height;
     c.fillStyle = '#19173a';
@@ -4796,7 +5177,7 @@
     if (trail) {
       for (let k = 1; k <= 4; k += 1) {
         const back = k - 1 + Math.min(1, u / 0.55);
-        X.drawTrailDot(c, trail, px, ground + 34 + back * 36, 21, 1 - back * 0.2, s * 2);
+        O.drawTrailDot(c, trail, px, ground + 34 + back * 36, 21, 1 - back * 0.2, s * 2);
       }
     }
     const up = Math.sin(Math.min(1, u / 0.55) * Math.PI) * 34;
@@ -4807,17 +5188,18 @@
     const put = function (img, pose, cx, bottom, h) {
       if (!img || !img.naturalWidth) return;
       const w = h * img.naturalWidth / img.naturalHeight;
-      c.drawImage(img, cx - w / 2, bottom - h, w, h);
-      if (hat) X.drawHat(c, hat, pose, cx - w / 2, bottom - h, w, h);
+      O.drawNango(c, img, pose, cx - w / 2, bottom - h, w, h, worn);
     };
     put(IMAGES.back, 'back', px, ground + 42 - up, 128);
+    if (worn.friend) O.drawFriend(c, worn.friend, 'back', px, ground + 42 + 76 - up * 0.5, 80, 1);
     c.restore();
     if (trail) {
       [[60, 262, 16], [100, 276, 12], [282, 262, 16], [246, 276, 12]].forEach(function (d, i) {
-        X.drawTrailDot(c, trail, d[0], d[1] + Math.sin(s * 3 + i) * 4, d[2], 0.9, s * 2);
+        O.drawTrailDot(c, trail, d[0], d[1] + Math.sin(s * 3 + i) * 4, d[2], 0.9, s * 2);
       });
     }
-    put(IMAGES.front, 'front', 170, 288 + Math.sin(s * 3) * 3, 232);
+    put(IMAGES.front, 'front', 176, 288 + Math.sin(s * 3) * 3, 208);
+    if (worn.friend) O.drawFriend(c, worn.friend, 'front', 52, 288 + Math.sin(s * 3 + 1.2) * 3, 96, 1);
     c.fillStyle = 'rgba(255, 255, 255, 0.16)';
     c.fillRect(339, 0, 2, H);
   }
@@ -4826,18 +5208,17 @@
     const owned = persisted.ownedItems.indexOf(it.id) >= 0;
     if (!owned) {
       if (persisted.coins < it.price) {
-        dom['ui-shop-note'].textContent = t('shopNeed', { n: it.price - persisted.coins });
         return;
       }
       persisted.coins -= it.price;
       persisted.ownedItems.push(it.id);
-      persisted[it.kind] = it.id;
+      persisted.worn[it.kind] = it.id;
       SFX.coin();
       track('shop_buy', { type: it.id });
     } else {
-      persisted[it.kind] = persisted[it.kind] === it.id ? '' : it.id;
+      if (persisted.worn[it.kind] === it.id) delete persisted.worn[it.kind];
+      else persisted.worn[it.kind] = it.id;
     }
-    dom['ui-shop-note'].textContent = t('shopNote');
     savePersisted(persisted);
     renderShop();
     syncRevive();
@@ -4918,13 +5299,14 @@
     dom['btn-revive'].hidden = !(state.phase === 'gameover' && lastRunResult && lastRunResult.outcome === 'stage_fail' && canRevive());
   }
 
-  function canRevive() {
-    return gameMode === 'stage' && !state.usedRevive && state.maxRow >= 5 && persisted.coins >= REVIVE_COST;
+  function canRevive(byAd) {
+    return gameMode === 'stage' && !state.usedRevive && state.maxRow >= 5 && (byAd === true || persisted.coins >= REVIVE_COST);
   }
 
-  function reviveRun() {
-    if (state.phase !== 'gameover' || !lastRunResult || lastRunResult.outcome !== 'stage_fail' || !canRevive()) return;
-    persisted.coins -= REVIVE_COST;
+  function reviveRun(byAd) {
+    byAd = byAd === true;
+    if (state.phase !== 'gameover' || !lastRunResult || lastRunResult.outcome !== 'stage_fail' || !canRevive(byAd)) return;
+    if (!byAd) persisted.coins -= REVIVE_COST;
     persisted.totalRuns = Math.max(0, persisted.totalRuns - 1);
     savePersisted(persisted);
     state.usedRevive = true;
@@ -4949,12 +5331,97 @@
     state.inputQueue = [];
     state.cameraRow = Math.max(-2.0, row - 3.2);
     state.phase = 'playing';
+    syncPauseButton(); // brings the Stages button back and hides the mode, sound and language buttons
     lastRunResult = null;
     dom['result-overlay'].hidden = true;
     SFX.startBeat(getActiveBpm());
     SFX.zoneUp();
     updateHud();
-    track('revive', { stage: state.stageId });
+    track('revive', { stage: state.stageId, via: byAd ? 'ad' : 'coins' });
+  }
+
+  // ----- v3.4 ad slots and decoration pack: TEST ONLY until the store account exists -----
+  // Shown only with ?adtest=1 or when a store adapter sets window.NangoAdsProvider = { reward(place), interstitial(place), buyPack() }
+  // (each returns a Promise<boolean>). Plan: 01_기획/야시장건너기_판매수익계획_1220.md
+  const AD_TEST = /[?&]adtest=1\b/.test(global.location ? global.location.search : '');
+  const adState = { results: 0, lastBetween: 0, doubled: false, busy: false };
+  function adsOn() { return AD_TEST || !!global.NangoAdsProvider; }
+  function packOwned() { return !!persisted.packOwned; }
+  function adShow(kind, place) {
+    if (global.NangoAdsProvider && typeof global.NangoAdsProvider[kind] === 'function') {
+      return Promise.resolve(global.NangoAdsProvider[kind](place)).then(Boolean, function () { return false; });
+    }
+    return new Promise(function (done) {
+      const box = document.getElementById('ad-test');
+      document.getElementById('ui-ad-test-title').textContent = t('adTestTitle') + ' · ' + place;
+      document.getElementById('ui-ad-test-text').textContent = t('adTestText');
+      const ok = document.getElementById('btn-ad-test-done');
+      ok.textContent = t('adTestDone');
+      box.hidden = false;
+      ok.onclick = function () { box.hidden = true; ok.onclick = null; done(true); };
+    });
+  }
+  function syncAdSlots(res) {
+    adState.results += 1;
+    adState.doubled = false;
+    const on = adsOn();
+    const rev = document.getElementById('btn-ad-revive');
+    const dbl = document.getElementById('btn-ad-double');
+    if (!rev || !dbl) return;
+    rev.hidden = !(on && res.outcome === 'stage_fail' && canRevive(true));
+    rev.textContent = t('adRevive');
+    dbl.hidden = !(on && res.coinsGot > 0);
+    dbl.disabled = false;
+    dbl.textContent = t('adDouble', { n: res.coinsGot });
+    document.getElementById('ad-row').hidden = rev.hidden && dbl.hidden;
+  }
+  function adBetweenRounds(next) {
+    // none in the first 5 results, then at most one every 3 results; never for pack owners
+    if (!adsOn() || packOwned() || adState.results <= 5 || adState.results - adState.lastBetween < 3) { next(); return; }
+    adState.lastBetween = adState.results;
+    adShow('interstitial', 'between').then(function () { next(); });
+  }
+  function bindAdSlots() {
+    const rev = document.getElementById('btn-ad-revive');
+    const dbl = document.getElementById('btn-ad-double');
+    const buy = document.getElementById('btn-pack-buy');
+    if (rev) rev.addEventListener('click', function () {
+      if (adState.busy) return; adState.busy = true;
+      adShow('reward', 'revive').then(function (ok) { adState.busy = false; if (ok) reviveRun(true); });
+    });
+    if (dbl) dbl.addEventListener('click', function () {
+      if (adState.busy || adState.doubled || !lastRunResult) return; adState.busy = true;
+      const got = lastRunResult.coinsGot;
+      adShow('reward', 'double').then(function (ok) {
+        adState.busy = false;
+        if (!ok || adState.doubled) return;
+        adState.doubled = true;
+        persisted.coins += got;
+        savePersisted(persisted);
+        dbl.disabled = true;
+        dbl.textContent = t('adDoubleDone', { n: got });
+        updateHud();
+        track('ad_double', { via: AD_TEST ? 'test' : 'store' });
+      });
+    });
+    if (buy) buy.addEventListener('click', function () {
+      const msg = document.getElementById('ui-pack-msg');
+      if (global.NangoAdsProvider && typeof global.NangoAdsProvider.buyPack === 'function') {
+        Promise.resolve(global.NangoAdsProvider.buyPack()).then(function (ok) {
+          if (ok) { persisted.packOwned = true; savePersisted(persisted); renderPack(); }
+        });
+      } else if (msg) msg.textContent = t('packTest');
+    });
+  }
+  function renderPack() {
+    const card = document.getElementById('pack-card');
+    if (!card) return;
+    card.hidden = !adsOn();
+    document.getElementById('ui-pack-title').textContent = t('packTitle');
+    document.getElementById('ui-pack-items').textContent = t('packItems');
+    const buy = document.getElementById('btn-pack-buy');
+    buy.textContent = packOwned() ? t('packOwned') : t('packPrice');
+    buy.disabled = packOwned();
   }
 
   // ----- music -----
@@ -4967,6 +5434,10 @@
   }
 
   function bindExtras() {
+    bindAdSlots();
+    // a full outfit drawing finished loading: redraw the shop so its picture shows at once
+    O.onArt = function () { if (openSheetId === 'sheet-shop') renderShop(); drawHomeNango(); };
+    if (persisted.worn.friend) O.friendImage(persisted.worn.friend, 'front');
     const on = function (id, fn) {
       dom[id].addEventListener('click', function (e) {
         if (e && e.detail > 0) e.currentTarget.blur();
@@ -4994,6 +5465,7 @@
     on('btn-rank-play', function () {
       closeSheet();
       if (atHome) enterMode('endless');
+      else if (gameMode === 'endless' && state.phase === 'paused') return;
       else if (gameMode === 'endless') resetRun();
       else switchMode('endless');
     });
@@ -5014,14 +5486,18 @@
       }
     });
     on('btn-revive', reviveRun);
+    on('btn-stage-close', resumeRun);
+    on('btn-stage-again', function () { resetRun({ autoStart: true }); });
+    on('btn-pause-go', resumeRun);
+    on('btn-pause-again', function () { resetRun({ autoStart: true }); });
+    on('btn-pause-home', showHome);
     on('btn-home', showHome);
     on('btn-result-home', showHome);
     const homeGo = function (id, type, fn) {
       on(id, function () { track('home_click', { type: type }); fn(); });
     };
     homeGo('btn-home-stage', 'stage', function () { enterMode('stage'); });
-    homeGo('btn-home-endless', persisted.endlessOpen ? 'endless' : 'endless_locked', function () { enterMode('endless'); });
-    homeGo('btn-home-daily', 'daily', function () { enterMode('daily'); });
+    homeGo('btn-home-endless', 'endless', function () { enterMode('endless'); });
     homeGo('btn-home-rank', 'rank', function () { openSheet('sheet-rank'); });
     homeGo('btn-home-shop', 'shop', function () { openSheet('sheet-shop'); });
     homeGo('btn-home-review', 'review', function () { openSheet('sheet-review'); });
@@ -5069,6 +5545,7 @@
     } else {
       setHomeShown(true);
       renderHome();
+      refreshRankNote();
     }
     global.requestAnimationFrame(loop);
   }
@@ -5086,8 +5563,6 @@
         stageTotalCoins: state.stageTotalCoins,
         runCoins: state.runCoins,
         runTime: state.runTime,
-        seedDate: seedDate,
-        runSeedDate: state.runSeedDate,
         currentZone: state.currentZone,
         lang: lang,
         row: state.player.row,
@@ -5120,6 +5595,7 @@
       currentStageId = Math.max(1, Math.min(STAGES.length, Number(id) || 1));
       resetRun({ autoStart: !!autoStart });
     },
+    pauseForTest: pauseRun,
     startEndlessForTest: function () {
       leaveHome();
       gameMode = 'endless';
@@ -5146,7 +5622,7 @@
         score: 360,
         dashes: 2,
         slows: 1,
-        date: seedDate,
+        date: getTodayKey(),
         isNewBest: true
       };
       return renderResultCardCanvas(sample).toDataURL('image/png');
@@ -5159,3 +5635,5 @@
     init();
   }
 })(window);
+
+;(function(){try{document.documentElement.style.setProperty('--nm-q','#4ea8d4')}catch(e){}})();
