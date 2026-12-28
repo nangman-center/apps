@@ -46,5 +46,21 @@
       "tag": "외국인 급여·퇴직금",
       "description": "2026·2027 최저임금, 5인 이상/미만 연장·야간 자동 계산 달력, 무료 CSV 백업, 퇴직금 계산기(8개 언어)."
     }
+  },
+  {
+    "path": "13-car-scene/",
+    "art": "kit/art/car-scene.svg",
+    "theme": "gold",
+    "icon": "spark",
+    "en": {
+      "title": "Car Backdrop",
+      "tag": "Car photos",
+      "description": "Park your own car in front of famous places around the world. Free, no sign-up, and the photo never leaves your device."
+    },
+    "ko": {
+      "title": "내 차 배경 바꾸기",
+      "tag": "자동차 사진",
+      "description": "차 사진을 고르면 차만 오려 세계 명소 앞에 세워 줍니다. 가입이 없고, 사진은 기기 밖으로 나가지 않습니다."
+    }
   }
 ]

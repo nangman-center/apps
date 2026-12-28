@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob: https://cloud.umami.is; connect-src 'self' https://*.umami.is https://*.umami.dev; img-src 'self' blob: data:; style-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#14171c">
+<title>Car Backdrop: put your car in front of world landmarks, free</title>
+<meta name="description" content="Put a photo of your car in front of the Eiffel Tower, Mount Fuji or the Golden Gate Bridge. Free, no sign-up, and the photo never leaves your device.">
+<link rel="canonical" href="https://nangman-center.github.io/apps/13-car-scene/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mini Apps by NANGMAN">
+<meta property="og:title" content="Car Backdrop">
+<meta property="og:description" content="Put a photo of your car in front of the Eiffel Tower, Mount Fuji or the Golden Gate Bridge. Free, no sign-up, and the photo never leaves your device.">
+<meta property="og:url" content="https://nangman-center.github.io/apps/13-car-scene/">
+<meta property="og:image" content="https://nangman-center.github.io/apps/13-car-scene/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-512.png">
+<link rel="stylesheet" href="styles.css">
+<script async src="https://cloud.umami.is/script.js" data-website-id="999217b4-0245-44da-be90-8ab205a20f4a" data-domains="nangman-center.github.io" data-exclude-search="true" data-exclude-hash="true"></script>
+</head>
+<body>
+<header><h1 data-t="name">Car Backdrop</h1><select id="lang" data-l="language" aria-label="Language"></select></header>
+<main>
+  <input type="file" id="file" accept="image/*">
+  <section id="home">
+    <div class="compare" id="compare">
+      <img src="demo/after.webp" width="1080" height="1080" alt="" id="after">
+      <img src="demo/before.webp" width="1080" height="1080" alt="" id="before">
+      <i id="bar" aria-hidden="true"></i>
+      <input type="range" id="slide" min="0" max="100" value="42" data-l="slide" aria-label="Compare before and after">
+      <span class="tag l" data-t="before">Your photo</span><span class="tag r" data-t="after">New place</span>
+    </div>
+    <h2 data-t="head">Your car, parked in front of the Eiffel Tower</h2>
+    <label class="main" for="file" data-t="pick">Choose a car photo</label>
+    <button class="plain" id="demo" type="button" data-t="demo">Try the sample photo</button>
+    <p class="note" data-t="safe">Free, no sign-up. Your photo never leaves this device. About 20 MB is downloaded the first time.</p>
+    <p class="note" data-t="tip">Works best with the whole car in the photo and no other car touching it.</p>
+  </section>
+
+  <section id="work" hidden>
+    <div id="stage"><canvas id="view" tabindex="0" data-l="view" aria-label="Finished picture. Drag to move the car"></canvas>
+      <div id="wait" hidden role="status"><b></b><progress max="1" value="0"></progress></div></div>
+    <p class="note" id="hint" data-t="hint">Drag the car to move it. Pinch with two fingers to resize.</p>
+    <p id="msg" role="status" hidden></p>
+    <div id="place">
+      <div class="row seg" id="sets" role="group" data-l="sets" aria-label="Kind of place"><button type="button" data-g="all" data-t="all">All</button><button type="button" data-g="city" data-t="city">Cities</button><button type="button" data-g="nature" data-t="nature">Nature</button><button type="button" data-g="night" data-t="night">Night</button></div>
+      <div class="row" id="scenes" role="group" data-l="scenes" aria-label="Place"></div>
+      <div class="row seg" id="ratio" role="group" data-l="ratio" aria-label="Shape of the photo"><button type="button" data-r="45">4:5</button><button type="button" data-r="916">9:16</button><button type="button" data-r="11">1:1</button><button type="button" id="flip" data-t="flip">Mirror</button></div>
+      <label class="sl"><span data-t="size">Size</span><input type="range" id="size" min="40" max="150" value="100"></label>
+      <label class="sl"><span data-t="light">Light</span><input type="range" id="light" min="50" max="160" value="100"></label>
+      <div class="two"><button class="plain" id="fix" type="button" data-t="fix">Touch up · hide plate</button><button class="plain" id="other" type="button" data-t="other">New photo</button></div>
+      <button class="main" id="save" type="button" data-t="save">Finish photo</button>
+    </div>
+    <div id="edit" hidden>
+      <div class="row seg" id="brush" role="group" data-l="brushes" aria-label="Brush"><button type="button" data-b="erase" data-t="erase">Erase</button><button type="button" data-b="back" data-t="back">Restore</button><button type="button" data-b="blur" data-t="blur">Hide plate</button></div>
+      <label class="sl"><span data-t="thick">Brush</span><input type="range" id="thick" min="8" max="80" value="30"></label>
+      <div class="two"><button class="plain" id="undo" type="button" data-t="undo">Undo</button><button class="main" id="ok" type="button" data-t="ok">Done</button></div>
+    </div>
+  </section>
+</main>
+<dialog id="done"><div>
+  <button id="x" type="button" data-l="shut" aria-label="Close">×</button>
+  <img id="result" alt="">
+  <p class="note" data-t="hold">If saving does not work, press and hold the photo.</p>
+  <button class="main" id="share" type="button" data-t="share">Share</button>
+  <a class="plain" id="down" download="my-car.jpg" data-t="down">Save photo</a>
+  <div class="ask" id="ask"><p data-t="ask">Would you pay $2.99 a month for 50 more places and 4K photos?</p>
+    <div class="two"><button class="plain" type="button" data-v="paid" data-t="yes">Yes, I'd pay</button><button class="plain" type="button" data-v="free" data-t="no">Free is enough</button></div>
+    <small data-t="askn">This is not for sale yet. We only count the answers to decide whether to make it.</small></div>
+  <button class="plain" id="close" type="button" data-t="more">Try another place</button>
+</div></dialog>
+<footer>
+  <p data-t="foot">The places are AI-made images of real locations. Details can differ from the real place. Visits and how features are used are counted, anonymously.</p>
+  <nav><a href="../about/" data-h="about" data-t="about">About</a><a href="../privacy/" data-h="privacy" data-t="privacy">Privacy</a><a href="../contact/" data-h="contact" data-t="contact">Contact</a><a href="LICENSES.txt" data-t="lic">Software used</a></nav>
+</footer>
+<script src="lib/ort.wasm.min.js" defer></script>
+<script src="cut.js" defer></script>
+<script src="words.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
