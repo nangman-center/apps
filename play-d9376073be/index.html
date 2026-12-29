@@ -4505,9 +4505,9 @@ const SPEC35=[
  [24, "케스트럼 벨드락스 62", "드림", 260000, "2000년대 말 미국 V8 스포츠카", "FR", 437, 5900, 585, 4600, 1461, 2.685, 0.51, 0.46, 1.56, 0.335, 0.6, 6600, 69, 0.17, 1.12, 1.14, [9.1, 6.09, 4.45, 3.42, 2.53, 1.71], 1, "#d4161d", 3300],
  [25, "로언베일 후프레이즈 46", "상급", 150000, "2000년대 말 미국 V8 머슬카", "FR", 304, 6000, 427, 4500, 1565, 2.72, 0.53, 0.52, 1.585, 0.346, 0.74, 6250, 69, 0.2, 1.02, 1.03, [11.19, 6.62, 4.37, 3.31, 2.25], 1, "#f29a1b", 3100]];
 // r62 (CEO 12-29: "the higher the class the higher the price; dream cars are far too good for their price and must be hard to get"). By the measured score of the car as sold (sheet36), class by class.
-// SPEC35 keeps the old price: it is what older saves were paid back with (was45). At 28,000 to 80,000 an hour (race lab 12-27): the middle class about 1 to 6 hours of driving, the upper 3 to 12, the dream class 20 to 80 (CEO the same night: "raise the dream cars much more").
+// SPEC35 keeps the old price: it is what older saves were paid back with (was45). At 28,000 to 80,000 an hour (race lab 12-27): the middle class about 1 to 6 hours of driving, the upper 3 to 12, the dream class 12 to 36 (CEO 23:4x: "if the upper class is in the 400,000s, dream at 950,000 to 1,000,000 is right").
 // The TR-32 (785) is slower than the best of the upper class (890): it moves there as its most expensive car, so that 'dream' means what it says.
-const PRICE62={23:84000,14:92000,19:98000,6:102000,15:108000,13:114000,21:122000,11:126000,9:130000,10:152000,5:168000,12:236000,8:248000,25:252000,7:268000,4:286000,16:298000,2:336000,17:380000,24:1600000,22:2200000};
+const PRICE62={23:84000,14:92000,19:98000,6:102000,15:108000,13:114000,21:122000,11:126000,9:130000,10:152000,5:168000,12:236000,8:248000,25:252000,7:268000,4:286000,16:298000,2:336000,17:380000,24:950000,22:1000000};
 // drag rival per car, set so that its time lies halfway between an all-perfect and an all-good run (test/spec35.cjs)
 const AI35={3:.997,4:1.015,5:.988,6:1.013,7:1.014,8:1.015,9:1.023,10:1.016,11:1.02,12:1.015,13:1.014,14:.98,15:.987,16:1.014,17:1.012,18:.999,19:1.009,20:1.003,21:0.986,22:1.016,23:0.992,24:1.008,25:1.012};
 const CLS35=['입문','중급','상급','드림'],SND35=[0,1,2],CAR35={0:{cls:'입문',price:46000,look:'2000년대 한국 쿠페'},1:{cls:'상급',price:0,look:''},2:{cls:'상급',price:134000,look:'2020년대 한국 고성능 세단'}};
@@ -5437,7 +5437,7 @@ function kind41(b){if(b.disabled||b.dataset.lack)return'';if(b.matches('.bk35,[d
 addEventListener('pointerdown',wake41,{capture:true,passive:true});addEventListener('keydown',wake41,true);
 addEventListener('click',v=>{let b=v.target?.closest?.('button,[role=button],a');if(!b||!b.closest('#ui35,#modal,.sheet25,.pause29'))return;wake41();let k=kind41(b);if(k)tap41(k)},true);
 // ---- the newest build. ver.txt lies beside the page and is never taken from a cache. Fresh page: it changes by itself before anything is started; later only a line on the home screen asks
-const VER41='38407a9c9a6a';let up41={at:0,next:''};
+const VER41='43d1f22ae900';let up41={at:0,next:''};
 // asked again after the download: a race, another screen or an open window must never be cut off by it
 const free41=()=>!race&&['','boot','home'].includes(ui35.scr)&&!document.querySelector('.dim35,.sheet25');
 async function new41(){let u=location.href.split('#')[0],n=up41.next;if(!n)return;up41.next='';try{await fetch(u,{cache:'reload'})}catch(_){}if(!free41()){up41.next=n;return}location.reload()}
