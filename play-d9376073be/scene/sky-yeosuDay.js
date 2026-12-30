@@ -1,0 +1,1 @@
+SCENEJ43('sky-yeosuDay',{hor:.8,src:harborSky(false)});
