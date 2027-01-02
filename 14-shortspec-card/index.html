@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cloud.umami.is; connect-src 'self' https://gateway.umami.is; img-src 'self' blob: data:; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#11151b">
+<title>ShortSpec Card: free transparent spec overlays for car Shorts, Reels and TikTok</title>
+<meta name="description" content="Type two cars and their numbers, get a 1080×1920 transparent PNG spec card to drop on your car Short, Reel or TikTok. Free, no sign-up, nothing leaves your device.">
+<link rel="canonical" href="https://nangman-center.github.io/apps/14-shortspec-card/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mini Apps by NANGMAN">
+<meta property="og:title" content="ShortSpec Card: transparent spec overlays for car Shorts">
+<meta property="og:description" content="Type the numbers, download a 1080×1920 transparent PNG. Free, no sign-up, nothing leaves your device.">
+<meta property="og:url" content="https://nangman-center.github.io/apps/14-shortspec-card/">
+<meta property="og:image" content="https://nangman-center.github.io/apps/14-shortspec-card/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ShortSpec Card: transparent spec overlays for car Shorts">
+<meta name="twitter:description" content="Type the numbers, download a 1080×1920 transparent PNG. Free, no sign-up.">
+<meta name="twitter:image" content="https://nangman-center.github.io/apps/14-shortspec-card/og.jpg">
+<meta name="twitter:image:alt" content="ShortSpec Card transparent 1080x1920 spec overlay preview">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-512.png">
+<link rel="stylesheet" href="styles.css">
+<script async src="https://cloud.umami.is/script.js" data-website-id="999217b4-0245-44da-be90-8ab205a20f4a" data-domains="nangman-center.github.io" data-exclude-search="true" data-exclude-hash="true"></script>
+</head>
+<body>
+<header>
+  <a class="home" href="../" aria-label="All mini apps">‹ Apps</a>
+  <h1>ShortSpec Card</h1>
+  <span class="badge">Free</span>
+</header>
+<main>
+  <p class="lead">Spec card for your car clip. Type the numbers, download a <b>1080×1920 transparent PNG</b>, drop it on your video in CapCut, VN or Premiere.</p>
+
+  <div class="tabs" role="tablist" aria-label="Layout">
+    <button type="button" role="tab" id="t-vs" data-mode="vs" aria-selected="true">VS Battle</button>
+    <button type="button" role="tab" id="t-cost" data-mode="cost" aria-selected="false">Shock Cost</button>
+    <button type="button" role="tab" id="t-hook" data-mode="hook" aria-selected="false">3-Sec Hook</button>
+  </div>
+
+  <div class="stage">
+    <div class="frame">
+      <canvas id="cv" width="540" height="960" aria-label="Preview of the overlay"></canvas>
+      <canvas id="guide" width="540" height="960" aria-hidden="true"></canvas>
+    </div>
+    <div class="stage-side">
+      <label class="chk"><input type="checkbox" id="showGuide" checked> App buttons zone</label>
+      <label class="chk"><input type="checkbox" id="showBg" checked> Sample road</label>
+      <p class="tiny">Both are preview only. The PNG stays transparent.</p>
+      <div class="seg" role="group" aria-label="Card position">
+        <button type="button" data-pos="top">Top</button>
+        <button type="button" data-pos="mid">Middle</button>
+        <button type="button" data-pos="low" aria-pressed="true">Low</button>
+      </div>
+    </div>
+  </div>
+
+  <button class="main" id="dl" type="button">Download transparent PNG</button>
+  <button class="plain" id="share" type="button" hidden>Share PNG to an app</button>
+  <p class="status" id="st" aria-live="polite"></p>
+
+  <section class="form" id="form">
+    <label for="title">Top line</label>
+    <input id="title" maxlength="40" autocomplete="off">
+    <div id="vsFields">
+      <div class="two">
+        <div><label for="ln">Left car</label><input id="ln" maxlength="28" autocomplete="off"></div>
+        <div><label for="rn">Right car</label><input id="rn" maxlength="28" autocomplete="off"></div>
+      </div>
+      <div class="rows" id="rows"></div>
+      <p class="tiny">Bars use the numbers you type. Tick “lower wins” for 0-60 times, prices or weight.</p>
+    </div>
+    <div id="costFields" hidden>
+      <label for="item">What is it?</label><input id="item" maxlength="32" autocomplete="off">
+      <label for="price">The shocking number</label><input id="price" maxlength="16" autocomplete="off">
+      <label for="vsline">Compared with</label><input id="vsline" maxlength="40" autocomplete="off">
+    </div>
+    <div id="hookFields" hidden>
+      <label for="hook1">Big line</label><input id="hook1" maxlength="28" autocomplete="off">
+      <label for="hook2">Small line</label><input id="hook2" maxlength="40" autocomplete="off">
+    </div>
+    <label>Color</label>
+    <div class="colors" id="colors" role="group" aria-label="Accent color">
+      <button type="button" data-c="#ffb03a" aria-label="Amber" aria-pressed="true"></button>
+      <button type="button" data-c="#ff4d4d" aria-label="Red"></button>
+      <button type="button" data-c="#3ec5ff" aria-label="Sky"></button>
+      <button type="button" data-c="#7bea6a" aria-label="Green"></button>
+      <button type="button" data-c="#ffffff" aria-label="White"></button>
+    </div>
+  </section>
+
+  <section class="pro" id="pro">
+    <h2>Pro pack idea: 12 more layouts + saved presets</h2>
+    <p>It is <b>not for sale yet</b> and nothing is charged. If you would pay about <b>$4.99 a month</b> for it, tap below. We only count the tap. No email, no account.</p>
+    <button class="plain" id="want" type="button">I would pay for Pro</button>
+    <p class="status" id="wantSt" aria-live="polite"></p>
+  </section>
+
+  <section class="guide">
+    <h2>How to use</h2>
+    <ol>
+      <li>Pick a layout and type your cars and numbers.</li>
+      <li>Tap <b>Download transparent PNG</b>.</li>
+      <li>In your editor, add the PNG as an overlay (picture-in-picture) layer above your clip and stretch it to the full 9:16 frame.</li>
+    </ol>
+    <h2>FAQ</h2>
+    <p><b>Is it free?</b> Yes. The three layouts are free with no watermark.</p>
+    <p><b>Do you see what I type?</b> No. The card is drawn in your browser. Your text is never sent anywhere.</p>
+    <p><b>What is the grey zone?</b> A rough guide to where app buttons and captions usually sit on vertical video. Check it in your own app; layouts differ.</p>
+    <p><b>Are the sample numbers real?</b> They are examples. Check your own figures before you post.</p>
+  </section>
+</main>
+<footer>
+  <p>No car brand logos are included. Made with AI help. Visits and which buttons are used are counted anonymously; what you type is not.</p>
+  <p class="by">by NANGMAN</p>
+  <nav><a href="../about/">About</a><a href="../privacy/">Privacy</a><a href="../contact/">Contact</a></nav>
+</footer>
+<script src="app.js" defer></script>
+</body>
+</html>
